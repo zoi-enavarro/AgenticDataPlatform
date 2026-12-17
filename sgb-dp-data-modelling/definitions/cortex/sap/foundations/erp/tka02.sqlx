@@ -1,0 +1,50 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "tka02",
+  tags: ["sap", "foundation", "finance", "sap_co", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "gsber",
+  "bukrs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "bukrs",
+  "gsber",
+  "kokrs",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Controlling Area Assignment",
+  column_descriptions: {
+  "bukrs": "Company Code",
+  "gsber": "Business Area",
+  "is_deleted": "Is Deleted",
+  "kokrs": "Controlling Area",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "tka02")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

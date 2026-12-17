@@ -1,0 +1,38 @@
+# pipelines/infra.yml
+# Infrastructure pipeline for sgb-dp-agents (infra/): extends the central Terraform pipeline
+# (sgb-dp-pipeline-templates, pipelines/terraform.yml): Checks -> Pre_Flight -> PR plan | Deploy_Dev -> Plan_Prod
+# -> Apply_Prod (approval). Contract: sgb-dp-platform arc42 §8.6.4 (AB#54694).
+#
+# Restores Emerson's infra pipeline, which lived at .azuredevops/azure-pipelines.yml until 2026-10-13 (2fa0ffd);
+# that path is now the agent delivery pipeline (pipeline 140). Register this file as its own Azure DevOps pipeline.
+# Pull Request validation on main is triggered by Azure DevOps Build Validation Policy #914
+# (/infra/*;/pipelines/infra.yml;/.agents/*) — Azure Repos ignores YAML `pr:` blocks.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - pipelines/infra.yml
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.5.2
+
+extends:
+  template: pipelines/terraform.yml@templates
+  parameters:
+    appName: 'sgb-dp-agents'
+    devGcpProjectId: 'ssg-prj-agents-dev'
+    prodGcpProjectId: 'ssg-prj-agents-prod'
+    devGcsBucket: 'ssg-tf-state-agents-dev'
+    prodGcsBucket: 'ssg-tf-state-agents-prod'
+    devVariableGroup: 'vg-gcp-agents-dev'
+    prodVariableGroup: 'vg-gcp-agents-prod'
+    devAdoEnvironment: 'agentic-apps-dev'
+    prodAdoEnvironment: 'agentic-apps-prod'
+    checkovSkipChecks: 'CKV_GCP_80,CKV_GCP_81'

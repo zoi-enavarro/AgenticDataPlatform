@@ -1,0 +1,28 @@
+# Pull Request validation on main is triggered by Azure DevOps Build Validation Policy #871
+# (/infra/*;/.azuredevops/*;/.agents/*) — Azure Repos ignores YAML `pr:` blocks.
+trigger:
+  branches:
+    include:
+      - '*'
+  paths:
+    include:
+      - infra/**
+      - .azuredevops/**
+      - .agents/**
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.9.0
+
+extends:
+  template: pipelines/terraform.yml@templates
+  parameters:
+    appName: 'sgb-dp-platform'
+    enableDev: false
+    useDevelopBranch: false
+    prodGcpProjectId: 'ssg-prj-agent-apps-prod'
+    prodGcsBucket: 'ssg-tf-state-platform-prod'
+    prodVariableGroup: 'vg-gcp-platform-prod'

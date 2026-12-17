@@ -1,0 +1,45 @@
+# sgb-dp-agents-probe: every hour, check the prod agents and MCP servers and post to Google Chat (AB#55099).
+#
+# Each prod agent gets one message without a user token and must answer "Authorization required" (the sign-in gate);
+# each prod MCP server must be Ready, have its kill switch off and list its tools. No tool is called, nothing is deployed.
+# Chat: a message on failure (mention only when it starts), on recovery, and one summary at 08:00 Europe/Berlin.
+# The real pipeline is pipelines/platform-probe.yml in sgb-dp-pipeline-templates.
+#
+# The ADO pipeline must be named `sgb-dp-agents-probe`: that name is what lets it sign in as sa-ado-probe-prod.
+trigger: none
+
+schedules:
+  - cron: '0 * * * *'
+    displayName: 'Hourly prod agent and MCP check'
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: notify
+    displayName: 'Google Chat: auto = failures, recoveries and the 08:00 summary; always = this run too; never'
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.12.0
+    - repository: mcp
+      type: git
+      name: 'sgb-dp-mcp'
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/platform-probe.yml@templates
+  parameters:
+    environmentName: prod
+    notify: ${{ parameters.notify }}
+    mcpRepository: mcp

@@ -1,0 +1,73 @@
+links:
+  agent_gateway:
+    title: Google Cloud Agent Gateway Documentation
+    url: https://cloud.google.com/vertex-ai/docs/agent-platform/gateway
+    vendor: Google Cloud
+    product: Vertex AI Agent Platform
+    release_stage: Preview
+    last_verified: "2026-10-28"
+    sgb_delta: SGB adopts a detached Agent Gateway posture (ADR-013) with empty gateway config until single-region EU isolation is generally available.
+  reasoning_engine:
+    title: Vertex AI Reasoning Engine Application Overview
+    url: https://cloud.google.com/vertex-ai/docs/reasoning-engine/overview
+    vendor: Google Cloud
+    product: Vertex AI
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: ADK agent runtimes are packaged and deployed to Vertex AI Reasoning Engine instances within ssg-prj-agents-dev and ssg-prj-agents-prod.
+  agent_registry:
+    title: Google Cloud Agent Registry Fleet Management
+    url: https://cloud.google.com/vertex-ai/docs/agent-registry/overview
+    vendor: Google Cloud
+    product: Vertex AI
+    release_stage: Preview
+    last_verified: "2026-10-28"
+    sgb_delta: Agents deployed via Azure DevOps pipelines are cataloged in Google Agent Registry to enable discovery, lifecycle tracking, and SAP LeanIX synchronization.
+  gemini_enterprise_oauth:
+    title: Gemini Enterprise OAuth 2.0 User Delegation and Third-Party Tools
+    url: https://cloud.google.com/gemini/docs/enterprise/oauth-delegation
+    vendor: Google Cloud
+    product: Gemini Enterprise
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: End-user identity propagation (ADR-016) guarantees that BigQuery datasets and FastMCP tools enforce row and column level security based on user tokens.
+  workload_identity_federation:
+    title: Workload Identity Federation with Azure DevOps
+    url: https://cloud.google.com/iam/docs/workload-identity-federation-with-azure-devops
+    vendor: Google Cloud
+    product: Cloud IAM
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: All Azure DevOps pipelines exchange OIDC tokens for short-lived Google Cloud access tokens (ADR-008), enforcing zero static service account keys.
+  bigquery_column_security:
+    title: BigQuery Column-Level Security and Dataplex Policy Tags
+    url: https://cloud.google.com/bigquery/docs/column-level-security-intro
+    vendor: Google Cloud
+    product: BigQuery & Dataplex
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: Dataplex Universal Catalog policy tags manage fine-grained access across the four-tier Medallion progression (ADR-006).
+  dataform_core:
+    title: Dataform SQLX Transformation and BigQuery ELT Pipelines
+    url: https://cloud.google.com/dataform/docs/overview
+    vendor: Google Cloud
+    product: Dataform
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: Modular Cortex V7 framework integrates declarative SQLX models, assertions, and in-memory unit tests in sgb-dp-data-modelling (ADR-002, ADR-003).
+  azure_devops_branch_policies:
+    title: Azure DevOps Git Branch Policies and Pull Request Validation Gates
+    url: https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies
+    vendor: Microsoft
+    product: Azure Repos & Pipelines
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: Enforces mandatory four-eyes peer review with requesterCannotBeApprover and automated CI status gates on main across all six SGB repositories.
+  sap_leanix_agent_discovery:
+    title: Discovering AI Agents and MCP Servers from Google Agent Registry
+    url: https://help.sap.com/docs/leanix/ea/discovering-ai-agents-and-mcp-servers-from-google-agent-registry
+    vendor: SAP
+    product: SAP LeanIX
+    release_stage: GA
+    last_verified: "2026-10-28"
+    sgb_delta: SAP LeanIX connects to Google Agent Registry via a dedicated read-only service account key, representing an approved, scoped exception to keyless WIF.

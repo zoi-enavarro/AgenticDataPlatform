@@ -1,0 +1,4270 @@
+{
+  "metadata": {
+    "title": "SGB-SMIT Agentic Data & AI Platform - Sprint 1-2 Evidence Audit Manifest",
+    "generated_at": "2026-11-12T18:04:24.739737+00:00",
+    "target_client": "SGB-SMIT Group",
+    "sign_off_authority": {
+      "name": "Dr. René Külheim",
+      "email": "rene.kuelheim@sgb-smit.group",
+      "role": "Head of Data & AI, SGB-SMIT Group"
+    },
+    "repositories_scanned": 6,
+    "total_commits_indexed": 427,
+    "total_adrs_indexed": 20,
+    "total_sow_deliverables": 29
+  },
+  "ownership_matrix": {
+    "00": {
+      "doc_id": "00_Sprint_1_2_Audit_and_Handover_Index",
+      "title": "Master SOW Audit & Handover Index",
+      "sow_mapping": [
+        "D1.1",
+        "D1.2",
+        "D1.3",
+        "D1.4",
+        "D1.5",
+        "D5.1",
+        "D5.2",
+        "D5.3",
+        "D5.4"
+      ],
+      "primary_author": {
+        "name": "Daniel Rauser",
+        "email": "EXT-Rauser@sgb-trafo.de",
+        "role": "Lead Data & AI Platform Architect"
+      },
+      "peer_reviewers": [
+        {
+          "name": "Marina Surendra",
+          "email": "extern.Marina.Surendra@sgb-smit.group",
+          "role": "Data Governance & CoE Lead"
+        },
+        {
+          "name": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "role": "Lead Analytics Engineer"
+        }
+      ],
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    },
+    "01": {
+      "doc_id": "01_GCP_5_Project_Topology_and_Infrastructure",
+      "title": "GCP 5-Project Cloud Topology & Infrastructure",
+      "sow_mapping": [
+        "D3.1",
+        "D3.3"
+      ],
+      "primary_author": {
+        "name": "Emerson Navarro",
+        "email": "extern.Emerson.Navarro@sgb-smit.group",
+        "role": "Cloud Infrastructure & Terraform Specialist"
+      },
+      "peer_reviewer": {
+        "name": "Oliver Annau",
+        "email": "EXT-Annau@sgb-trafo.de",
+        "role": "Lead DevOps & Platform Engineer"
+      },
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    },
+    "02": {
+      "doc_id": "02_CI_CD_and_Pipeline_Architecture",
+      "title": "Azure DevOps CI/CD & Pipeline Template Architecture",
+      "sow_mapping": [
+        "D1.5",
+        "D1.6",
+        "D2.7",
+        "D4.6"
+      ],
+      "primary_author": {
+        "name": "Oliver Annau",
+        "email": "EXT-Annau@sgb-trafo.de",
+        "role": "Lead DevOps & Platform Engineer"
+      },
+      "peer_reviewer": {
+        "name": "Emerson Navarro",
+        "email": "EXT-Navarr@sgb-trafo.de",
+        "role": "Cloud Infrastructure Specialist"
+      },
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    },
+    "03": {
+      "doc_id": "03_BigQuery_Governance_and_Access_Control",
+      "title": "BigQuery Architecture, Dataplex Governance & Data Quality",
+      "sow_mapping": [
+        "D3.1",
+        "D3.2",
+        "D3.3"
+      ],
+      "primary_author": {
+        "name": "Nithin Kumara Narayanaswamy Teekaramanaa",
+        "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+        "role": "Lead Analytics Engineer"
+      },
+      "peer_reviewer": {
+        "name": "Emerson Navarro",
+        "email": "extern.Emerson.Navarro@sgb-smit.group",
+        "role": "Cloud Infrastructure Specialist"
+      },
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    },
+    "04": {
+      "doc_id": "04_Agent_and_MCP_Delivery_Platform",
+      "title": "Gemini Enterprise Agent Platform & FastMCP Extensibility",
+      "sow_mapping": [
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4",
+        "D4.5",
+        "D4.6",
+        "D4.7"
+      ],
+      "primary_authors": [
+        {
+          "name": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "role": "Lead Agent Engineer (Agent Platform & ADK)"
+        },
+        {
+          "name": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "role": "Lead Data & AI Platform Architect (FastMCP Tools & Security)"
+        }
+      ],
+      "peer_reviewer": {
+        "name": "Nithin Kumara Narayanaswamy Teekaramanaa",
+        "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+        "role": "Lead Analytics Engineer"
+      },
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    },
+    "05": {
+      "doc_id": "05_Data_Platform_Architecture_Medallion_and_Cortex_Foundation",
+      "title": "Enterprise Data Platform Architecture (Medallion & Cortex Foundation)",
+      "sow_mapping": [
+        "D2.1",
+        "D2.2",
+        "D2.3",
+        "D2.4",
+        "D2.5",
+        "D2.6",
+        "D2.7",
+        "D2.8",
+        "D2.9",
+        "D3.2"
+      ],
+      "primary_authors": [
+        {
+          "name": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "role": "Lead Analytics Engineer"
+        },
+        {
+          "name": "Emerson Navarro",
+          "email": "extern.Emerson.Navarro@sgb-smit.group",
+          "role": "Cloud Infrastructure Specialist"
+        }
+      ],
+      "peer_reviewers": [
+        {
+          "name": "Simon Kretschmaier",
+          "email": "EXT-Kretschmaier@sgb-trafo.de",
+          "role": "Senior Data Architect"
+        },
+        {
+          "name": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "role": "Lead DevOps & Platform Engineer"
+        }
+      ],
+      "sign_off_authority": {
+        "name": "Dr. René Külheim",
+        "email": "rene.kuelheim@sgb-smit.group",
+        "role": "Head of Data & AI, SGB-SMIT Group"
+      }
+    }
+  },
+  "sow_workstreams": {
+    "WS01": {
+      "name": "Center of Excellence (CoE) & AI Governance",
+      "lead": "Philip Beyer / Marina Surendra",
+      "description": "Establish the foundational operating model, governance charter, intake tooling, and community enablement.",
+      "primary_doc": "00"
+    },
+    "WS02": {
+      "name": "Data Architecture & Engineering",
+      "lead": "Nithin Kumara Narayanaswamy Teekaramanaa / Simon Kretschmaier",
+      "description": "Enterprise Data Platform foundation, 4-tier BigQuery Medallion, Cortex V7 framework, SAP/SharePoint ingestion, and Dataform.",
+      "primary_doc": "05"
+    },
+    "WS03": {
+      "name": "Platform Infrastructure & Security Foundation",
+      "lead": "Emerson Navarro / Oliver Annau",
+      "description": "5-project GCP topology, Terraform modules, WIF OIDC keyless authentication, Dataplex security, and Cloud FinOps.",
+      "primary_doc": "01"
+    },
+    "WS04": {
+      "name": "Agent & MCP Platform",
+      "lead": "Omar Safi / Daniel Rauser",
+      "description": "Gemini Enterprise Agent Platform, ADK runtime, FastMCP Cloud Run tool microservices, and LeanIX discovery.",
+      "primary_doc": "04"
+    },
+    "WS05": {
+      "name": "Enablement, Handover & Value Realization",
+      "lead": "Daniel Rauser / Dr. René Külheim",
+      "description": "Executive value realization, sprint 1-2 handover packages, formal sign-off protocol, and future backlog.",
+      "primary_doc": "00"
+    }
+  },
+  "deliverables": {
+    "D1.1": {
+      "ref": "D1.1",
+      "workstream": "WS1",
+      "title": "Multi-source SAP and Operational Ingestion Architecture",
+      "sow_description": "Design and implement secure automated data ingestion from SAP ECC and operational data sources into Google Cloud landing storage.",
+      "format": "Architecture Document / Cloud Run Jobs",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Lead Data Engineer",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Operational monitoring and alerting",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D1.2": {
+      "ref": "D1.2",
+      "workstream": "WS1",
+      "title": "Ingestion Service Infrastructure and Runtime",
+      "sow_description": "Terraform infrastructure and execution runtime for scheduled extraction and data landing pipelines in ssg-prj-data-dev and prod.",
+      "format": "Terraform / Cloud Run / GCS",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Cloud Infrastructure Specialist",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Final parameter tuning",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D1.3": {
+      "ref": "D1.3",
+      "workstream": "WS1",
+      "title": "Landing Layer Storage Design & FinOps",
+      "sow_description": "Storage bucket lifecycle policies object versioning and FinOps tagging across all landing storage zones.",
+      "format": "Terraform / GCS",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Cloud Infrastructure Specialist",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Review retention policies",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D1.4": {
+      "ref": "D1.4",
+      "workstream": "WS1",
+      "title": "Data Ingestion Verification & Network Security",
+      "sow_description": "Serverless VPC Access connectors Private Google Access and VPC Service Controls for data movement.",
+      "format": "Terraform / VPC",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Cloud Infrastructure Specialist",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Connectivity verification across spokes",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D1.5": {
+      "ref": "D1.5",
+      "workstream": "WS1",
+      "title": "Core CI/CD Pipeline Framework & Reusable Templates",
+      "sow_description": "Automated build validation testing and multi-stage deployment templates across all workload repositories.",
+      "format": "YAML Pipeline Templates / Python",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "00",
+        "02"
+      ],
+      "whats_left": "Documentation handover and runbooks",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D1.6": {
+      "ref": "D1.6",
+      "workstream": "WS1",
+      "title": "Infrastructure-as-Code (IaC) CI/CD Automation",
+      "sow_description": "Multi-environment Terraform deployment automation with pre-flight checks speculative plans and gated production apply.",
+      "format": "YAML Pipelines / Terraform",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "02"
+      ],
+      "whats_left": "Review gatekeeper checklist",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.1": {
+      "ref": "D2.1",
+      "workstream": "WS2",
+      "title": "Four-Tier Medallion Architecture Concept",
+      "sow_description": "Architectural definition and dataset boundaries for Landing Staging Mart and Serving progression in BigQuery.",
+      "format": "Architecture Specification / Dataform",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "00",
+        "05"
+      ],
+      "whats_left": "Refine data governance boundaries",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.2": {
+      "ref": "D2.2",
+      "workstream": "WS2",
+      "title": "Raw Landing to Clean Staging Ingestion Pipeline",
+      "sow_description": "Automated Dataform ingestion and type casting pipelines from raw JSON/CSV landing files into BigQuery staging tables.",
+      "format": "Dataform SQLX Models",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Add edge case type conversions",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.3": {
+      "ref": "D2.3",
+      "workstream": "WS2",
+      "title": "SAP Cortex Foundation Transformation Models",
+      "sow_description": "Implementation of Google Cloud Cortex Framework V7 transformation models for SAP data structures.",
+      "format": "Dataform SQLX Models",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Cortex V7 target configuration sync",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.4": {
+      "ref": "D2.4",
+      "workstream": "WS2",
+      "title": "SGB Domain Data Marts Architecture",
+      "sow_description": "Materialization of dimensional models business facts and aggregated data marts for transformer manufacturing analytics.",
+      "format": "Dataform SQLX Models",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Finalize aggregation grain",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.5": {
+      "ref": "D2.5",
+      "workstream": "WS2",
+      "title": "Governed Serving Layer Views and Semantic Layer",
+      "sow_description": "Authorized serving views with decoupled business logic providing governed analytical consumption for citizen tools.",
+      "format": "Dataform SQLX Views",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Review column alias conventions",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.6": {
+      "ref": "D2.6",
+      "workstream": "WS2",
+      "title": "Dataform Pipeline Automation and Compilation",
+      "sow_description": "Automated compilation syntax validation and dependency graph execution for Dataform pipelines in CI/CD.",
+      "format": "Dataform CLI / Azure Pipelines",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Pipeline execution timeouts",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.7": {
+      "ref": "D2.7",
+      "workstream": "WS2",
+      "title": "Data Product CI/CD & Automated Quality Gates",
+      "sow_description": "Automated linting schema checking unit tests and compilation gates for data modeling pull requests.",
+      "format": "Azure Pipelines / Pytest",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "05",
+        "02"
+      ],
+      "whats_left": "Assertion coverage reports",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.8": {
+      "ref": "D2.8",
+      "workstream": "WS2",
+      "title": "Data Quality Assertions and Completeness Checks",
+      "sow_description": "Built-in Dataform assertions for primary key uniqueness foreign key referential integrity and non-null constraints.",
+      "format": "Dataform SQLX Assertions",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Tuning assertion thresholds",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D2.9": {
+      "ref": "D2.9",
+      "workstream": "WS2",
+      "title": "In-Memory Unit Testing and Mock Data Validation",
+      "sow_description": "Isolated pytest unit tests executing SQL transformation logic against in-memory mock datasets.",
+      "format": "Python Pytest Suite",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Analytics Engineer",
+      "target_documents": [
+        "05"
+      ],
+      "whats_left": "Extend mock fixture coverage",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D3.1": {
+      "ref": "D3.1",
+      "workstream": "WS3",
+      "title": "Two-Tier Cloud IAM Architecture & Google Groups RBAC",
+      "sow_description": "Separation of control plane and data plane service accounts with human access restricted exclusively to Google Groups.",
+      "format": "Terraform IAM Modules",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Cloud Infrastructure Specialist",
+      "target_documents": [
+        "01",
+        "02",
+        "03"
+      ],
+      "whats_left": "Group membership sync",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D3.2": {
+      "ref": "D3.2",
+      "workstream": "WS3",
+      "title": "Dataplex Knowledge Catalog and Column-Level Policy Tags",
+      "sow_description": "Data governance classification taxonomy with Dataplex policy tags for sensitive financial and PII columns.",
+      "format": "Terraform / Dataplex Taxonomy",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead Data Architect",
+      "target_documents": [
+        "03",
+        "05"
+      ],
+      "whats_left": "Policy tag fine-grained permissions",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D3.3": {
+      "ref": "D3.3",
+      "workstream": "WS3",
+      "title": "Audit Logging Cloud Monitoring & Access Telemetry",
+      "sow_description": "Centralized audit log routing to BigQuery and Cloud Monitoring alerting for security policy violations.",
+      "format": "Terraform / Cloud Logging / BQ",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Cloud Infrastructure Specialist",
+      "target_documents": [
+        "01",
+        "03"
+      ],
+      "whats_left": "Alert notification channels",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.1": {
+      "ref": "D4.1",
+      "workstream": "WS4",
+      "title": "Google Cloud ADK Pro-Code Agent Topology",
+      "sow_description": "Standardized architecture for autonomous reasoning engines deployed to Vertex AI Agent Engine across dev and prod.",
+      "format": "ADK Python Agents / Cloud Run",
+      "status": "Complete",
+      "planned_finalization": "Sprint 1",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "Agent manifest standardization",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.2": {
+      "ref": "D4.2",
+      "workstream": "WS4",
+      "title": "Cloud Run FastMCP Microservice Ecosystem",
+      "sow_description": "Modular Model Context Protocol microservices providing governed enterprise tools and document generators.",
+      "format": "FastMCP Python Microservices",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "Container non-root hardening",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.3": {
+      "ref": "D4.3",
+      "workstream": "WS4",
+      "title": "Zero-Data-Role Security & Token Hopping Delegation",
+      "sow_description": "Fail-closed OAuth token hopping ensuring MCP microservices have zero direct data access roles.",
+      "format": "Python Auth Library / IAM",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "Token expiration handling",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.4": {
+      "ref": "D4.4",
+      "workstream": "WS4",
+      "title": "Gemini Enterprise Citizen User App Listing",
+      "sow_description": "Controlled publication of verified agents to Gemini Enterprise applications with named-user access control.",
+      "format": "Python / Discovery Engine API",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "App listing synchronization",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.5": {
+      "ref": "D4.5",
+      "workstream": "WS4",
+      "title": "Multi-Agent Collaboration and A2A Communication",
+      "sow_description": "Agent-to-Agent protocol integration and Reasoning Engine auto-discovery in Google Cloud Agent Registry.",
+      "format": "Python / Agent Registry API",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "A2A card schema validation",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.6": {
+      "ref": "D4.6",
+      "workstream": "WS4",
+      "title": "Agent & MCP CI/CD Delivery Pipeline",
+      "sow_description": "End-to-end automated Azure DevOps pipeline for agent trajectory evaluation container scanning and promotion.",
+      "format": "YAML Pipelines / Python",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "04",
+        "02"
+      ],
+      "whats_left": "Word evaluation report generation",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D4.7": {
+      "ref": "D4.7",
+      "workstream": "WS4",
+      "title": "EAM Traceability & SAP LeanIX Catalog Discovery",
+      "sow_description": "Traceability mapping of AI tools and MCP servers to SAP LeanIX enterprise architecture catalog entries.",
+      "format": "Manifest Metadata / LeanIX API",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead AI Engineer",
+      "target_documents": [
+        "04"
+      ],
+      "whats_left": "Service account rotation procedure",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D5.1": {
+      "ref": "D5.1",
+      "workstream": "WS5",
+      "title": "Statement of Work Deliverables Traceability Index",
+      "sow_description": "Complete audit index mapping all 25 SOW deliverables across workstreams WS1-WS6 to verified commits and PRs.",
+      "format": "Markdown / Word / PDF",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Platform Architect",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Multi-repo evidence sync",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D5.2": {
+      "ref": "D5.2",
+      "workstream": "WS5",
+      "title": "Operational Runbook and Incident Playbook Library",
+      "sow_description": "Structured operational runbooks with copy-pasteable CLI commands and incident decision playbooks with RACI.",
+      "format": "Markdown / Word / PDF",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Final review sign-off",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D5.3": {
+      "ref": "D5.3",
+      "workstream": "WS5",
+      "title": "SGB Technical Leadership Handover Protocol",
+      "sow_description": "Formal sign-off framework and verification checklist for SGB Head of Data & AI milestone acceptance.",
+      "format": "Handover Documentation Bundle",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Platform Architect",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Executive demonstration",
+      "risk_level": "Low",
+      "risk_description": "None"
+    },
+    "D5.4": {
+      "ref": "D5.4",
+      "workstream": "WS5",
+      "title": "Production Readiness Demonstration and Verification",
+      "sow_description": "Live verification protocol validating 4-eyes PR governance WIF keyless auth and automated smoke testing.",
+      "format": "Live Demo Protocol / Test Scripts",
+      "status": "Complete",
+      "planned_finalization": "Sprint 2",
+      "main_responsibility": "Lead DevOps Engineer",
+      "target_documents": [
+        "00"
+      ],
+      "whats_left": "Conduct live demonstration",
+      "risk_level": "Low",
+      "risk_description": "None"
+    }
+  },
+  "repositories": {
+    "sgb-dp-platform": {
+      "repo_name": "sgb-dp-platform",
+      "commits_count": 100,
+      "commits": [
+        {
+          "sha": "29e514d1cf",
+          "full_sha": "29e514d1cf0419eed6b67ea6ae0b01d61949a3c5",
+          "date": "2026-11-12",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merged PR 18203: docs(cicd): finalize Package 02 pipeline handover documentation and runbooks (AB#55672)",
+          "work_items": [
+            55672
+          ]
+        },
+        {
+          "sha": "650b2a2d92",
+          "full_sha": "650b2a2d92e8260b83629cb3fa6290e7dda342d8",
+          "date": "2026-11-12",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 18370: chore(ci): bump sgb-dp-pipeline-templates to v1.5.2 (AB#55921)",
+          "work_items": [
+            55921
+          ]
+        },
+        {
+          "sha": "61bf993573",
+          "full_sha": "61bf993573e446f5cdd07b2407838f19683d38d5",
+          "date": "2026-11-11",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 18348 from chore/55897-ubuntu-26-04-runners into main",
+          "work_items": []
+        },
+        {
+          "sha": "462b3b327c",
+          "full_sha": "462b3b327ca447327e3c282f89e6b49d0e3ad68a",
+          "date": "2026-11-11",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 18301: feat(iam,skills): provision sa-ado-pr-reviewer WIF identity & platform code-review skill (AB#55772, AB#55773, AB#55775)",
+          "work_items": [
+            55772,
+            55773,
+            55775
+          ]
+        },
+        {
+          "sha": "c694496574",
+          "full_sha": "c6944965745473f21b560af3ccef971fa0a63326",
+          "date": "2026-11-09",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18295 from feat/55129-least-privilege-agent-mcp-runner-iam into main",
+          "work_items": []
+        },
+        {
+          "sha": "fe3ae0a4fd",
+          "full_sha": "fe3ae0a4fd1da3b9fe6c4ce451ce8a04826dec54",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18226 from fix/005-sap-datasphere-network-attachment-iam into main",
+          "work_items": []
+        },
+        {
+          "sha": "d25ff00a3b",
+          "full_sha": "d25ff00a3b80f43e209b4c884dea848f775bd488",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18219 from fix/55753-mcp-infra-pipeline-wif into main",
+          "work_items": []
+        },
+        {
+          "sha": "ba379171f2",
+          "full_sha": "ba379171f2dd6a6287a5a7ef3d7211d17057eab9",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18185 from feat/005-sap-datasphere-connectivity into main",
+          "work_items": []
+        },
+        {
+          "sha": "9a3d2c0c65",
+          "full_sha": "9a3d2c0c65b274661df3a85066fdb458c90ac10d",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18210 from fix/55648-secret-accessor-bindings into main",
+          "work_items": []
+        },
+        {
+          "sha": "1bad3dfb6d",
+          "full_sha": "1bad3dfb6d824f39502acc51dc3ddc98049cd4b7",
+          "date": "2026-11-04",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 18199 from fix/54712-runner-service-account-user-iam into main",
+          "work_items": []
+        },
+        {
+          "sha": "6f9faf32f1",
+          "full_sha": "6f9faf32f1c94f55853b5f1817a9f61237d41a76",
+          "date": "2026-11-04",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 18196 from docs/54698-branch-policies-standard into main",
+          "work_items": []
+        },
+        {
+          "sha": "16b7c0ebd7",
+          "full_sha": "16b7c0ebd726e51a342b2fd27d27885d74109dfe",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(infra): grant serviceAccountUser on runner host SA to platform deployer SA (AB#54712)",
+          "work_items": [
+            54712
+          ]
+        },
+        {
+          "sha": "d276cfb83e",
+          "full_sha": "d276cfb83ef9edf0ce50b4975647d067637972e2",
+          "date": "2026-11-04",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 18137 from feature/54712-runner-vm-startup-script into main",
+          "work_items": []
+        },
+        {
+          "sha": "45773912cc",
+          "full_sha": "45773912cc53a0570dd01b151360ff21e3f86106",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "chore(infra): merge origin/main into feature/54712-runner-vm-startup-script to resolve okf/log.md conflict",
+          "work_items": []
+        },
+        {
+          "sha": "14dd386500",
+          "full_sha": "14dd386500f0976fcc417a9f779019cf1f2ca2a7",
+          "date": "2026-11-04",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 18190 from feature/54711-decommission-legacy-host-wif into main",
+          "work_items": []
+        },
+        {
+          "sha": "3ff8abbd09",
+          "full_sha": "3ff8abbd0956e12fa81683340c760c8923f25802",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix: revert plan-time WIF override in test and retain approved doc updates (AB#54711)",
+          "work_items": [
+            54711
+          ]
+        },
+        {
+          "sha": "7bee6d9086",
+          "full_sha": "7bee6d9086edca9a06cd42656ad39c7971364d98",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix: address PR review feedback for legacy host WIF decommissioning (AB#54711)",
+          "work_items": [
+            54711
+          ]
+        },
+        {
+          "sha": "58fae3c985",
+          "full_sha": "58fae3c985b3b4be300dc048f4aedae20216232a",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(infra): address iteration 2 review comments for runner startup security, finops labels, and api scoping (#54712)",
+          "work_items": []
+        },
+        {
+          "sha": "b1f759a041",
+          "full_sha": "b1f759a041fdab5df7a954fe7ca374c6b313732b",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] feat: decommission legacy host WIF pool and runner service accounts (AB#54711)",
+          "work_items": [
+            54711
+          ]
+        },
+        {
+          "sha": "8a23d3c0b2",
+          "full_sha": "8a23d3c0b24fd22cfc6f1e3986f8803e6a607d96",
+          "date": "2026-11-04",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(infra): address PR review comments for runner startup and secret manager (#54712)",
+          "work_items": []
+        },
+        {
+          "sha": "fb1bc18d16",
+          "full_sha": "fb1bc18d16ed490820f6f5c9d8af3ab30b5da222",
+          "date": "2026-11-04",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "[SGB-DP][Infra] fix(iam): grant roles/run.invoker to sa-ado-agents on agent environments (AB#55648)",
+          "work_items": [
+            55648
+          ]
+        },
+        {
+          "sha": "42a56913d4",
+          "full_sha": "42a56913d4159ddc821e1f230e37c1ebf580dbd4",
+          "date": "2026-11-03",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 18088 from docs/adr011-feedback-rollout into main",
+          "work_items": []
+        },
+        {
+          "sha": "fe2a6deebe",
+          "full_sha": "fe2a6deebe0fba397f8a9f3026dbcc3d67b28a74",
+          "date": "2026-11-03",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "chore: merge main into docs/adr011-feedback-rollout (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "6179b64dcc",
+          "full_sha": "6179b64dcca9f584c07126781d16d6f53980acd7",
+          "date": "2026-11-03",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "feat(infra): configure self-hosted runner startup script with secret manager (#54712)",
+          "work_items": []
+        },
+        {
+          "sha": "f4d05b7e9f",
+          "full_sha": "f4d05b7e9f58af00b360d3e573a33700a0f92585",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18133 from feat/55648-agent-gateway-mcp-access into main",
+          "work_items": []
+        },
+        {
+          "sha": "449db5bdb2",
+          "full_sha": "449db5bdb25299538b018eb495f94ebd1d03e10d",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18128 from 003-agent-mcp-cost-visibility into main",
+          "work_items": []
+        },
+        {
+          "sha": "9f8c74b2db",
+          "full_sha": "9f8c74b2dbeec2444eda41fb1333e90ca0cc44b7",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 18127: [SGB-DP][Infra] fix(iam): use gcp-sa-agentgateway service agent for cross-project Agent Registry IAM (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "8b053c2f1c",
+          "full_sha": "8b053c2f1c37028630244f621f54349a14ea871d",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(iam): use gcp-sa-agentgateway service agent for cross-project Agent Registry IAM (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "99823e2f59",
+          "full_sha": "99823e2f5947ed94406feae646517fbb7b0401ad",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 18118: [SGB-DP][Infra] fix(iam): materialize networkservices service identity before IAM binding (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "8020b5799d",
+          "full_sha": "8020b5799da807476069fc3b6993a44d66dd264c",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "ci(pipeline): switch prodVariableGroup to vg-gcp-platform-prod (AB#54711, AB#55168)",
+          "work_items": [
+            54711,
+            55168
+          ]
+        },
+        {
+          "sha": "19d31925ba",
+          "full_sha": "19d31925baa80659e841a1b52b635c8d868cddce",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix(iam): materialize networkservices service identity before IAM binding (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "0dc6d12a98",
+          "full_sha": "0dc6d12a983ce44066ed12f590830952cdef22d5",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18096 from fix/55568-agent-gateway-cross-project-iam into main",
+          "work_items": []
+        },
+        {
+          "sha": "82844b0c68",
+          "full_sha": "82844b0c6872e4ec51dd71652d07fefe1988e23b",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix(iam): enable networkservices APIs and cross-project Agent Gateway IAM (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "be6798b744",
+          "full_sha": "be6798b74418058cbf1dfe7472119f95e6046df1",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "docs(adr-011): document the infra pipeline rollout of the shared feedback table (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "621f6eae59",
+          "full_sha": "621f6eae59a7913127858ba17c23a8fe5794118f",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18087 from feat/55168-enforce-control-plane-privilege-segregation into main",
+          "work_items": []
+        },
+        {
+          "sha": "752c9ef4d0",
+          "full_sha": "752c9ef4d0c57c9662e8c6d93ce4ed89e6c01637",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 18046: feat(infra): initialize network-hub & shared-services projects and migrate central services (AB#54709)",
+          "work_items": [
+            54709
+          ]
+        },
+        {
+          "sha": "3e0e75208f",
+          "full_sha": "3e0e75208f467a7139b1095c2b51526b258b10b4",
+          "date": "2026-10-29",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(infra): initialize network-hub & shared-services projects and migrate central services (AB#54709)",
+          "work_items": [
+            54709
+          ]
+        },
+        {
+          "sha": "95d6b5dfa3",
+          "full_sha": "95d6b5dfa3c24300e1ee5f25219ada0829f97cf0",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17841: [SGB-DP][Governance] ADR-017: Agent Evaluation Standard — unified multi-turn eval suite, 3-pillar scorecard, and baseline benchmarking (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "6cb76dcd1a",
+          "full_sha": "6cb76dcd1a4c7ad75c2fc9cd7b350ae2490f27c1",
+          "date": "2026-10-29",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18042: [SGB-DP][Platform] fix(infra): let the agents runners grant roles/agentregistry.viewer (AB#54760)",
+          "work_items": [
+            54760
+          ]
+        },
+        {
+          "sha": "de19426f2e",
+          "full_sha": "de19426f2e8dff0bb364191c9b8880c6ec6c1a35",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "Merge branch 'origin/main' into docs/adr-017-agent-evaluation-standard",
+          "work_items": []
+        },
+        {
+          "sha": "0f3092468d",
+          "full_sha": "0f3092468dcf80cea2825b3d56ace2c2f1ba7c6b",
+          "date": "2026-10-29",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(infra): let the agents runners grant roles/agentregistry.viewer (AB#54760)",
+          "work_items": [
+            54760
+          ]
+        },
+        {
+          "sha": "3e3fd5f7d2",
+          "full_sha": "3e3fd5f7d2a3b1bd39e75652c50f780ed72b74f6",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17996 from feat/ado-eval-mcp-oidc-iam into main",
+          "work_items": []
+        },
+        {
+          "sha": "d99916d3e4",
+          "full_sha": "d99916d3e48b4466b25061a9d7743b42c44e3137",
+          "date": "2026-10-29",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore: merge main and resolve infra/locals.tf conflict (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "1ebe7897c6",
+          "full_sha": "1ebe7897c63428a65ea82bbde3398e940550094a",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17798: docs(adrs): record ADR-014, ADR-015, update ADR-009/010/011, and T32 Agent Identity spike [SGB-DP][Governance] (AB#55089, AB#55095, AB#55096)",
+          "work_items": [
+            55089,
+            55095,
+            55096
+          ]
+        },
+        {
+          "sha": "187a9c29b6",
+          "full_sha": "187a9c29b676cadfcc53427b104e8164c221f4ff",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "Merge remote-tracking branch 'origin/main' into docs/adrs-named-users-skills-eval (AB#55096)",
+          "work_items": [
+            55096
+          ]
+        },
+        {
+          "sha": "517f262426",
+          "full_sha": "517f262426b6fb36736853fdc3ced6b7c66a707b",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "refactor(iam): scope self OIDC token creator and drop broad project roles (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "4fbbb0ba5e",
+          "full_sha": "4fbbb0ba5eff667251d5bc9dd1da672c7d7d274f",
+          "date": "2026-10-29",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17990: docs(adr): ADR-011 read access for named feedback readers instead of groups (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "ad4a532b5e",
+          "full_sha": "ad4a532b5e651958f6574e69b1a7ff99a4742c06",
+          "date": "2026-10-29",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 18024 from feat/agents-infra-pipeline-wif into main",
+          "work_items": []
+        },
+        {
+          "sha": "3c7be523fa",
+          "full_sha": "3c7be523fa7ec4ef2e90e2b8411d99761f39ed11",
+          "date": "2026-10-29",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "docs(adr): use the real feedback table name and row filter in ADR-011 (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "d6c81c1fbc",
+          "full_sha": "d6c81c1fbc2ae9caa8224200f7990ff3eb6c6658",
+          "date": "2026-10-29",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(iam): give the agents runner SAs bigquery.admin and logging.configWriter (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        }
+      ],
+      "key_files": [
+        "AGENTS.md",
+        "README.md",
+        "docs/adrs/ADR-001-google-native-data-platform-stack.md",
+        "docs/adrs/ADR-002-data-ingestion-orchestration-via-cloud-run-jobs.md",
+        "docs/adrs/ADR-003-dataform-medallion-and-multi-project-deployment.md",
+        "docs/adrs/ADR-004-agentic-harness-with-antigravity-and-gemini-enterprise.md",
+        "docs/adrs/ADR-005-central-finops-dashboard-via-bigquery-billing-export.md",
+        "docs/adrs/ADR-006-pragmatic-greenfield-governance-and-access-control.md",
+        "docs/adrs/ADR-007-open-knowledge-format-and-repository-architecture.md",
+        "docs/adrs/ADR-008-centralized-iac-and-application-ci-cd-pipeline-architecture.md",
+        "docs/adrs/ADR-009-agent-platform-environments-isolation-and-promotion.md",
+        "docs/adrs/ADR-010-agents-monorepo-mcp-split-and-delivery-pipelines.md",
+        "docs/adrs/ADR-011-standard-agent-feedback-and-telemetry.md",
+        "docs/adrs/ADR-012-conversational-upload-dedup-and-promotion-model.md",
+        "docs/adrs/ADR-013-detached-agent-gateway-posture.md",
+        "docs/adrs/ADR-014-named-user-sharing-for-gemini-enterprise-listings.md",
+        "docs/adrs/ADR-015-skills-first-architecture-and-continuous-evaluation.md",
+        "docs/adrs/ADR-016-gemini-enterprise-user-oauth-delegation-and-dual-path-auth.md",
+        "docs/adrs/ADR-017-agent-evaluation-standard-full-eval-cases-and-metric-suite.md",
+        "docs/adrs/ADR-018-agent-identity-gateway-mcp-iam.md",
+        "docs/adrs/ADR-019-sap-datasphere-ew4-network-attachment.md",
+        "docs/adrs/ADR-021-sow-documentation-handover-and-operational-playbook-framework.md",
+        "docs/adrs/README.md",
+        "docs/architecture/00_architecture_two_pager.md",
+        "docs/architecture/01_introduction_and_goals.md",
+        "docs/architecture/02_architecture_constraints.md",
+        "docs/architecture/03_context_and_scope.md",
+        "docs/architecture/04_solution_strategy.md",
+        "docs/architecture/05_building_block_view.md",
+        "docs/architecture/06_runtime_view.md",
+        "docs/architecture/07_deployment_view.md",
+        "docs/architecture/08_crosscutting_concepts.md",
+        "docs/architecture/09_architecture_decisions.md",
+        "docs/architecture/10_quality_requirements_and_open_points.md",
+        "docs/architecture/11_risks_and_technical_debt.md",
+        "docs/architecture/12_glossary.md",
+        "docs/architecture/index.md",
+        "docs/governance/gemini-enterprise-user-access.md",
+        "docs/handover/sprint-1-2/audit_manifest.json",
+        "docs/handover/sprint-1-2/md/01_GCP_5_Project_Topology_and_Infrastructure.md",
+        "docs/handover/sprint-1-2/md/02_CI_CD_and_Pipeline_Architecture.md",
+        "docs/standards/branch_policies_and_pr_guardrails.md",
+        "infra/data.tf",
+        "infra/iam_groups.tf",
+        "infra/locals.tf",
+        "infra/modules/iam_group/main.tf",
+        "infra/modules/iam_group/outputs.tf",
+        "infra/modules/iam_group/variables.tf",
+        "infra/modules/iam_group/versions.tf",
+        "infra/modules/service_accounts/main.tf",
+        "infra/modules/service_accounts/outputs.tf",
+        "infra/modules/service_accounts/variables.tf",
+        "infra/modules/service_accounts/versions.tf",
+        "infra/network_hub.tf",
+        "infra/outputs.tf",
+        "infra/project_services.tf",
+        "infra/runner_vm.tf",
+        "infra/service_accounts.tf",
+        "infra/terraform.tf",
+        "infra/variables.tf",
+        "infra/workload_identity.tf",
+        "okf/agents/agent-delivery-pipeline.md",
+        "okf/agents/pro-code-collaboration.md",
+        "okf/agents/user-interaction-tracking.md",
+        "okf/architecture/agent-deployment-concept.md",
+        "okf/architecture/mcp-infrastructure-concept.md",
+        "okf/architecture/network-hub-topology.md",
+        "okf/architecture/pipeline-ci-cd.md",
+        "okf/architecture/platform-infrastructure.md",
+        "okf/architecture/repository-architecture.md",
+        "okf/data/agent-csv-ingestion.md",
+        "okf/governance/access-control.md",
+        "okf/governance/open-knowledge-standards.md",
+        "okf/index.md",
+        "okf/log.md"
+      ],
+      "ado_work_items": [
+        53495,
+        53555,
+        53988,
+        54689,
+        54690,
+        54691,
+        54694,
+        54709,
+        54711,
+        54712,
+        54760,
+        54935,
+        54936,
+        54937,
+        54938,
+        55089,
+        55092,
+        55095,
+        55096,
+        55138,
+        55168,
+        55278,
+        55340,
+        55354,
+        55370,
+        55568,
+        55648,
+        55672,
+        55772,
+        55773,
+        55775,
+        55921
+      ]
+    },
+    "sgb-dp-pipeline-templates": {
+      "repo_name": "sgb-dp-pipeline-templates",
+      "commits_count": 100,
+      "commits": [
+        {
+          "sha": "2133486feb",
+          "full_sha": "2133486feb887e10ac6189ce7979a313d3940903",
+          "date": "2026-11-09",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore(docs): merge main and resolve README conflict with AB#55648 (AB#55698)",
+          "work_items": [
+            55648,
+            55698
+          ]
+        },
+        {
+          "sha": "ef6bac4d6a",
+          "full_sha": "ef6bac4d6a642408566232cccddb30dbf3b7d6f1",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18211 from fix/55648-preflight-secret-checks into main",
+          "work_items": []
+        },
+        {
+          "sha": "6a026356e9",
+          "full_sha": "6a026356e990241523123e897b341855b39e8970",
+          "date": "2026-11-04",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 18148 from fix/detect-multi-agent-skip-deploy into main",
+          "work_items": []
+        },
+        {
+          "sha": "736c48bfed",
+          "full_sha": "736c48bfed4e7a2c3987307a924ed4b70d7afda0",
+          "date": "2026-11-03",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 18144 from pipelines/rollback-early-param-check into main",
+          "work_items": []
+        },
+        {
+          "sha": "8fb1b69e93",
+          "full_sha": "8fb1b69e939f6215703d2ed2cb779a1cf569c0a9",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "docs(ci): document canonical sgb-agent-feedback-salt secret and variable group sync (AB#55698)",
+          "work_items": [
+            55698
+          ]
+        },
+        {
+          "sha": "f1b64a64d7",
+          "full_sha": "f1b64a64d713c70df98f1f747854750eb4b9656d",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(ci): mint OIDC ID token via IAM Credentials for MCP probe and filter secondary env changes (v1.4.10, AB#55648) (#18147)",
+          "work_items": [
+            55648
+          ]
+        },
+        {
+          "sha": "16af12472d",
+          "full_sha": "16af12472da253d5a83722840405effe2f0071d8",
+          "date": "2026-11-03",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 18124: [SGB-DP][Templates] Support optional connectors tool kind in agent manifest check (AB#55436)",
+          "work_items": [
+            55436
+          ]
+        },
+        {
+          "sha": "5577f10936",
+          "full_sha": "5577f10936828cab842f1e86b135b090dff206fa",
+          "date": "2026-11-03",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(pipelines): fail a rollback without an engine ID before the approval (AB#55691)",
+          "work_items": [
+            55691
+          ]
+        },
+        {
+          "sha": "fdd23362f3",
+          "full_sha": "fdd23362f32f3601cf42360b8976f2eee6d832b5",
+          "date": "2026-11-03",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 18075: feat(eval): implement ADR-017 evaluation harness and scorecard report (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "1a2f6ec60a",
+          "full_sha": "1a2f6ec60a9fac772db62b8435a22c1b1122fd61",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18134 from feat/55648-agent-gateway-mcp-access into main",
+          "work_items": []
+        },
+        {
+          "sha": "ee441c913f",
+          "full_sha": "ee441c913f4b7e563294dc2dda4375d946d27b29",
+          "date": "2026-11-02",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(agents): support optional connectors tool kind in agent manifest check (AB#55436)",
+          "work_items": [
+            55436
+          ]
+        },
+        {
+          "sha": "492cae1487",
+          "full_sha": "492cae1487e0c5461c40ce663429f5685e47b257",
+          "date": "2026-11-02",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(eval): address review feedback on scorecard math, expect schema validation, and stdlib gate isolation (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "aee1f6bb9e",
+          "full_sha": "aee1f6bb9e634b9b79cd577733ad4c90578f7d6a",
+          "date": "2026-10-30",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(eval): enforce scorecard floors, fail-closed metrics, and expected_fields boundaries (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "8e269b437f",
+          "full_sha": "8e269b437f7aa8b84c677dfa93411e58168da5ef",
+          "date": "2026-10-30",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(eval): split pipeline check steps and publish JUnit XML & logissue annotations (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "a8d1d4bc06",
+          "full_sha": "a8d1d4bc0698c3d0c09104f8a62adc504af7efc4",
+          "date": "2026-10-30",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(eval): enforce minimum threshold floors and prod anti-gaming checks (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "beba8b5aef",
+          "full_sha": "beba8b5aef67a132c223c0d02b8554ef0c05159e",
+          "date": "2026-10-30",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(eval): implement ADR-017 evaluation harness and scorecard report (AB#55138)",
+          "work_items": [
+            55138
+          ]
+        },
+        {
+          "sha": "5fce81604d",
+          "full_sha": "5fce81604da59baa7558012c5a702510e68814fa",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17998 from feat/export-gcp-service-account-wif into main",
+          "work_items": []
+        },
+        {
+          "sha": "8e487985d3",
+          "full_sha": "8e487985d37f5ce1362c5ca4f524a0cb1bb2ecc6",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17994: fix(agents): scope GE user authorization IDs by environment across dev and prod (AB#53495)",
+          "work_items": [
+            53495
+          ]
+        },
+        {
+          "sha": "380765ee62",
+          "full_sha": "380765ee6257a3f353a9192bddbebfef36f20424",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "chore: address PR review feedback on CHANGELOG and env typing (AB#53495)",
+          "work_items": [
+            53495
+          ]
+        },
+        {
+          "sha": "3b81044559",
+          "full_sha": "3b8104455935a3a60e1028cb516d11c4f4de5acc",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(wif): export GCP_SERVICE_ACCOUNT to downstream pipeline steps (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "243fe780da",
+          "full_sha": "243fe780daef09aed99e072ba2aeed47b0d6f041",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): suffix non-dev GE authorization IDs by environment for all agents (AB#53495)",
+          "work_items": [
+            53495
+          ]
+        },
+        {
+          "sha": "ea51392b0a",
+          "full_sha": "ea51392b0adaca3e275ae4f74a1e0ea48e5f8328",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): scope GE legacy authorization ID to dev for contract agent (AB#53495)",
+          "work_items": [
+            53495
+          ]
+        },
+        {
+          "sha": "c7d0ab39e2",
+          "full_sha": "c7d0ab39e29460a6e13ea83e84f1030227ec29a1",
+          "date": "2026-10-28",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17989: feat(agents): retire feedback.table and validate feedback_readers in agent_check (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "cbc08c2c73",
+          "full_sha": "cbc08c2c73dc18d7ce03894dc6df9c8c269f2e19",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(agents): retire feedback.table and validate feedback_readers in agent_check (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "7b85af3245",
+          "full_sha": "7b85af3245bcedd36ab16219dfb48cacc9a48f04",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17962: [SGB-DP][MCP] chore(mcp): rename Group-Only IAM labels to Named-User IAM (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "69aa193903",
+          "full_sha": "69aa19390396e0073410caed53ca7b07dc511124",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "chore(mcp): rename Group-Only IAM labels to Named-User IAM (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "10e5998861",
+          "full_sha": "10e5998861a11c634d2fe5b0d499642e6e011dae",
+          "date": "2026-10-26",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(environments): standardize ADO environments into platform-infra and agentic-apps (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        },
+        {
+          "sha": "054d4fdf21",
+          "full_sha": "054d4fdf214766702371ee2776b44a89ae3df4e9",
+          "date": "2026-10-26",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17940 from fix/tolerate-unmigrated-agent-sa into main",
+          "work_items": []
+        },
+        {
+          "sha": "b931327ae9",
+          "full_sha": "b931327ae942ede1fb6414d6d62267d14860bd27",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17934: [SGB-DP][MCP] feat(mcp): gate 1b requires named users instead of groups (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "e06569d466",
+          "full_sha": "e06569d466f27388a0f866dee310e56d65feaa8e",
+          "date": "2026-10-26",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17936 from fix/agent-registry-display-name-limit into main",
+          "work_items": []
+        },
+        {
+          "sha": "eabad4e8ff",
+          "full_sha": "eabad4e8ffa855bb12ae44be311268ba7df3c441",
+          "date": "2026-10-26",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(mcp): gate 1b requires named users instead of groups (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "35c64a3ada",
+          "full_sha": "35c64a3ada2ebce67c3ff2b9762bf44e75d2abb0",
+          "date": "2026-10-23",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17873: [SGB-DP][Agents] feat(agents): per-agent Terraform infra & retire per-agent service accounts (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "19d889eb75",
+          "full_sha": "19d889eb756287fe24e8f0ac5e400aa26dd8d39d",
+          "date": "2026-10-23",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17871: [SGB-DP][Agents] feat(agents): surface and verify agents in Google Cloud Agent Registry for dev and prod (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "8833652c72",
+          "full_sha": "8833652c72b3f3083decca2c475f6fecc208447a",
+          "date": "2026-10-23",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merged PR 17914: fix(mcp): align terraform init backend prefix and WIF healthz check (AB#54696)",
+          "work_items": [
+            54696
+          ]
+        },
+        {
+          "sha": "33f7bd6f23",
+          "full_sha": "33f7bd6f2344ea7b4868af796f203e49ba2a0662",
+          "date": "2026-10-23",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(mcp): align terraform init backend prefix and WIF healthz check (AB#54696)",
+          "work_items": [
+            54696
+          ]
+        },
+        {
+          "sha": "b76ec7eddf",
+          "full_sha": "b76ec7eddff8b8f1b5cb31bc078709ac7a521175",
+          "date": "2026-10-23",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merged PR 17853: [SGB-DP][CI/CD] fix(mcp): install terraform CLI in mcp-delivery.yml and deploy.yml (AB#55181)",
+          "work_items": [
+            55181
+          ]
+        },
+        {
+          "sha": "da5fc11910",
+          "full_sha": "da5fc119107911e924584c5dd990fda8c74d2635",
+          "date": "2026-10-23",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "[SGB-DP][CI/CD] Merge branch 'origin/main' into fix/55181-install-terraform-mcp-pipeline (AB#55181)",
+          "work_items": [
+            55181
+          ]
+        },
+        {
+          "sha": "d16e168428",
+          "full_sha": "d16e168428b8584107430c575c9d966046381a58",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): validate agent name for per-agent Terraform, tests (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "0df7cd75a8",
+          "full_sha": "0df7cd75a8e86b9d08fd65f71dd00acbe6939a01",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "docs(agents): fix detach docstring (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "986bc71b6d",
+          "full_sha": "986bc71b6dd06aaac74f33bea6761a4205e64f51",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): keep agent identity on off-gateway engines (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "a0c643423e",
+          "full_sha": "a0c643423e48de8a0da808b0d0e213bef62427e3",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): address review of per-agent Terraform (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "f54624e31b",
+          "full_sha": "f54624e31bac1511a0ec031ccea3517b45ebc7be",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): URL-encode registry queries, structured service match, skip entries without URL, fail on sync error, tests (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "fd22e10044",
+          "full_sha": "fd22e10044497ca7b4027974f7a18d8229f09529",
+          "date": "2026-10-21",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(agents): retire per-agent service_account in agent.yaml",
+          "work_items": []
+        },
+        {
+          "sha": "a0cee9328d",
+          "full_sha": "a0cee9328d8358621e7032ba0d133f30099e69f9",
+          "date": "2026-10-21",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(agents): add per-agent Terraform infra step with isolated GCS state prefix",
+          "work_items": []
+        },
+        {
+          "sha": "48e0865578",
+          "full_sha": "48e08655782d3f4e773452f77c2bff296a84e93b",
+          "date": "2026-10-22",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): address review of Agent Registry surfacing (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "e4eb3e5846",
+          "full_sha": "e4eb3e5846870645a35efd90a71eb8fac7d71385",
+          "date": "2026-10-21",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(agents): add A2A_AGENT_CARD entry and updateMask upsert for Agent Registry (AB#53557)",
+          "work_items": [
+            53557
+          ]
+        },
+        {
+          "sha": "3050c051a3",
+          "full_sha": "3050c051a37e5a4769e48c621f0b8467eed686f4",
+          "date": "2026-10-21",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(agents): handle offline/mocked subprocess in Agent Registry sync and verify",
+          "work_items": []
+        },
+        {
+          "sha": "ef1b9290ea",
+          "full_sha": "ef1b9290ea2dff7c820115643b92b77768dbf155",
+          "date": "2026-10-21",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(agents): sync and verify Google Cloud Agent Registry across dev and prod",
+          "work_items": []
+        },
+        {
+          "sha": "b770ace689",
+          "full_sha": "b770ace6894eda4a24179097d49f0213cb78271f",
+          "date": "2026-10-22",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17876: [SGB-DP][Agent] fix(agents): one Gemini Enterprise authorization per agent (AB#54694)",
+          "work_items": [
+            54694
+          ]
+        },
+        {
+          "sha": "66c33c63da",
+          "full_sha": "66c33c63da1aa9e1799bd0eaba16019f36bdf0bc",
+          "date": "2026-10-21",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(agents): one Gemini Enterprise authorization per agent (ADR-016, AB#54694)",
+          "work_items": [
+            54694
+          ]
+        }
+      ],
+      "key_files": [
+        "CHANGELOG.md",
+        "README.md",
+        "agents/deploy.yml",
+        "agents/install-terraform.yml",
+        "agents/retire.yml",
+        "agents/rollback.yml",
+        "agents/scripts/agent_check.py",
+        "agents/scripts/agent_deploy.py",
+        "agents/scripts/agent_manifest.py",
+        "agents/scripts/eval_report/README.md",
+        "agents/scripts/eval_report/brand-guide.md",
+        "agents/scripts/eval_report/eval_summary.py",
+        "agents/scripts/eval_report/scripts/build_eval_report.py",
+        "agents/scripts/eval_report/scripts/zoi_docx.py",
+        "agents/scripts/eval_scorecard.py",
+        "agents/scripts/pr_review_agent.py",
+        "agents/scripts/test_pr_review_agent.py",
+        "agents/skills/code-review/SKILL.md",
+        "gcp/pre-flight.yml",
+        "gcp/wif-auth.yml",
+        "mcp/deploy.yml",
+        "mcp/rollback.yml",
+        "mcp/scripts/mcp_check.py",
+        "mcp/scripts/mcp_deploy.py",
+        "mcp/scripts/mcp_manifest.py",
+        "pipelines/agent-delivery.yml",
+        "pipelines/mcp-delivery.yml",
+        "pipelines/steps/antigravity-pr-review.yml",
+        "pipelines/terraform.yml",
+        "security/checkov.yml",
+        "security/gitleaks.yml",
+        "terraform/apply.yml",
+        "terraform/checks.yml",
+        "terraform/plan.yml",
+        "tests/test_agent_check_eval.py",
+        "tests/test_agent_deploy_authorization.py",
+        "tests/test_agent_deploy_detect.py",
+        "tests/test_agent_deploy_infra.py",
+        "tests/test_agent_deploy_registry.py",
+        "tests/test_mcp_scripts.py"
+      ],
+      "ado_work_items": [
+        53495,
+        53557,
+        54694,
+        54696,
+        54728,
+        54935,
+        55089,
+        55090,
+        55093,
+        55096,
+        55100,
+        55138,
+        55181,
+        55274,
+        55278,
+        55354,
+        55370,
+        55436,
+        55648,
+        55691,
+        55698
+      ]
+    },
+    "sgb-dp-agents": {
+      "repo_name": "sgb-dp-agents",
+      "commits_count": 100,
+      "commits": [
+        {
+          "sha": "18f943fd01",
+          "full_sha": "18f943fd01f3acda7c2d5222de45d7294504c6fa",
+          "date": "2026-11-04",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18179: feat(deal-desk): add prod live slot to agent.yaml",
+          "work_items": []
+        },
+        {
+          "sha": "9342071da7",
+          "full_sha": "9342071da7aa42b7a711d1536742c892845d79d3",
+          "date": "2026-11-04",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(deal-desk): add prod live slot to agent.yaml",
+          "work_items": []
+        },
+        {
+          "sha": "cfdda8cf52",
+          "full_sha": "cfdda8cf52eea4bf0854bf7aa9d10be81cf69adf",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "docs(okf): mark Secret Manager feedback salt reconciliation as Done (AB#55698)",
+          "work_items": [
+            55698
+          ]
+        },
+        {
+          "sha": "2283caf941",
+          "full_sha": "2283caf94149afe3f8c1846a1bb4fc06c0ab27bd",
+          "date": "2026-11-03",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 18143 from pipelines/optional-engine-id-params into main",
+          "work_items": []
+        },
+        {
+          "sha": "f35162caef",
+          "full_sha": "f35162caef11f3d2452a55f7ad373d8a512afb8d",
+          "date": "2026-11-03",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "chore: merge main into pipelines/optional-engine-id-params (AB#55691)",
+          "work_items": [
+            55691
+          ]
+        },
+        {
+          "sha": "cdaf35d121",
+          "full_sha": "cdaf35d121b132abe9e7aec55356ee9df0db8cf1",
+          "date": "2026-11-03",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(agents): grant Agent Gateway & MCP access to new agent engines automatically (AB#55648) (#18135)",
+          "work_items": [
+            55648
+          ]
+        },
+        {
+          "sha": "dfeeebd488",
+          "full_sha": "dfeeebd4882b44022bbbf2b9ca70a2f1dbafc185",
+          "date": "2026-11-03",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "test(pipelines): expect the none defaults of the engine ID fields (AB#55691)",
+          "work_items": [
+            55691
+          ]
+        },
+        {
+          "sha": "555e933ba9",
+          "full_sha": "555e933ba9a142f1b1ffa6e7b9b8070e137fd96c",
+          "date": "2026-11-03",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(pipelines): make the engine ID fields optional in the Run pipeline form (AB#55691)",
+          "work_items": [
+            55691
+          ]
+        },
+        {
+          "sha": "7f85682185",
+          "full_sha": "7f85682185e480561ed11254fa98d19fa7ff238a",
+          "date": "2026-11-02",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 18119 from platform/agent_health_agent-feedback-comments into main",
+          "work_items": []
+        },
+        {
+          "sha": "39b4d9d716",
+          "full_sha": "39b4d9d7167e48f9a03e6654944504b25f7c459a",
+          "date": "2026-11-02",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(agent_health_agent): eval case expects only the calls made when there is no feedback (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "407bc98ba8",
+          "full_sha": "407bc98ba8d2ce1a49305efe630122ffe715075b",
+          "date": "2026-11-02",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(agent_health_agent): show feedback comments and give insights, authors stay hidden (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "8ea44e6743",
+          "full_sha": "8ea44e6743b01111fb55352a7edb18e653bae75a",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18111 from fix/55568-agent-registry-egress-apply into main",
+          "work_items": []
+        },
+        {
+          "sha": "3ebeb1c326",
+          "full_sha": "3ebeb1c3262984918c77c8b674cdb3dc5370dba8",
+          "date": "2026-11-02",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18093: fix(infra): grant project logging SA dataEditor on agent_feedback (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "9d42510276",
+          "full_sha": "9d42510276ad00299fb5710cf8b97ee3168c67ce",
+          "date": "2026-11-02",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18098 from fix/55568-verify-agent-gateway-mcp-routing into main",
+          "work_items": []
+        },
+        {
+          "sha": "a25aedb339",
+          "full_sha": "a25aedb33981d1994c8bf430f0ec04582f7f1b17",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix(registry): use HTTP_JSON protocol_binding instead of REST (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "2d1bdad7be",
+          "full_sha": "2d1bdad7be7ffe4fabda358b45b2001f0e094773",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] fix(gateway): codify dual Agent Gateways, environment registries, and MCP invoker IAM (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "ff95c823cf",
+          "full_sha": "ff95c823cffc2c8835b86eda839a4ede6dcfbf89",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(infra): grant project logging SA dataEditor on agent_feedback (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "d1b164e4e1",
+          "full_sha": "d1b164e4e172354d6f556b9d463ef1f12f2c3edf",
+          "date": "2026-10-30",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18089: [SGB-DP][Agents] feat(agent_health_agent): developer chat over the shared feedback view (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "3ed4c052e1",
+          "full_sha": "3ed4c052e106b141daed7ead82083d09f1a6bc7b",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(agent_health_agent): disable the mTLS client certificate for model calls (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "8c99a33330",
+          "full_sha": "8c99a3333074154892bdc9bded64014f63937ffd",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(agent_health_agent): always offer the counts when refusing who and what (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "88bab69927",
+          "full_sha": "88bab699274a7d3b5cb0f536cf5d2ff8198f3557",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(agent_health_agent): environment comes from the deployment, not from the model (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "c5e791e290",
+          "full_sha": "c5e791e2901257b2bd290a7d2761338dec835699",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(agent_health_agent): developer chat over the shared feedback view (AB#55101)",
+          "work_items": [
+            55101
+          ]
+        },
+        {
+          "sha": "b283f86757",
+          "full_sha": "b283f86757c044f2db5abb0e86e1a219733486bd",
+          "date": "2026-10-30",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18070: [SGB-DP][Infra] feat(infra): enable feedback views and row access in dev (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "f2b76f65e2",
+          "full_sha": "f2b76f65e2ed951cbcf93899d72a84fc12bc219e",
+          "date": "2026-10-30",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(infra): enable feedback views and row access in dev (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "b55151b1eb",
+          "full_sha": "b55151b1eb08b8df64abcdb8a2c7da585f35ec1d",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 18049: fix(contract-agent): disable mTLS client cert and remove invalid Cloud Run IAM resource (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "5647c90325",
+          "full_sha": "5647c90325194a55b1b6ed8c6c5eaababee6ae1c",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(contract-agent): disable mTLS client cert and remove invalid Cloud Run IAM resource (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "7fd760ea33",
+          "full_sha": "7fd760ea33fcac7d191db6d9e7b73cac31016f5c",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17999: fix(auth): support WIF OIDC ID token impersonation for Cloud Run MCP calls in eval (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "79ff8fcaf0",
+          "full_sha": "79ff8fcaf0503ae0e6f9317fa4aba0fdc716118c",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(contract-agent): avoid strict optional arg mismatch on stage 1 eval trajectory (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "4bfe8763e1",
+          "full_sha": "4bfe8763e11b95f9016e84b8e2bc7ce780d0627d",
+          "date": "2026-10-29",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18043: [SGB-DP][Infra] feat(infra): run feedback, completions and agent identity IAM from the infra pipeline root (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "45cf1c42f0",
+          "full_sha": "45cf1c42f0a5f43947794a55db0bb443cbcf8f2a",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "test(contract-agent): add three-stage e-netz MCP evaluation cases (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "d3c20abada",
+          "full_sha": "d3c20abada129997852a326635982438a64d2143",
+          "date": "2026-10-29",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(infra): run feedback, completions and agent identity IAM from the infra pipeline root (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "f37f873bfe",
+          "full_sha": "f37f873bfebd559e2d24e82e0893e9ba084a9a05",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "Merge branch 'origin/main' into legal/sgb_contract_agent/fix-ado-eval-mcp-auth",
+          "work_items": []
+        },
+        {
+          "sha": "a6a6edb08d",
+          "full_sha": "a6a6edb08dca38c0d6388c9ea4982256cf6f8d63",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(auth): restrict gcloud fallback and prevent cross-stage SAs in MCP eval (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "8ce3b5f7a9",
+          "full_sha": "8ce3b5f7a9fca5c01f2d980f259cae88cc37fe56",
+          "date": "2026-10-29",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 18008: feat(contract-agent): feedback_readers for the shared feedback table (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "980fd12e78",
+          "full_sha": "980fd12e78c24cce404527fb139cbc439a235c40",
+          "date": "2026-10-28",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merged PR 17991: feat(feedback): one shared feedback table with per-agent row access (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "2bd89d40ad",
+          "full_sha": "2bd89d40ad83758f30175d940424f2fb8acceb30",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(contract-agent): feedback_readers for the shared feedback table (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "dd21d4286f",
+          "full_sha": "dd21d4286f4d34198c1e953d3bad66f488b975bc",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(feedback): keep the contract agent out of this branch (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "f851ea17bc",
+          "full_sha": "f851ea17bc0f4ec68561f72c03a2dc39f9357076",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "fix(feedback): table read for readers, gate v_completions, contract agent readers (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "ddd3cec157",
+          "full_sha": "ddd3cec157913a471987a3efc774f70a51cbff81",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "Merge branch 'main' into feat/feedback-single-table (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "15c8971ed2",
+          "full_sha": "15c8971ed293a65297d32259dd46be799e4e4c34",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 18001 from chore/pin-pipeline-templates-v1.4.6 into main",
+          "work_items": []
+        },
+        {
+          "sha": "6b4d3c5535",
+          "full_sha": "6b4d3c55353314958d3fd33c8156116c15edb498",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "chore(ci): pin sgb-dp-pipeline-templates to v1.4.6 (AB#53495)",
+          "work_items": [
+            53495
+          ]
+        },
+        {
+          "sha": "02e72c411b",
+          "full_sha": "02e72c411bd4fce3ed8393f6ddc22fa2a0a80a41",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "refactor(auth): remove legacy sa-sgb-contract-agent references (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "5617ba417b",
+          "full_sha": "5617ba417b2edf8bbd74861c9d32a802426f10f8",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(auth): support WIF OIDC ID token impersonation for Cloud Run MCP calls in eval (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "59e8e7bb87",
+          "full_sha": "59e8e7bb8787e7c17fca0bee2b09b85cfa3a0fb5",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "chore(pipeline): pin pipeline templates to v1.4.5 and drop the retired feedback table key (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "421d06cdbc",
+          "full_sha": "421d06cdbc22a5c96ce692b04af4af143da3b7b2",
+          "date": "2026-10-28",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(feedback): one shared feedback table with per-agent row access (AB#55354)",
+          "work_items": [
+            55354
+          ]
+        },
+        {
+          "sha": "c5a9308e6b",
+          "full_sha": "c5a9308e6b3105c0c8bf4f48015b922fb38352f9",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(infra): declare baseline runtime IAM bindings for Reasoning Engine Agent Identities (AB#55340)",
+          "work_items": [
+            55340
+          ]
+        },
+        {
+          "sha": "0aed34245c",
+          "full_sha": "0aed34245c3921dde20aecc68b8b9762f6434c77",
+          "date": "2026-10-27",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 17961 from feat/deal-desk-model-gemini-3-5-flash into main",
+          "work_items": []
+        },
+        {
+          "sha": "4781ce86d0",
+          "full_sha": "4781ce86d07f59d86c1e3e975a15b485e2547102",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(deal-desk): clarify select_output_language docstring for gemini-3.5-flash (AB#55244)",
+          "work_items": [
+            55244
+          ]
+        },
+        {
+          "sha": "01558afb77",
+          "full_sha": "01558afb77fb238a301368c3d1b1b9ec1c3e4409",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore(deal-desk): merge main and keep pipeline templates at v1.4.4 (AB#55244)",
+          "work_items": [
+            55244
+          ]
+        },
+        {
+          "sha": "71d5621644",
+          "full_sha": "71d5621644fa2251b9101e6cde42262b6378b12b",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 17950: [SGB-DP][CI/CD] ci(pipeline): standardize ADO environments to agentic-apps-dev/prod and pin templates v1.4.3 (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        }
+      ],
+      "key_files": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "README.md",
+        "agents/README.md",
+        "agents/sgb_contract_agent/AGENTS.md",
+        "agents/sgb_contract_agent/CLAUDE.md",
+        "agents/sgb_contract_agent/GEMINI.md",
+        "agents/sgb_contract_agent/README.md",
+        "agents/sgb_contract_agent/agent.yaml",
+        "agents/sgb_contract_agent/agent_card_config.json",
+        "agents/sgb_contract_agent/agents-cli-manifest.yaml",
+        "agents/sgb_contract_agent/deployment/README.md",
+        "agents/sgb_contract_agent/deployment/terraform/IMPORT_REFERENCE.md",
+        "agents/sgb_contract_agent/deployment/terraform/agents-project/backend.tf",
+        "agents/sgb_contract_agent/deployment/terraform/agents-project/main.tf",
+        "agents/sgb_contract_agent/deployment/terraform/agents-project/outputs.tf",
+        "agents/sgb_contract_agent/deployment/terraform/apps-project/backend.tf",
+        "agents/sgb_contract_agent/deployment/terraform/apps-project/main.tf",
+        "agents/sgb_contract_agent/deployment/terraform/apps-project/outputs.tf",
+        "agents/sgb_contract_agent/deployment_metadata.json",
+        "agents/sgb_contract_agent/docs/DEPLOYMENT.md",
+        "agents/sgb_contract_agent/docs/INFRASTRUCTURE_CHANGES.md",
+        "agents/sgb_contract_agent/docs/TODO.md",
+        "agents/sgb_contract_agent/docs/spec.md",
+        "agents/sgb_contract_agent/docs/specs/2026-09-16-gemini-enterprise-artifacts-and-canvas-design.md",
+        "agents/sgb_contract_agent/docs/specs/2026-09-17-agent-gateway-migration-design.md",
+        "agents/sgb_contract_agent/docs/specs/2026-09-18-agent-gateway-baseline-allowlist-design.md",
+        "agents/sgb_contract_agent/ge_agent_user_members.json",
+        "agents/sgb_contract_agent/infra/main.tf",
+        "agents/sgb_contract_agent/infra/terraform.tf",
+        "agents/sgb_contract_agent/infra/variables.tf",
+        "agents/sgb_contract_agent/pyrightconfig.json",
+        "agents/sgb_contract_agent/scripts/agent_bootstrap.py",
+        "agents/sgb_contract_agent/scripts/sync_agent_registry.py",
+        "agents/sgb_contract_agent/scripts/test_agent_runtime.py",
+        "agents/sgb_contract_agent/scripts/test_engine_gateway.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/__init__.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/agent.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/app_utils/__init__.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/app_utils/reasoning_engine_adapter.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/app_utils/services.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/callbacks.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/certs.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/fast_api_app.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/instructions/contract_review.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/instructions/evaluator_prompt.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/bu_registry.yaml",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/checklists/DT.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/checklists/LPT.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/checklists/PT.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/guidelines/group_guarantee_guideline.yaml",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/guidelines/insurance_manual_2026.yaml",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/law/AT.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/law/DE.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/knowledge/law/EN.md",
+        "agents/sgb_contract_agent/sgb_contract_agent/mcp_docx.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/report_labels.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/rules/__init__.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/rules/escalation_engine.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/rules/guarantee_rules.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/rules/insurance_rules.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/state_keys.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/__init__.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/bu_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/docx_report_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/pdf_input_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/report_export_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/validate_docx_json_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/validate_review_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/tools/verify_checklist_tool.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/validation/__init__.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/validation/checklist_coverage.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/validation/checklist_parser.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/validation/export_gate.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/validation/review_validator.py",
+        "agents/sgb_contract_agent/sgb_contract_agent/workflow/__init__.py",
+        "agents/sgb_contract_agent/tests/conftest.py",
+        "agents/sgb_contract_agent/tests/eval/sgb_contract_agent.evalset.json",
+        "agents/sgb_contract_agent/tests/eval/test_config.json",
+        "agents/sgb_contract_agent/tests/eval/test_walter_checklist_eval.py",
+        "agents/sgb_contract_agent/tests/eval/walter_scenarios.json",
+        "agents/sgb_contract_agent/tests/test_callbacks.py",
+        "agents/sgb_contract_agent/tests/test_callbacks_iteration.py",
+        "agents/sgb_contract_agent/tests/test_callbacks_stage3.py",
+        "agents/sgb_contract_agent/tests/test_checklist_ambiguity_fixes.py",
+        "agents/sgb_contract_agent/tests/test_checklist_coverage.py",
+        "agents/sgb_contract_agent/tests/test_container_packaging.py",
+        "agents/sgb_contract_agent/tests/test_delegated_auth.py",
+        "agents/sgb_contract_agent/tests/test_docx_report_tool.py",
+        "agents/sgb_contract_agent/tests/test_escalation_engine.py",
+        "agents/sgb_contract_agent/tests/test_evalset_three_stages.py",
+        "agents/sgb_contract_agent/tests/test_export_gate.py",
+        "agents/sgb_contract_agent/tests/test_golden_eval_hierarchical.py",
+        "agents/sgb_contract_agent/tests/test_guarantee_rules.py",
+        "agents/sgb_contract_agent/tests/test_guideline_yaml.py",
+        "agents/sgb_contract_agent/tests/test_insurance_rules.py",
+        "agents/sgb_contract_agent/tests/test_mcp_docx.py",
+        "agents/sgb_contract_agent/tests/test_memory_bank.py",
+        "agents/sgb_contract_agent/tests/test_prompt_checklist_consistency.py",
+        "agents/sgb_contract_agent/tests/test_report_export_tool.py",
+        "agents/sgb_contract_agent/tests/test_report_labels.py",
+        "agents/sgb_contract_agent/tests/test_report_turn_reply.py",
+        "agents/sgb_contract_agent/tests/test_review_validator.py",
+        "agents/sgb_contract_agent/tests/test_server.py",
+        "agents/sgb_contract_agent/tests/test_stage_handshake.py",
+        "agents/sgb_contract_agent/tests/test_stage_tagging_instructions.py",
+        "agents/sgb_contract_agent/tests/test_three_stage_awareness.py",
+        "agents/sgb_contract_agent/tests/test_tool_name_consistency.py",
+        "agents/sgb_deal_desk_agent/AGENTS.md",
+        "agents/sgb_deal_desk_agent/CLAUDE.md",
+        "agents/sgb_deal_desk_agent/GEMINI.md",
+        "agents/sgb_deal_desk_agent/agent.yaml",
+        "agents/sgb_deal_desk_agent/docs/spec.md",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/__init__.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/agent.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/app_utils/__init__.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/app_utils/reasoning_engine_adapter.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/app_utils/services.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/fast_api_app.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/instructions/agent.md",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/instructions/risk_news.md",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/cbam.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/cbam_defaults_fallback.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/country_sheets.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/output_languages.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/pricing.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/knowledge/risk.yaml",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/llm.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/__init__.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/cbam.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/output_language.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/pricing.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/ranges.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/rules/risk.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/__init__.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/_http.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/cbam_client.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/comext_client.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/fx_client.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/language_tool.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/pricing_tool.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/tools/risk_tool.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/workflow/__init__.py",
+        "agents/sgb_deal_desk_agent/sgb_deal_desk_agent/workflow/risk_agent.py",
+        "agents/sgb_deal_desk_agent/tests/conftest.py",
+        "agents/sgb_deal_desk_agent/tests/test_agent_wiring.py",
+        "agents/sgb_deal_desk_agent/tests/test_cbam.py",
+        "azure-pipelines.yml",
+        "tasks.py"
+      ],
+      "ado_work_items": [
+        53495,
+        53557,
+        54694,
+        54728,
+        55100,
+        55101,
+        55138,
+        55244,
+        55278,
+        55340,
+        55354,
+        55370,
+        55568,
+        55648,
+        55691,
+        55698
+      ]
+    },
+    "sgb-dp-mcp": {
+      "repo_name": "sgb-dp-mcp",
+      "commits_count": 57,
+      "commits": [
+        {
+          "sha": "cf354f3f0f",
+          "full_sha": "cf354f3f0f906d5d44c8f2fce32a5108f1fe5621",
+          "date": "2026-10-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "[SGB-DP][MCP] feat(infra): export Cloud Run MCP FQDNs for Agent Registry allowlist (AB#55568)",
+          "work_items": [
+            55568
+          ]
+        },
+        {
+          "sha": "a5aacc18fd",
+          "full_sha": "a5aacc18fd1ca0069b10cd3388d0a84706f86887",
+          "date": "2026-10-29",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17997 from fix/prod-mcp-ingress-ado-eval into main",
+          "work_items": []
+        },
+        {
+          "sha": "91de11646b",
+          "full_sha": "91de11646b4d6978a2800208a81f2d63de54fb91",
+          "date": "2026-10-29",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "docs(infra): align var.ingress validation message with interim dev/prod exception (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "d98cd513be",
+          "full_sha": "d98cd513bec139aab7bac296b5dd6899ffee352e",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "refactor(auth): remove legacy sa-sgb-contract-agent references (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "ed890a4eec",
+          "full_sha": "ed890a4eec2013fda2e88d85fa7b5343d37750ce",
+          "date": "2026-10-28",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(infra): allow prod Cloud Run ingress for ADO evaluation until private egress lands (AB#55370)",
+          "work_items": [
+            55370
+          ]
+        },
+        {
+          "sha": "974803880e",
+          "full_sha": "974803880e237e1540ca9e6d3a2b727dc75e8c37",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 17951 from fix/55278-standardize-ado-environments into main",
+          "work_items": []
+        },
+        {
+          "sha": "bfab634e7e",
+          "full_sha": "bfab634e7e31b3bddab392d9b0623b347115c260",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "ci(pipeline): standardize ADO environments to agentic-apps-dev/prod and pin templates v1.4.4 (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        },
+        {
+          "sha": "3f1755d7b2",
+          "full_sha": "3f1755d7b2060006bafff28b1b346129dc04cf5b",
+          "date": "2026-10-27",
+          "author": "Omar Safi (External)",
+          "email": "extern.Omar.Safi@sgb-smit.group",
+          "message": "Merge pull request 17935 from feat/mcp-named-users into main",
+          "work_items": []
+        },
+        {
+          "sha": "8b72d37894",
+          "full_sha": "8b72d37894123f0e1b54e3539cd5bc571ef3c66f",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "docs(mcp): fix stale gate comments and clarify run.invoker vs run.viewer wording (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "d95e5c3639",
+          "full_sha": "d95e5c3639e0ce436eb557dd445de2973edc61bf",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "ci(pipeline): pin sgb-dp-pipeline-templates to v1.4.4 for the Named-User IAM labels (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "b439306b4f",
+          "full_sha": "b439306b4fea1594948525370db3393be6adad18",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "ci(pipeline): pin sgb-dp-pipeline-templates to v1.4.3 for named users and the agentic-apps environments (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "46c6ebbe0e",
+          "full_sha": "46c6ebbe0ef548fa8792695cf38b81e5e0a4917d",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(mcp): add Daniel Rauser to docx visibility (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "7e7d8b492a",
+          "full_sha": "7e7d8b492ae01c211ae9c1efc6d0a964b2904dc6",
+          "date": "2026-10-26",
+          "author": "Omar Safi (External)",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "ci(pipeline): pin sgb-dp-pipeline-templates to v1.4.2 for the named-user gate (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "2003be89ac",
+          "full_sha": "2003be89acaff3afb4520cc9818bc8203c44b9c7",
+          "date": "2026-10-26",
+          "author": "Omar Safi",
+          "email": "EXT-Safi@sgb-trafo.de",
+          "message": "feat(mcp): named users instead of groups for MCP visibility (AB#55274)",
+          "work_items": [
+            55274
+          ]
+        },
+        {
+          "sha": "29487c1056",
+          "full_sha": "29487c105630f78e3521853034489f19b2c5b8b4",
+          "date": "2026-10-23",
+          "author": "Oliver Annau (External)",
+          "email": "extern.Oliver.Annau@sgb-smit.group",
+          "message": "Merge pull request 17847 from feat/54696-integrate-mcp-delivery-pipeline into main",
+          "work_items": []
+        },
+        {
+          "sha": "436f766c70",
+          "full_sha": "436f766c7087109fd64bb9f16e36d6fa95bcaeb6",
+          "date": "2026-10-23",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "chore(ci): pin sgb-dp-pipeline-templates to refs/tags/v1.3.3 (AB#54696)",
+          "work_items": [
+            54696
+          ]
+        },
+        {
+          "sha": "292ab23e2c",
+          "full_sha": "292ab23e2c161391623b2fb1514fd52972c0e8e5",
+          "date": "2026-10-23",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(infra,ci): allow image tag rollout on Cloud Run and point to backend prefix fix (AB#54696)",
+          "work_items": [
+            54696
+          ]
+        },
+        {
+          "sha": "9f728e1f96",
+          "full_sha": "9f728e1f963bb0bd0ca3109cd6cc0463c762fda5",
+          "date": "2026-10-21",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "feat(ci): integrate centralized mcp-delivery.yml@v1.3.2 pipeline (AB#54696)",
+          "work_items": [
+            54696
+          ]
+        },
+        {
+          "sha": "427ee696b4",
+          "full_sha": "427ee696b440a6688f30fa1c35a94c26404c1547",
+          "date": "2026-10-23",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 17865: fix(infra): provision mcp-servers Artifact Registry repository and wire image_tag [AB#55182]",
+          "work_items": [
+            55182
+          ]
+        },
+        {
+          "sha": "f6c0737d1b",
+          "full_sha": "f6c0737d1b00e60c9c7bff58b8766b8b45f24c5a",
+          "date": "2026-10-23",
+          "author": "Oliver Annau",
+          "email": "EXT-Annau@sgb-trafo.de",
+          "message": "fix(infra): use try() for image_tag trimspace in mcp_service module [AB#55182]",
+          "work_items": [
+            55182
+          ]
+        },
+        {
+          "sha": "ba8e507e61",
+          "full_sha": "ba8e507e613b81ea537682ae407f6bd5e0dda16f",
+          "date": "2026-10-21",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(infra): provision mcp-servers Artifact Registry repository and wire image_tag [AB#55182]",
+          "work_items": [
+            55182
+          ]
+        },
+        {
+          "sha": "1fa299ade0",
+          "full_sha": "1fa299ade0fb2dc03f31c437e546bc5ea29ae53b",
+          "date": "2026-10-20",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17689: fix(infra): dev-only public ingress for MCP services while the Agent Gateway has no VPC egress [AB#54694]",
+          "work_items": [
+            54694
+          ]
+        },
+        {
+          "sha": "e3df938a3d",
+          "full_sha": "e3df938a3d0dd8b7cd7b855de99413a7906408ec",
+          "date": "2026-10-20",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merged PR 17720: fix(docx-mcp): upload reports as calling user and align service name to sgb-docx-templater-mcp [SGB-DP][MCP] (AB#54694)",
+          "work_items": [
+            54694
+          ]
+        },
+        {
+          "sha": "29e90b8c92",
+          "full_sha": "29e90b8c9273d20375d2ac28be3234ab60c7b759",
+          "date": "2026-10-14",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(infra): dev-only public ingress for MCP services while the Agent Gateway has no VPC egress [AB#54694]",
+          "work_items": [
+            54694
+          ]
+        },
+        {
+          "sha": "b5cf9a24ee",
+          "full_sha": "b5cf9a24ee9f81d3864a04ff21549b2484093974",
+          "date": "2026-10-19",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "refactor(mcp): align docx MCP service name to sgb-docx-templater-mcp [SGB-DP][MCP]",
+          "work_items": []
+        },
+        {
+          "sha": "7a1dbcdbfd",
+          "full_sha": "7a1dbcdbfd55fa1417d82a6512755f5ae3707beb",
+          "date": "2026-10-15",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(docx-mcp): upload reports as the calling user [AB#54694]",
+          "work_items": [
+            54694
+          ]
+        },
+        {
+          "sha": "e4b36091c0",
+          "full_sha": "e4b36091c08c1009f11df4ce956f91e31d9f7270",
+          "date": "2026-10-16",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "fix(ci): restore the infra pipeline on the central Terraform template v1.1.0 (AB#54694, AB#54935)",
+          "work_items": [
+            54694,
+            54935
+          ]
+        },
+        {
+          "sha": "479438e998",
+          "full_sha": "479438e99866b1de499424eed379b3af34e2797c",
+          "date": "2026-10-16",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore(ci): bump sgb-dp-pipeline-templates to v1.1.0 (AB#54935)",
+          "work_items": [
+            54935
+          ]
+        },
+        {
+          "sha": "a76b364dd1",
+          "full_sha": "a76b364dd16ccb8ba1f2f83f794d276f60ded7de",
+          "date": "2026-10-12",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(docx-mcp): render hierarchical Section A sub-items with indentation [AB#54584]",
+          "work_items": [
+            54584
+          ]
+        },
+        {
+          "sha": "5b62bd4df9",
+          "full_sha": "5b62bd4df966f5e0012e6e83189961bc9df7b30d",
+          "date": "2026-10-12",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(docx-mcp): update Section A header labels for responsibility [AB#54583] [AB#54654]",
+          "work_items": [
+            54583,
+            54654
+          ]
+        },
+        {
+          "sha": "7245cd2dd7",
+          "full_sha": "7245cd2dd79bc0427bc0171ebe3a0d6f7b2b3b73",
+          "date": "2026-10-09",
+          "author": "Daniel Rauser (External)",
+          "email": "extern.Daniel.Rauser@sgb-smit.group",
+          "message": "Merge pull request 17558 from docs/promotion-architecture-quality-gates into main",
+          "work_items": []
+        },
+        {
+          "sha": "406e9eaab3",
+          "full_sha": "406e9eaab3296614fb601dc6747f8cc9c512af45",
+          "date": "2026-10-08",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(iam): decouple cloud run service deployment from setIamPolicy permissions",
+          "work_items": []
+        },
+        {
+          "sha": "cdf3d7564c",
+          "full_sha": "cdf3d7564cfe3cb2059c7d524a26d89a41488f53",
+          "date": "2026-10-08",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "ci(mcp): trigger pipeline run with imported dev cloud run service",
+          "work_items": []
+        },
+        {
+          "sha": "b86ea35fe3",
+          "full_sha": "b86ea35fe3859ed8051a395c98d948c15c93f814",
+          "date": "2026-10-08",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][MCP] Declare sgb-docx-templater-mcp in dev.tfvars",
+          "work_items": []
+        },
+        {
+          "sha": "3e7827a5e8",
+          "full_sha": "3e7827a5e8cda362f2afa59282df1a80a432ba4a",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][MCP] Format prod.tfvars and gate prod promotion behind explicit deployToProd parameter",
+          "work_items": []
+        },
+        {
+          "sha": "ad583e7c55",
+          "full_sha": "ad583e7c55108584d5e913853ee86431e14ef8d4",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][MCP] Update production pipeline promotion, prod.tfvars service config, and branching lifecycle standards",
+          "work_items": []
+        },
+        {
+          "sha": "02f9149677",
+          "full_sha": "02f91496776e4a2449fd2c90fa4149eedf13678a",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] Align FinOps label casing and decouple initial service deployment from root infra pipeline [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "c72e2f9406",
+          "full_sha": "c72e2f940632ced70680fe0cd18a83aaf7b7beff",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] Bump google-beta provider constraint to support Agent Gateway resources [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "626d80851c",
+          "full_sha": "626d80851cea1f1201a9ec4f25680ed75a062af3",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] Format Terraform files to satisfy pipeline formatting check [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "92aecb7126",
+          "full_sha": "92aecb71265b4f8048ea35b14f0403fb93a53e97",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "[SGB-DP][Infra] Consolidate MCP infrastructure, platform modules, and .agents suite [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "6e89631f15",
+          "full_sha": "6e89631f15ccc432ae37a9be0b042db297517944",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(mcp): add USE_AUTHENTICATED_URLS=true to deployment in Makefile",
+          "work_items": []
+        },
+        {
+          "sha": "90b4f58812",
+          "full_sha": "90b4f5881252fe7c7e829038ffc082fdf457e2dd",
+          "date": "2026-10-07",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(mcp): support Option A authenticated URLs in sgb-docx-templater-mcp",
+          "work_items": []
+        },
+        {
+          "sha": "774174a06f",
+          "full_sha": "774174a06f945987f74de06acdc2ceafa1a52e2e",
+          "date": "2026-10-06",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "docs(gateway): document resolved Agent Gateway PSC architecture and dual gateway topology [AB#53989]",
+          "work_items": [
+            53989
+          ]
+        },
+        {
+          "sha": "607437f5b3",
+          "full_sha": "607437f5b3e2dc8cd4bf0406c6fc505649544575",
+          "date": "2026-10-06",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(docx): provide corporate Google SSO and signed dual download links across all reports [AB#53946]",
+          "work_items": [
+            53946
+          ]
+        },
+        {
+          "sha": "ffa01bbbc4",
+          "full_sha": "ffa01bbbc4733c6423a331807ef84cfab339c83b",
+          "date": "2026-10-02",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "docs(mcp): document direct Gemini Enterprise Custom MCP connector configuration and OAuth mask [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "19ec06153c",
+          "full_sha": "19ec06153ca70252b1abccfff7caf917bda96d05",
+          "date": "2026-10-01",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "chore: ignore superpowers working files",
+          "work_items": []
+        },
+        {
+          "sha": "f468c086fa",
+          "full_sha": "f468c086fa3ca407ff258715afd363829ea0e909",
+          "date": "2026-10-01",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "fix(docx): align mcp.yaml tool signatures with production runtime and harden tasks harness [AB#53946]",
+          "work_items": [
+            53946
+          ]
+        },
+        {
+          "sha": "66960254b0",
+          "full_sha": "66960254b0095932bfd8e63d00e74a41f88ec64a",
+          "date": "2026-10-01",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(docx): integrate sgb-docx-templater-mcp reference service [AB#53946]",
+          "work_items": [
+            53946
+          ]
+        },
+        {
+          "sha": "aa79795645",
+          "full_sha": "aa79795645b45786a1b61bb3372c5f35d003b65c",
+          "date": "2026-10-01",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "ci(pipelines): implement multi-stage pipeline with 5 security gates [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        },
+        {
+          "sha": "8f0d982a64",
+          "full_sha": "8f0d982a6410d2b9a2919bc713343cb507d44c7b",
+          "date": "2026-10-01",
+          "author": "Daniel Rauser",
+          "email": "EXT-Rauser@sgb-trafo.de",
+          "message": "feat(infra): create mcp-runtime Terraform module with PSC and group-only IAM [AB#53988]",
+          "work_items": [
+            53988
+          ]
+        }
+      ],
+      "key_files": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "README.md",
+        "docs/AGENT_FACTORY.md",
+        "docs/catalog.md",
+        "docs/gemini-enterprise-connector.md",
+        "infra/main.tf",
+        "infra/modules/agent-egress-destinations/main.tf",
+        "infra/modules/agent-egress-destinations/outputs.tf",
+        "infra/modules/agent-egress-destinations/variables.tf",
+        "infra/modules/agent-egress-destinations/versions.tf",
+        "infra/modules/agent-gateway/main.tf",
+        "infra/modules/agent-gateway/outputs.tf",
+        "infra/modules/agent-gateway/variables.tf",
+        "infra/modules/agent-gateway/versions.tf",
+        "infra/modules/mcp-runtime/main.tf",
+        "infra/modules/mcp-runtime/outputs.tf",
+        "infra/modules/mcp-runtime/variables.tf",
+        "infra/modules/project-services/main.tf",
+        "infra/modules/project-services/outputs.tf",
+        "infra/modules/project-services/variables.tf",
+        "infra/modules/project-services/versions.tf",
+        "infra/outputs.tf",
+        "infra/terraform.tf",
+        "infra/variables.tf",
+        "libs/sgb_mcp_core/README.md",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/__init__.py",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/auth.py",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/exceptions.py",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/rate_limiter.py",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/registry.py",
+        "libs/sgb_mcp_core/src/sgb_mcp_core/telemetry.py",
+        "libs/sgb_mcp_core/tests/test_auth.py",
+        "libs/sgb_mcp_core/tests/test_rate_limiter.py",
+        "libs/sgb_mcp_core/tests/test_registry.py",
+        "libs/sgb_mcp_core/tests/test_telemetry.py",
+        "mcp/sgb-docx-templater-mcp/README.md",
+        "mcp/sgb-docx-templater-mcp/mcp.yaml",
+        "mcp/sgb-docx-templater-mcp/src/docx_templater_mcp/__init__.py",
+        "mcp/sgb-docx-templater-mcp/src/docx_templater_mcp/__main__.py",
+        "mcp/sgb-docx-templater-mcp/src/docx_templater_mcp/engine.py",
+        "mcp/sgb-docx-templater-mcp/src/docx_templater_mcp/server.py",
+        "mcp/sgb-docx-templater-mcp/src/docx_templater_mcp/storage.py",
+        "mcp/sgb-docx-templater-mcp/tests/setup_dummy_template.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_contract_review_reports.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_contract_review_reports_regressions.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_delegated_storage.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_engine.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_engine_stage2_labels.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_final_checklist_summary.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_final_checklist_tool.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_report_filename_stage.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_server.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_stage2_change_evidence.py",
+        "mcp/sgb-docx-templater-mcp/tests/test_template_path_resolution.py",
+        "pipelines/infra.yml",
+        "tasks.py",
+        "templates/mcp/mcp.yaml",
+        "templates/mcp/src/{{name}}/__init__.py",
+        "templates/mcp/src/{{name}}/server.py",
+        "templates/mcp/tests/test_server.py",
+        "tests/test_infra.py",
+        "tests/test_infra_pipeline.py",
+        "tests/test_pipelines.py",
+        "tests/test_tasks.py"
+      ],
+      "ado_work_items": [
+        53946,
+        53988,
+        53989,
+        53991,
+        54583,
+        54584,
+        54654,
+        54694,
+        54696,
+        54935,
+        55182,
+        55274,
+        55278,
+        55370,
+        55568
+      ]
+    },
+    "sgb-dp-data-integrations": {
+      "repo_name": "sgb-dp-data-integrations",
+      "commits_count": 12,
+      "commits": [
+        {
+          "sha": "c9a2ac5a51",
+          "full_sha": "c9a2ac5a512b958d8246d68050801d640eb847ab",
+          "date": "2026-11-09",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(infra): rotate SAP Datasphere connection user to LPT_DM#GCP_AI_READ (AB#55853)",
+          "work_items": [
+            55853
+          ]
+        },
+        {
+          "sha": "d0d3da52ad",
+          "full_sha": "d0d3da52add99dede3e7e0ccd19ef805d0260c6e",
+          "date": "2026-11-09",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18308 from fix/55718-restore-sap-datasphere-nat-connection into main",
+          "work_items": []
+        },
+        {
+          "sha": "a78cfe7da5",
+          "full_sha": "a78cfe7da5ef0b79dbdb152ff0e110271c50aa34",
+          "date": "2026-11-06",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 18251: [SGB-DP][Infra] feat(sap-datasphere): add prelanding_sap operational dataset and create 0-row landing_sap catalog tables (AB#55755)",
+          "work_items": [
+            55755
+          ]
+        },
+        {
+          "sha": "5a797776b3",
+          "full_sha": "5a797776b3dea715813c1114fcf38a95fb0a5b8f",
+          "date": "2026-11-06",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 18248: [SGB-DP][Infra] fix(infra): bootstrap SAP Datasphere dlt container image before Cloud Run job creation (AB#55755)",
+          "work_items": [
+            55755
+          ]
+        },
+        {
+          "sha": "2424ec4ae6",
+          "full_sha": "2424ec4ae610b9ebd209ab8d95a6f983709d34a3",
+          "date": "2026-11-06",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 18236: feat(sap-datasphere): implement configurable dlt incremental ingestion, observability & Knowledge Catalog registration (AB#55755)",
+          "work_items": [
+            55755
+          ]
+        },
+        {
+          "sha": "cd73bbd4f1",
+          "full_sha": "cd73bbd4f1d522eae745a3df6007b7aee0f90725",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18222 from fix/005-sap-datasphere-connection-payload into main",
+          "work_items": []
+        },
+        {
+          "sha": "045b6495e3",
+          "full_sha": "045b6495e379dbdb37fc6458c2a3e9f3bfd834c6",
+          "date": "2026-11-05",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 18209 from feat/005-sap-datasphere-connectivity into main",
+          "work_items": []
+        },
+        {
+          "sha": "9104549486",
+          "full_sha": "9104549486f3f64a2b33f7bb86996bf3ba3f9265",
+          "date": "2026-10-26",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "ci(pipeline): pin sgb-dp-pipeline-templates to v1.4.3 for platform-infra environments (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        },
+        {
+          "sha": "653629854f",
+          "full_sha": "653629854f0ceec14b42f912bc08cb68ce9cd0f5",
+          "date": "2026-10-16",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore(ci): bump sgb-dp-pipeline-templates to v1.1.0 (AB#54935)",
+          "work_items": [
+            54935
+          ]
+        },
+        {
+          "sha": "05848dc116",
+          "full_sha": "05848dc1166e312fbe1def07b65ecc06714d1297",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 17389 from feat/bootstrap-data-integrations into main",
+          "work_items": []
+        },
+        {
+          "sha": "330ef30bee",
+          "full_sha": "330ef30beec7c289314178ee33a2c630bbf2c32e",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(infra): bootstrap sgb-dp-data-integrations with standardized central pipeline and validation resource",
+          "work_items": []
+        },
+        {
+          "sha": "dbc59384b2",
+          "full_sha": "dbc59384b2838bd3424bf10e0ca37533393ae7e0",
+          "date": "2026-09-23",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Added README.md",
+          "work_items": []
+        }
+      ],
+      "key_files": [
+        "README.md",
+        "infra/main.tf",
+        "infra/outputs.tf",
+        "infra/terraform.tf",
+        "infra/variables.tf",
+        "integrations/sap-datasphere/README.md",
+        "integrations/sap-datasphere/config/sap_datasphere_tables.yaml",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/__init__.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/catalog_registrar.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/cli.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/config.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/dlt_pipeline.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/observability.py",
+        "integrations/sap-datasphere/src/sap_datasphere_ingest/query_builder.py",
+        "integrations/sap-datasphere/tests/test_catalog_registrar.py",
+        "integrations/sap-datasphere/tests/test_config.py",
+        "integrations/sap-datasphere/tests/test_dlt_pipeline.py",
+        "integrations/sap-datasphere/tests/test_observability.py",
+        "integrations/sap-datasphere/tests/test_query_builder.py"
+      ],
+      "ado_work_items": [
+        54935,
+        55278,
+        55755,
+        55853
+      ]
+    },
+    "sgb-dp-data-modelling": {
+      "repo_name": "sgb-dp-data-modelling",
+      "commits_count": 58,
+      "commits": [
+        {
+          "sha": "a03bb60863",
+          "full_sha": "a03bb60863127f1419bc03d80d0b014579f0766c",
+          "date": "2026-11-04",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(infra): resolve Checkov CKV_SECRET_6 false positive in SAP Datasphere unit test (AB#55718)",
+          "work_items": [
+            55718
+          ]
+        },
+        {
+          "sha": "8e6679fb06",
+          "full_sha": "8e6679fb064793063d0bc4ec9a9b54373e89169a",
+          "date": "2026-11-04",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(infra): provision BigQuery saphana federated connection and Secret Manager password for SAP Datasphere (ADR-019, AB#55718)",
+          "work_items": [
+            55718
+          ]
+        },
+        {
+          "sha": "67c9be47c9",
+          "full_sha": "67c9be47c9ed58a5f1cbfa6cd0ffb4a52f0785ae",
+          "date": "2026-10-27",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "ci(pipeline): bump sgb-dp-pipeline-templates to v1.4.4 (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        },
+        {
+          "sha": "9b04c7cb0c",
+          "full_sha": "9b04c7cb0cf34216517480c236828fc64325ea92",
+          "date": "2026-10-26",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "ci(pipeline): pin sgb-dp-pipeline-templates to v1.4.3 for platform-infra environments (AB#55278)",
+          "work_items": [
+            55278
+          ]
+        },
+        {
+          "sha": "2825267080",
+          "full_sha": "282526708015747985821ee63b8c1680b48786ee",
+          "date": "2026-10-20",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 17833: [SGB-DP][Infra] Codify Dataform Service Identity and Workflow Runner SA in Terraform (AB#54692)",
+          "work_items": [
+            54692
+          ]
+        },
+        {
+          "sha": "6d56c0ed28",
+          "full_sha": "6d56c0ed28d0309f8a5d223104a1ff9a6a6a5e9f",
+          "date": "2026-10-20",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "fix(infra): codify Dataform service identity and sa-dataform-runner service account (AB#54692)",
+          "work_items": [
+            54692
+          ]
+        },
+        {
+          "sha": "2e4cfcb055",
+          "full_sha": "2e4cfcb055b655faf8b3c2480d1fb1a84e2aa12b",
+          "date": "2026-10-20",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17822 from feat/iam-groups-data-access into main",
+          "work_items": []
+        },
+        {
+          "sha": "6ae8241b42",
+          "full_sha": "6ae8241b4214423cbf89bb98340e0a6cab5aa663",
+          "date": "2026-10-16",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "chore(ci): bump sgb-dp-pipeline-templates to v1.1.0 (AB#54935)",
+          "work_items": [
+            54935
+          ]
+        },
+        {
+          "sha": "627ab2c75e",
+          "full_sha": "627ab2c75ee9ee81dda1608633d20c1b0ea35ca2",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17454: feat(catalog): add dataplex autodq specs, relational table constraints, and er diagrams",
+          "work_items": []
+        },
+        {
+          "sha": "3d5184a3d5",
+          "full_sha": "3d5184a3d539574f294334b22560a28b98ab934a",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "feat(catalog): add dataplex autodq specs, relational table constraints, and er diagrams",
+          "work_items": []
+        },
+        {
+          "sha": "b8285a601f",
+          "full_sha": "b8285a601f897f310bb06677686e8020364a97ee",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17453 from fix/terraform-output-try into main",
+          "work_items": []
+        },
+        {
+          "sha": "857be3bc33",
+          "full_sha": "857be3bc3399e40cd94b8dfd3aa1c6ade53c2cb3",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "fix(infra): use try() in outputs to prevent null reference errors",
+          "work_items": []
+        },
+        {
+          "sha": "b2d0eb4272",
+          "full_sha": "b2d0eb427237e19a1a35dc622924906a3145d96a",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17451 from feat/all-cortex-data-products into main",
+          "work_items": []
+        },
+        {
+          "sha": "8278ea38f3",
+          "full_sha": "8278ea38f374402c9e79497d580b167ae8303270",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "fix(ci): point pipeline to v1.1.0-rc.6 and expand gitleaks allowlist",
+          "work_items": []
+        },
+        {
+          "sha": "69568fb5f2",
+          "full_sha": "69568fb5f23d761ccef48d6c52de613abfa230e2",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "chore(security): add gitleaks configuration and ignore list for SAP DDIC fields",
+          "work_items": []
+        },
+        {
+          "sha": "b630a425f9",
+          "full_sha": "b630a425f96bac0c648e096f1d457d8e80b8fe08",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "feat(cortex): enable all 50 cortex data products in mart",
+          "work_items": []
+        },
+        {
+          "sha": "2cc15c56ed",
+          "full_sha": "2cc15c56ed7f76f90d5da47764d9cbc703622b15",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17450 from fix/deduplicate-staging-cdc-records into main",
+          "work_items": []
+        },
+        {
+          "sha": "aec4f4bf8a",
+          "full_sha": "aec4f4bf8a17afd05cce3640dabe768cf94f65a3",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "fix(staging): deduplicate CDC records on latest recordstamp for materials, customers, and sales orders",
+          "work_items": []
+        },
+        {
+          "sha": "f2e22024b3",
+          "full_sha": "f2e22024b324aa922045852e5722995c80e48f8a",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17449 from fix/dataform-models-date-parsing into main",
+          "work_items": []
+        },
+        {
+          "sha": "a6a4f5e163",
+          "full_sha": "a6a4f5e1638357b5c9ad42897a119046b8fcfd52",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merge pull request 17448 from fix/dataform-workflow-service-account-dev into main",
+          "work_items": []
+        },
+        {
+          "sha": "3e94763dc6",
+          "full_sha": "3e94763dc6eb688e922ae06c91c6e9778f068046",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17444: [SGB-DP][Dataform] feat: add Dataform release and workflow configurations for manual runs in dev",
+          "work_items": []
+        },
+        {
+          "sha": "9185eba4a9",
+          "full_sha": "9185eba4a9edce0383b79b422b82ee5a38fbd717",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "refactor(infra): remove ticket and workstream references from header comments",
+          "work_items": []
+        },
+        {
+          "sha": "060125900b",
+          "full_sha": "060125900bbe3e99b1a8ac5cef9a39c124b6facf",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "feat(infra): add Dataform release and workflow configurations for manual runs in dev",
+          "work_items": []
+        },
+        {
+          "sha": "41582d0a6d",
+          "full_sha": "41582d0a6d82dbb57b8ad67b22a15bf4f9ad5186",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17442: [SGB-DP][Infra] refactor: remove Dataplex lake and zones to align with domain naming standards",
+          "work_items": []
+        },
+        {
+          "sha": "4b6b29be59",
+          "full_sha": "4b6b29be59e818a2bac7e6eeb3b46f922d058176",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "refactor(infra): remove Dataplex lake and zones to align with domain dataset standards",
+          "work_items": []
+        },
+        {
+          "sha": "ecdb0c64fa",
+          "full_sha": "ecdb0c64fac397d064fa9abb3011c391383a38d5",
+          "date": "2026-10-05",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17437: feat(infra): codify mart dataset, dataplex lakehouse, and data quality scans",
+          "work_items": []
+        },
+        {
+          "sha": "3cd921621e",
+          "full_sha": "3cd921621eccfb92ee655e92f9c2c408c8d4a61f",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "fix(infra): adopt yaml-driven datasets, repository labels, and python-based data quality",
+          "work_items": []
+        },
+        {
+          "sha": "b2af57c634",
+          "full_sha": "b2af57c634e6df88a5aecea80216ce7c53a7adaa",
+          "date": "2026-10-05",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "feat(infra): codify mart dataset, dataplex lakehouse, and data quality scans",
+          "work_items": []
+        },
+        {
+          "sha": "166719807a",
+          "full_sha": "166719807aa1e0f54e86183a6f9015eb1cb89d14",
+          "date": "2026-10-01",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17411: [SGB-DP][Dataform] chore(infra): remove custom SQL seed job in favor of official cortex demo",
+          "work_items": []
+        },
+        {
+          "sha": "0e229b708c",
+          "full_sha": "0e229b708c8f5a994d05739274a072c249541bd1",
+          "date": "2026-10-01",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] chore(infra): remove custom SQL seed job in favor of official cortex demo",
+          "work_items": []
+        },
+        {
+          "sha": "e6d9b97fd4",
+          "full_sha": "e6d9b97fd4e6f32a2a72d192f0a26e51c015b2f2",
+          "date": "2026-10-01",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17410: [SGB-DP][Dataform] fix(infra): remove developer project IAM management",
+          "work_items": []
+        },
+        {
+          "sha": "7f304b81ef",
+          "full_sha": "7f304b81efc1bd38852e911c69b69f62dd851de7",
+          "date": "2026-10-01",
+          "author": "EXT-Naraya",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] fix(infra): remove developer project IAM management",
+          "work_items": []
+        },
+        {
+          "sha": "4a59c89691",
+          "full_sha": "4a59c89691faf235bd408eac13e629191b3f7426",
+          "date": "2026-10-01",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17408: [SGB-DP][Dataform] Embed Cortex Framework v7 and Agentic Developer Skills",
+          "work_items": []
+        },
+        {
+          "sha": "5a467f44bf",
+          "full_sha": "5a467f44bf6b538b9092692911fb314bfbab1cd2",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] feat(iam): grant Dataform Editor to dev users in dev environment",
+          "work_items": []
+        },
+        {
+          "sha": "08a0878721",
+          "full_sha": "08a08787213b08f6e73e40349c6aa4e733e53cf0",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] refactor(iam): parameterize developer BigQuery IAM members via tfvars",
+          "work_items": []
+        },
+        {
+          "sha": "5d2208c522",
+          "full_sha": "5d2208c522a41b065e105f039c61f463c1f2a64e",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] fix(iam): update dev BigQuery IAM to use GCP corporate identity (@sgb-smit.group)",
+          "work_items": []
+        },
+        {
+          "sha": "48c85f60ff",
+          "full_sha": "48c85f60fff9aa220408d03937ba739e0765560a",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "EXT-Naraya@sgb-trafo.de",
+          "message": "[SGB-DP][Dataform] fix(security): remove zoi.tech IAM binding and allowlist SAP fields in gitleaks",
+          "work_items": []
+        },
+        {
+          "sha": "c1d8981db4",
+          "full_sha": "c1d8981db4f860e3bdf7aa90d8530459a67f0df2",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "[SGB-DP][Dataform] feat(cortex): embed Cortex Framework v7 and agentic skills into sgb-dp-data-modelling",
+          "work_items": []
+        },
+        {
+          "sha": "925dd1a1e6",
+          "full_sha": "925dd1a1e6766bfca509d6e50d1755a6aff13df7",
+          "date": "2026-10-01",
+          "author": "Nithin Kumara Narayanaswamy Teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "Merged PR 17402: [SGB-DP][Infra] Point Dataform Git Authentication to Latest Secret Version",
+          "work_items": []
+        },
+        {
+          "sha": "1a890fb219",
+          "full_sha": "1a890fb219c10312ffcb2673c67095df66861a29",
+          "date": "2026-10-01",
+          "author": "nithin.teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "fix(infra): point dataform git authentication to latest secret version",
+          "work_items": []
+        },
+        {
+          "sha": "862ab6e419",
+          "full_sha": "862ab6e41922abb728f26674fc0306f790fafec0",
+          "date": "2026-10-01",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 17392: [SGB-DP][Infra] Enable Dataform, Secret Manager PAT and BigQuery datasets (#53813)",
+          "work_items": []
+        },
+        {
+          "sha": "a7e01f00fb",
+          "full_sha": "a7e01f00fb42fd5326f7281b8bd236e808538245",
+          "date": "2026-10-01",
+          "author": "Emerson Navarro",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "feat(infra): enable Dataform, Secret Manager PAT and BigQuery datasets (#53813)",
+          "work_items": []
+        },
+        {
+          "sha": "8d1e959b18",
+          "full_sha": "8d1e959b187bf0afbf6aee642a561b7106e8dc79",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merged PR 17388: Deleted azure-pipelines.yml",
+          "work_items": []
+        },
+        {
+          "sha": "318b3d7e57",
+          "full_sha": "318b3d7e57f4389f8ef7afced553fd4c6a2e355f",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Updated outputs.tf",
+          "work_items": []
+        },
+        {
+          "sha": "c12811ace6",
+          "full_sha": "c12811ace692b8cead64868c81a7b4396acf12cc",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Updated README.md",
+          "work_items": []
+        },
+        {
+          "sha": "3ee471b4b8",
+          "full_sha": "3ee471b4b8445680364f0f5530bcf3122a5cdd80",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Updated main.tf",
+          "work_items": []
+        },
+        {
+          "sha": "a2cdfae6a2",
+          "full_sha": "a2cdfae6a2751d0acc2c5f389197757711cc1026",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Deleted azure-pipelines.yml",
+          "work_items": []
+        },
+        {
+          "sha": "ba46ffda44",
+          "full_sha": "ba46ffda444c08489741f2a424f9fe2c5a7bfa11",
+          "date": "2026-09-30",
+          "author": "Emerson Navarro (External)",
+          "email": "EXT-Navarr@sgb-trafo.de",
+          "message": "Merge pull request 17387 from feat/fix-pipeline into main",
+          "work_items": []
+        },
+        {
+          "sha": "e786423bed",
+          "full_sha": "e786423bedd122836a4e3f8dcea806fe44298ade",
+          "date": "2026-09-30",
+          "author": "nithin.teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "fix(ci): point to vg-gcp-data-dev and vg-gcp-data-prod variable groups",
+          "work_items": []
+        },
+        {
+          "sha": "889a790a68",
+          "full_sha": "889a790a680000644bd8c29d54aa55c23ca6dbc6",
+          "date": "2026-09-30",
+          "author": "nithin.teekaramanaa",
+          "email": "extern.NithinKumara.NarayanaswamyTeekaramanaa@sgb-smit.group",
+          "message": "feat(infra): add secret manager ado pat and dataform git remote settings",
+          "work_items": []
+        }
+      ],
+      "key_files": [
+        "README.md",
+        "definitions/cortex/sap/foundations/erp/acdoca.sqlx",
+        "definitions/cortex/sap/foundations/erp/acdocu.sqlx",
+        "definitions/cortex/sap/foundations/erp/adr6.sqlx",
+        "definitions/cortex/sap/foundations/erp/adrc.sqlx",
+        "definitions/cortex/sap/foundations/erp/adrct.sqlx",
+        "definitions/cortex/sap/foundations/erp/afko.sqlx",
+        "definitions/cortex/sap/foundations/erp/afpo.sqlx",
+        "definitions/cortex/sap/foundations/erp/ankt.sqlx",
+        "definitions/cortex/sap/foundations/erp/anla.sqlx",
+        "definitions/cortex/sap/foundations/erp/anlb.sqlx",
+        "definitions/cortex/sap/foundations/erp/anlh.sqlx",
+        "definitions/cortex/sap/foundations/erp/anlz.sqlx",
+        "definitions/cortex/sap/foundations/erp/atras.sqlx",
+        "definitions/cortex/sap/foundations/erp/aufk.sqlx",
+        "definitions/cortex/sap/foundations/erp/bkpf.sqlx",
+        "definitions/cortex/sap/foundations/erp/bpge.sqlx",
+        "definitions/cortex/sap/foundations/erp/bpja.sqlx",
+        "definitions/cortex/sap/foundations/erp/bpvg.sqlx",
+        "definitions/cortex/sap/foundations/erp/bseg.sqlx",
+        "definitions/cortex/sap/foundations/erp/but000.sqlx",
+        "definitions/cortex/sap/foundations/erp/but020.sqlx",
+        "definitions/cortex/sap/foundations/erp/but0bk.sqlx",
+        "definitions/cortex/sap/foundations/erp/cepc.sqlx",
+        "definitions/cortex/sap/foundations/erp/cepct.sqlx",
+        "definitions/cortex/sap/foundations/erp/ckmlcr.sqlx",
+        "definitions/cortex/sap/foundations/erp/ckmlhd.sqlx",
+        "definitions/cortex/sap/foundations/erp/cobk.sqlx",
+        "definitions/cortex/sap/foundations/erp/coep.sqlx",
+        "definitions/cortex/sap/foundations/erp/cooi.sqlx",
+        "definitions/cortex/sap/foundations/erp/cosp.sqlx",
+        "definitions/cortex/sap/foundations/erp/coss.sqlx",
+        "definitions/cortex/sap/foundations/erp/cskb.sqlx",
+        "definitions/cortex/sap/foundations/erp/csks.sqlx",
+        "definitions/cortex/sap/foundations/erp/cskt.sqlx",
+        "definitions/cortex/sap/foundations/erp/csku.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd01l.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd03l.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd04t.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd07l.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd07t.sqlx",
+        "definitions/cortex/sap/foundations/erp/dd08l.sqlx",
+        "definitions/cortex/sap/foundations/erp/ekbe.sqlx",
+        "definitions/cortex/sap/foundations/erp/ekes.sqlx",
+        "definitions/cortex/sap/foundations/erp/eket.sqlx",
+        "definitions/cortex/sap/foundations/erp/ekkn.sqlx",
+        "definitions/cortex/sap/foundations/erp/ekko.sqlx",
+        "definitions/cortex/sap/foundations/erp/ekpo.sqlx",
+        "definitions/cortex/sap/foundations/erp/faat_doc_it.sqlx",
+        "definitions/cortex/sap/foundations/erp/faat_plan_values.sqlx",
+        "definitions/cortex/sap/foundations/erp/faat_ydda.sqlx",
+        "definitions/cortex/sap/foundations/erp/fagl_011pc.sqlx",
+        "definitions/cortex/sap/foundations/erp/fagl_011qt.sqlx",
+        "definitions/cortex/sap/foundations/erp/fagl_011zc.sqlx",
+        "definitions/cortex/sap/foundations/erp/fincs_ref_vers_r.sqlx",
+        "definitions/cortex/sap/foundations/erp/finsc_ledger.sqlx",
+        "definitions/cortex/sap/foundations/erp/finsc_ledger_t.sqlx",
+        "definitions/cortex/sap/foundations/erp/fqm_flow.sqlx",
+        "definitions/cortex/sap/foundations/erp/hrrp_directory.sqlx",
+        "definitions/cortex/sap/foundations/erp/hrrp_node.sqlx",
+        "definitions/cortex/sap/foundations/erp/hrrp_nodet.sqlx",
+        "definitions/cortex/sap/foundations/erp/jest.sqlx",
+        "definitions/cortex/sap/foundations/erp/kna1.sqlx",
+        "definitions/cortex/sap/foundations/erp/lfa1.sqlx",
+        "definitions/cortex/sap/foundations/erp/likp.sqlx",
+        "definitions/cortex/sap/foundations/erp/lips.sqlx",
+        "definitions/cortex/sap/foundations/erp/makt.sqlx",
+        "definitions/cortex/sap/foundations/erp/mara.sqlx",
+        "definitions/cortex/sap/foundations/erp/marc.sqlx",
+        "definitions/cortex/sap/foundations/erp/mard.sqlx",
+        "definitions/cortex/sap/foundations/erp/mast.sqlx",
+        "definitions/cortex/sap/foundations/erp/matdoc.sqlx",
+        "definitions/cortex/sap/foundations/erp/mbew.sqlx",
+        "definitions/cortex/sap/foundations/erp/mbewh.sqlx",
+        "definitions/cortex/sap/foundations/erp/mch1.sqlx",
+        "definitions/cortex/sap/foundations/erp/mcha.sqlx",
+        "definitions/cortex/sap/foundations/erp/mchb.sqlx",
+        "definitions/cortex/sap/foundations/erp/prcd_elements.sqlx",
+        "definitions/cortex/sap/foundations/erp/prhi.sqlx",
+        "definitions/cortex/sap/foundations/erp/proj.sqlx",
+        "definitions/cortex/sap/foundations/erp/prps.sqlx",
+        "definitions/cortex/sap/foundations/erp/prte.sqlx",
+        "definitions/cortex/sap/foundations/erp/rbco.sqlx",
+        "definitions/cortex/sap/foundations/erp/rbkp.sqlx",
+        "definitions/cortex/sap/foundations/erp/rpsco.sqlx",
+        "definitions/cortex/sap/foundations/erp/rseg.sqlx",
+        "definitions/cortex/sap/foundations/erp/sethanahier0101.sqlx",
+        "definitions/cortex/sap/foundations/erp/sethanahier0106.sqlx",
+        "definitions/cortex/sap/foundations/erp/setheader.sqlx",
+        "definitions/cortex/sap/foundations/erp/setheadert.sqlx",
+        "definitions/cortex/sap/foundations/erp/setleaf.sqlx",
+        "definitions/cortex/sap/foundations/erp/setnode.sqlx",
+        "definitions/cortex/sap/foundations/erp/ska1.sqlx",
+        "definitions/cortex/sap/foundations/erp/skat.sqlx",
+        "definitions/cortex/sap/foundations/erp/stas.sqlx",
+        "definitions/cortex/sap/foundations/erp/stko.sqlx",
+        "definitions/cortex/sap/foundations/erp/stpo.sqlx",
+        "definitions/cortex/sap/foundations/erp/t001.sqlx",
+        "definitions/cortex/sap/foundations/erp/t001k.sqlx",
+        "definitions/cortex/sap/foundations/erp/t001l.sqlx",
+        "definitions/cortex/sap/foundations/erp/t001w.sqlx",
+        "definitions/cortex/sap/foundations/erp/t002.sqlx",
+        "definitions/cortex/sap/foundations/erp/t002t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t005.sqlx",
+        "definitions/cortex/sap/foundations/erp/t005k.sqlx",
+        "definitions/cortex/sap/foundations/erp/t005s.sqlx",
+        "definitions/cortex/sap/foundations/erp/t005t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t005u.sqlx",
+        "definitions/cortex/sap/foundations/erp/t006.sqlx",
+        "definitions/cortex/sap/foundations/erp/t006a.sqlx",
+        "definitions/cortex/sap/foundations/erp/t006t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t009.sqlx",
+        "definitions/cortex/sap/foundations/erp/t009b.sqlx",
+        "definitions/cortex/sap/foundations/erp/t023.sqlx",
+        "definitions/cortex/sap/foundations/erp/t023t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t024.sqlx",
+        "definitions/cortex/sap/foundations/erp/t024e.sqlx",
+        "definitions/cortex/sap/foundations/erp/t090nat.sqlx",
+        "definitions/cortex/sap/foundations/erp/t093b.sqlx",
+        "definitions/cortex/sap/foundations/erp/t093c.sqlx",
+        "definitions/cortex/sap/foundations/erp/t093t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t095t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t098t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t134.sqlx",
+        "definitions/cortex/sap/foundations/erp/t134t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t156.sqlx",
+        "definitions/cortex/sap/foundations/erp/t156t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t161.sqlx",
+        "definitions/cortex/sap/foundations/erp/t161t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t179.sqlx",
+        "definitions/cortex/sap/foundations/erp/t179t.sqlx",
+        "definitions/cortex/sap/foundations/erp/t881.sqlx",
+        "definitions/cortex/sap/foundations/erp/t881t.sqlx",
+        "definitions/cortex/sap/foundations/erp/tabw.sqlx",
+        "definitions/cortex/sap/foundations/erp/tabwh.sqlx",
+        "definitions/cortex/sap/foundations/erp/tabwt.sqlx",
+        "definitions/cortex/sap/foundations/erp/tcurc.sqlx",
+        "definitions/cortex/sap/foundations/erp/tcurf.sqlx",
+        "definitions/cortex/sap/foundations/erp/tcurr.sqlx",
+        "definitions/cortex/sap/foundations/erp/tcurt.sqlx",
+        "definitions/cortex/sap/foundations/erp/tcurx.sqlx",
+        "definitions/cortex/sap/foundations/erp/tf200.sqlx",
+        "definitions/cortex/sap/foundations/erp/tf201.sqlx",
+        "definitions/cortex/sap/foundations/erp/tj02t.sqlx",
+        "definitions/cortex/sap/foundations/erp/tka01.sqlx",
+        "definitions/sources/landing_sap.js",
+        "definitions/staging/stg_customers.sqlx",
+        "definitions/staging/stg_materials.sqlx",
+        "definitions/staging/stg_sales_orders.sqlx",
+        "workflow_settings.yaml"
+      ],
+      "ado_work_items": [
+        54692,
+        54935,
+        55278,
+        55718
+      ]
+    }
+  },
+  "adrs": [
+    {
+      "id": "ADR-001",
+      "filename": "ADR-001-google-native-data-platform-stack.md",
+      "title": "Google-Native Data Platform Stack",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "SGB-SMIT is modernizing its enterprise data analytics to support both conventional reporting and next-generation agentic AI workflows. The organization is starting from an absolute greenfield state with no pre-existing cloud data warehouse, no active..."
+    },
+    {
+      "id": "ADR-002",
+      "filename": "ADR-002-data-ingestion-orchestration-via-cloud-run-jobs.md",
+      "title": "Data Ingestion Orchestration via Cloud Run Jobs",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "Data ingestion into the SGB-SMIT platform requires extracting operational records from enterprise systems, with the active foundational scope focused strictly on discovering and ingesting the first 10 prioritized SAP ECC tables (with ongoing migratio..."
+    },
+    {
+      "id": "ADR-003",
+      "filename": "ADR-003-dataform-medallion-and-multi-project-deployment.md",
+      "title": "Dataform Medallion Architecture and Multi-Project Deployment",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "Data loaded from raw extraction sources must be transformed, validated, tested, and presented to downstream consumers (business analysts, dashboards, and AI agents). In traditional data engineering architectures, transformation is performed either us..."
+    },
+    {
+      "id": "ADR-004",
+      "filename": "ADR-004-agentic-harness-with-antigravity-and-gemini-enterprise.md",
+      "title": "Agent Engineering Harness Evaluation and Gemini Enterprise Workplace Integration",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "A primary goal of the SGB-SMIT platform is establishing an \"Agent Factory\" where domain teams can build, operate, and maintain AI agents. To realize this vision, we must address two separate layers:  1. **Business Workplace Consumption Layer**: Corpo..."
+    },
+    {
+      "id": "ADR-005",
+      "filename": "ADR-005-central-finops-dashboard-via-bigquery-billing-export.md",
+      "title": "Central FinOps Dashboard via BigQuery Billing Export",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "Operating a multi-project cloud environment spanning data ingestion, big data warehousing, and AI agent execution across development and production requires robust financial governance (FinOps). Without granular cost attribution, cloud spending can e..."
+    },
+    {
+      "id": "ADR-006",
+      "filename": "ADR-006-pragmatic-greenfield-governance-and-access-control.md",
+      "title": "Pragmatic Greenfield Governance and Access Control",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "SGB-SMIT is starting from an absolute greenfield condition with respect to cloud data governance. The organization has no pre-existing cloud data roles, no formal data stewardship model, no established cloud security guardrails, and very thin initial..."
+    },
+    {
+      "id": "ADR-007",
+      "filename": "ADR-007-open-knowledge-format-and-repository-architecture.md",
+      "title": "Open Knowledge Format (OKF) and Decoupled Multi-Repository Architecture",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "As the SGB Agentic Data and AI Platform scales across multiple workstreams (core infrastructure, data integrations, Dataform modeling, pro-code ADK agents, and MCP microservices), two critical structural challenges have emerged:  1. **Context Window ..."
+    },
+    {
+      "id": "ADR-008",
+      "filename": "ADR-008-centralized-iac-and-application-ci-cd-pipeline-architecture.md",
+      "title": "Centralized Infrastructure-as-Code and CI/CD Pipeline Architecture",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "As the SGB Agentic Data and AI Platform scales across multiple distinct repositories (`sgb-dp-platform`, `sgb-dp-pipeline-templates`, `sgb-dp-agents`, `sgb-dp-data-modelling`, `sgb-dp-data-integrations`), establishing a unified, secure, and auditable..."
+    },
+    {
+      "id": "ADR-009",
+      "filename": "ADR-009-agent-platform-environments-isolation-and-promotion.md",
+      "title": "Agent Platform Environments, Isolation and Promotion Lifecycle",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": "The Gemini Enterprise dev app and the Agent Gateway / Agent Registry setup around it were built interactively and from an unmerged branch of `sgb-dp-agents` (`origin/Gemini-Enteprise-&-Agent-Infrastructure`). The current state creates four structural..."
+    },
+    {
+      "id": "ADR-010",
+      "filename": "ADR-010-agents-monorepo-mcp-split-and-delivery-pipelines.md",
+      "title": "Agents Monorepo, MCP Split and Delivery Pipelines",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": "[ADR-007](ADR-007-open-knowledge-format-and-repository-architecture.md) established `sgb-dp-agents` as the repository for pro-code ADK agents and their infrastructure, and a separate repository for MCP servers. Several forces now require a more preci..."
+    },
+    {
+      "id": "ADR-011",
+      "filename": "ADR-011-standard-agent-feedback-and-telemetry.md",
+      "title": "Standard Agent Feedback and Telemetry",
+      "status": "Accepted",
+      "date": "2026-10",
+      "summary": "The OKF governance policy [User Interaction Tracking and Adoption Metrics](../../okf/agents/user-interaction-tracking.md) requires GDPR-compliant, pseudonymized telemetry for every agent interaction, stored in BigQuery, to measure agent efficacy, pla..."
+    },
+    {
+      "id": "ADR-012",
+      "filename": "ADR-012-conversational-upload-dedup-and-promotion-model.md",
+      "title": "Conversational Upload Deduplication, Quarantine, and Promotion Model",
+      "status": "Accepted",
+      "date": "2026-10",
+      "summary": "ADR-002 and ADR-003 establish how the platform ingests and promotes data from enterprise systems (SAP, etc.) through the `landing_ -> staging_ -> mart_ -> serving_` medallion progression. A parallel, business-user-facing ingestion path is also needed..."
+    },
+    {
+      "id": "ADR-013",
+      "filename": "ADR-013-detached-agent-gateway-posture.md",
+      "title": "Detached Configuration Posture for Reasoning Engine Agent Runtimes on Vertex AI Model Egress",
+      "status": "Accepted",
+      "date": "2026-09",
+      "summary": "During enabling and operating AI agents on Google Cloud Vertex AI Reasoning Engine (e.g., Legal PoC Agent under `dev-ssg-prj-agents` / `prod-ssg-prj-agents`), attaching the GCP Agent Gateway proxy (`AGENT_TO_ANYWHERE`) introduced a critical outbound ..."
+    },
+    {
+      "id": "ADR-014",
+      "filename": "ADR-014-named-user-sharing-for-gemini-enterprise-listings.md",
+      "title": "Named-User Sharing Model for Gemini Enterprise Agent Listings",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": ""
+    },
+    {
+      "id": "ADR-015",
+      "filename": "ADR-015-skills-first-architecture-and-continuous-evaluation.md",
+      "title": "Skills-First Architecture and Continuous Agent Evaluation Principles",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": ""
+    },
+    {
+      "id": "ADR-016",
+      "filename": "ADR-016-gemini-enterprise-user-oauth-delegation-and-dual-path-auth.md",
+      "title": "Gemini Enterprise User OAuth Delegation, Dual-Path Authentication, and Mandatory MCP Authorization",
+      "status": "Accepted",
+      "date": "2026-10",
+      "summary": ""
+    },
+    {
+      "id": "ADR-017",
+      "filename": "ADR-017-agent-evaluation-standard-full-eval-cases-and-metric-suite.md",
+      "title": "Agent Evaluation Standard — Unified Multi-Turn Eval Suite, Three-Pillar Scorecard, and Automated Baseline Benchmarking",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": ""
+    },
+    {
+      "id": "ADR-018",
+      "filename": "ADR-018-agent-identity-gateway-mcp-iam.md",
+      "title": "Agent Identity IAM Model for Central Agent Gateways and Cloud Run MCP Services (`principalSet://` vs `principal://`)",
+      "status": "Accepted",
+      "date": "2026-11",
+      "summary": "When Vertex AI Reasoning Engines are deployed with `identityType = AGENT_IDENTITY` (via `agents-cli deploy --agent-identity`), each Reasoning Engine receives a unique Workload Identity Federation (WIF) system principal URI of the form:  ```text princ..."
+    },
+    {
+      "id": "ADR-019",
+      "filename": "ADR-019-sap-datasphere-ew4-network-attachment.md",
+      "title": "SAP Datasphere Federated BigQuery Connectivity via `europe-west4` PSC Network Attachment and Static Cloud NAT",
+      "status": "Accepted",
+      "date": "2026-11",
+      "summary": "The SGB-SMIT Data Platform (`ssg-prj-data-dev` and `ssg-prj-data-prod`) requires federated SQL connectivity (`EXTERNAL_QUERY`) from BigQuery (`EU` multi-region) to the corporate SAP Datasphere (`saphana`) instance hosted on SAP HANA Cloud (`<instance..."
+    },
+    {
+      "id": "ADR-021",
+      "filename": "ADR-021-sow-documentation-handover-and-operational-playbook-framework.md",
+      "title": "SOW Documentation Handover Standards, Operational Runbooks, and Incident Playbook Framework",
+      "status": "Proposed",
+      "date": "2026-10",
+      "summary": "In October 2026, project leadership and SGB stakeholders (Dr. René Külheim, Marina Surendra, and Nithin Kumara Narayanaswamy Teekaramanaa) established that Statement of Work (SOW) milestone completion across workstreams WS01–WS06 requires a formal, t..."
+    }
+  ],
+  "okf": {
+    "nodes_count": 14,
+    "nodes": [
+      "agents/agent-delivery-pipeline.md",
+      "agents/pro-code-collaboration.md",
+      "agents/user-interaction-tracking.md",
+      "architecture/agent-deployment-concept.md",
+      "architecture/mcp-infrastructure-concept.md",
+      "architecture/network-hub-topology.md",
+      "architecture/pipeline-ci-cd.md",
+      "architecture/platform-infrastructure.md",
+      "architecture/repository-architecture.md",
+      "data/agent-csv-ingestion.md",
+      "governance/access-control.md",
+      "governance/open-knowledge-standards.md",
+      "index.md",
+      "log.md"
+    ]
+  },
+  "drift_findings": [
+    {
+      "finding_id": "DRIFT-001",
+      "category": "Data Modelling CLI Tooling",
+      "repository": "sgb-dp-data-modelling",
+      "observation": "Advanced Python CLI tools created under src/tools/ (build.py, deploy.py, data_quality.py, apply_table_constraints.py, kc_sync.py) extend beyond initial static Dataform definitions.",
+      "impact": "Requires formal documentation in Document 05 Section 6 and Runbook 05.1 to ensure operational handover.",
+      "status": "Addressed in Sprint 1-2 Handover Package"
+    },
+    {
+      "finding_id": "DRIFT-002",
+      "category": "LeanIX AI Agent Discovery Exception",
+      "repository": "sgb-dp-agents",
+      "observation": "LeanIX API integration requires an explicit Service Account JSON key stored in Secret Manager, creating a narrow, documented exception to ADR-008 keyless WIF standard.",
+      "impact": "Documented in Document 04 Section 8 with explicit key rotation lifecycle Runbook 04.2.",
+      "status": "Addressed in Sprint 1-2 Handover Package"
+    },
+    {
+      "finding_id": "DRIFT-003",
+      "category": "Detached Agent Gateway Posture",
+      "repository": "sgb-dp-mcp",
+      "observation": "ADR-013 established detached agent gateway architecture for Vertex AI Reasoning Engine egress, separating MCP tool microservices from Agent Engine runtime.",
+      "impact": "Architecture codified in Document 04 and container C4 diagram.",
+      "status": "Addressed in Sprint 1-2 Handover Package"
+    },
+    {
+      "finding_id": "DRIFT-004",
+      "category": "Centralized ADO Pipeline Pinning",
+      "repository": "sgb-dp-pipeline-templates",
+      "observation": "Workload repos standardized on sgb-dp-pipeline-templates pinned to tag v1.4.4 with dynamic state injection and agentic-apps-dev/prod environments.",
+      "impact": "Codified in Document 02 Section 4 with Runbook 02.1 for version pinning.",
+      "status": "Addressed in Sprint 1-2 Handover Package"
+    },
+    {
+      "finding_id": "DRIFT-005",
+      "category": "Cortex V7 Declarative Table Constraints",
+      "repository": "sgb-dp-data-modelling",
+      "observation": "BigQuery declarative primary key and foreign key non-enforced constraints are programmatically applied via apply_table_constraints.py after Dataform model build.",
+      "impact": "Codified in Document 05 Section 7 with schema ERD visualization.",
+      "status": "Addressed in Sprint 1-2 Handover Package"
+    }
+  ]
+}

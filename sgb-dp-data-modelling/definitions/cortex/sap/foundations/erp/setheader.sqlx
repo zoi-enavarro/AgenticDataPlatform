@@ -1,0 +1,89 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "setheader",
+  tags: ["sap", "foundation", "finance", "sap_co", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "setname",
+  "setclass",
+  "subclass",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "setclass",
+  "subclass",
+  "setname",
+  "settype",
+  "xdynamic",
+  "authgr",
+  "xuniq",
+  "rvalue",
+  "creuser",
+  "credate",
+  "cretime",
+  "upduser",
+  "upddate",
+  "updtime",
+  "saprl",
+  "tabname",
+  "fieldname",
+  "rollname",
+  "set_olangu",
+  "no_rwsheader",
+  "no_rwsline",
+  "no_setlinet",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Set Header and Directory",
+  column_descriptions: {
+  "authgr": "Authorization Group",
+  "credate": "Creation Date",
+  "cretime": "Time",
+  "creuser": "Created by",
+  "fieldname": "Field Name",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "no_rwsheader": "Number Rwsheader",
+  "no_rwsline": "Number Rwsline",
+  "no_setlinet": "Number Setlinet",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "rollname": "Repr Data Element",
+  "rvalue": "Representative Value",
+  "saprl": "Sap Release",
+  "set_olangu": "Original Language",
+  "setclass": "Set Class",
+  "setname": "Set Name",
+  "settype": "Set Type",
+  "subclass": "Organizational Unit",
+  "tabname": "Table Name",
+  "upddate": "Last Changed on",
+  "updtime": "Time",
+  "upduser": "Last Changed by",
+  "xdynamic": "Dynamic Set",
+  "xuniq": "Must Be Unique"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "setheader")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor Dev as SGB Engineer
+    participant PR as Azure Repos (PR Gate)
+    actor Gatekeeper as Peer Reviewer
+    participant Runner as Azure Pipelines Runner
+    participant WIF as GCP WIF (ado-pool)
+    participant SA as Workload SA (sa-ado-*)
+    participant GCS as GCS Remote State
+    participant GCP as Google Cloud Target Services
+
+    Note over Dev,PR: Phase 1: Feature Development & PR Validation
+    Dev->>PR: Push feature branch & open Pull Request
+    PR->>Runner: Trigger Path-Filtered Build Validation
+    Runner->>Runner: Stage 0: Code Quality (fmt, validate, Gitleaks, Checkov)
+    Runner->>WIF: Exchange Azure DevOps OIDC JWT for STS Token
+    WIF->>SA: Impersonate Workload Service Account
+    SA-->>Runner: Return Ephemeral GCP Access Token (OAuth2)
+    Runner->>GCS: Run Read-Only Speculative Plan (terraform plan -lock=false)
+    Runner-->>PR: Report PR Checks Passed (Speculative Plan Staged)
+    
+    Note over Gatekeeper,PR: Phase 2: Four-Eyes Governance Gate
+    Gatekeeper->>PR: Review code diff, plan preview & approve (requesterCannotBeApprover)
+    PR->>PR: Enforce Comment Resolution & Squash Merge into main
+    
+    Note over Runner,GCP: Phase 3: Continuous Deployment (Dev)
+    PR->>Runner: Trigger Pipeline Execution on main
+    Runner->>WIF: OIDC Token Exchange (azure-devops)
+    WIF->>SA: Impersonate Dev Service Account
+    SA-->>Runner: Ephemeral Credentials
+    Runner->>GCP: Stage 1: Pre-Flight (Ensure State Bucket & APIs)
+    Runner->>GCP: Stage 3: Apply Changes to Development
+    Runner->>GCP: Verify Health Probe (/healthz or live ADK stream_query)
+    
+    Note over Runner,Gatekeeper: Phase 4: Production Approval & Release
+    Runner->>GCS: Stage 4: Generate Authoritative Prod Execution Plan
+    Runner->>Runner: Stage Staged Binary Plan Artifact (tfplan-prod)
+    Runner->>Gatekeeper: Stage 5: Pause at ADO Environment Gate (agentic-apps-prod / platform-infra-prod)
+    Gatekeeper->>Runner: Grant Independent Production Release Approval
+    Runner->>WIF: OIDC Exchange for Prod Workload Identity
+    WIF->>SA: Impersonate Prod Service Account
+    SA-->>Runner: Ephemeral Credentials
+    Runner->>GCP: Stage 5: Apply Staged Plan / Promote Immutable Digest
+    Runner->>GCP: Execute Post-Deploy Verification Probe
+    GCP-->>Runner: HTTP 200 OK Readiness Confirmed

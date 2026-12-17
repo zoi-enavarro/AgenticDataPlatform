@@ -1,0 +1,109 @@
+trigger: none
+
+schedules:
+  - cron: '0 5 * * 1'
+    displayName: 'Weekly Monday Vertex AI Model Sync'
+    branches:
+      include:
+        - main
+    always: true
+
+variables:
+  - group: vg-gcp-agents-dev
+  - name: PROJECT_ID
+    value: $[ coalesce(variables.devGcpProjectId, 'ssg-prj-agents-dev') ]
+
+stages:
+  - stage: DiscoverAndBake
+    displayName: 'Discover and Bake Model Upgrades'
+    jobs:
+      - job: CheckModels
+        displayName: 'Scan Vertex AI EU Models & Check Eligibility'
+        pool:
+          vmImage: 'ubuntu-26.04'
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+            displayName: 'Set up Python 3.11'
+
+          - script: |
+              set -euo pipefail
+              echo "==> Running Model Sync against project: $(PROJECT_ID)"
+              python3 tasks.py sync-models --project "$(PROJECT_ID)"
+
+              # Inspect catalog to determine if an eligible upgrade exists
+              python3 -c "
+              from scripts.model_catalog import ModelCatalog
+              catalog = ModelCatalog.load('config/supported-models.json')
+              has_upgrade = 'false'
+              candidate_model = ''
+              candidate_family = ''
+              for family in sorted(catalog.active_models.keys()):
+                  eligible = catalog.get_eligible_upgrade(family)
+                  if eligible:
+                      has_upgrade = 'true'
+                      candidate_model = eligible.id
+                      candidate_family = eligible.family
+                      break
+
+              print(f'##vso[task.setvariable variable=HAS_UPGRADE;isOutput=true]{has_upgrade}')
+              print(f'##vso[task.setvariable variable=CANDIDATE_MODEL;isOutput=true]{candidate_model}')
+              print(f'##vso[task.setvariable variable=CANDIDATE_FAMILY;isOutput=true]{candidate_family}')
+              print(f'Output variables set: HAS_UPGRADE={has_upgrade}, CANDIDATE_MODEL={candidate_model}, CANDIDATE_FAMILY={candidate_family}')
+              "
+            name: CheckEligible
+            displayName: 'Sync Models and Check Eligibility'
+
+  - stage: EvaluateAndCreatePR
+    displayName: 'Evaluate and Create Model Bump PR'
+    dependsOn: DiscoverAndBake
+    condition: eq(dependencies.DiscoverAndBake.outputs['CheckModels.CheckEligible.HAS_UPGRADE'], 'true')
+    variables:
+      CANDIDATE: $[ dependencies.DiscoverAndBake.outputs['CheckModels.CheckEligible.CANDIDATE_MODEL'] ]
+      FAMILY: $[ dependencies.DiscoverAndBake.outputs['CheckModels.CheckEligible.CANDIDATE_FAMILY'] ]
+    jobs:
+      - job: CreatePR
+        displayName: 'Bump Model and Open Azure DevOps PR'
+        pool:
+          vmImage: 'ubuntu-26.04'
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+            displayName: 'Set up Python 3.11'
+
+          - script: |
+              set -euo pipefail
+              BRANCH_NAME="feat/model-bump-$(CANDIDATE)"
+              echo "==> Preparing feature branch: $BRANCH_NAME for $(FAMILY) upgrade to $(CANDIDATE)"
+
+              git config user.name "azure-pipelines[bot]"
+              git config user.email "azure-pipelines[bot]@sgb-smit.group"
+
+              git checkout -b "$BRANCH_NAME"
+
+              echo "==> Bumping model in supported-models catalog"
+              python3 tasks.py bump-model "$(FAMILY)" "$(CANDIDATE)"
+
+              git add config/supported-models.json
+              git commit -m "feat(model): bump $(FAMILY) model to $(CANDIDATE) [AB#53987]"
+              git push --set-upstream origin "$BRANCH_NAME"
+
+              PR_TITLE="[SGB-DP][Agents] Upgrade $(FAMILY) model to $(CANDIDATE)"
+              PR_DESC="Automated Model Rollout: Upgrades $(FAMILY) model to $(CANDIDATE) following 7-day EU bake period maturity.\n\nAssociated Work Item: [AB#53987]"
+
+              echo "==> Opening Azure DevOps Pull Request"
+              python3 scripts/create_model_bump_pr.py "$PR_TITLE" "$PR_DESC" "$BRANCH_NAME" "false"
+            displayName: 'Bump Model, Push Branch, and Open PR'
+            env:
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+              SYSTEM_COLLECTIONURI: $(System.CollectionUri)
+              SYSTEM_TEAMPROJECT: $(System.TeamProject)
+              BUILD_REPOSITORY_ID: $(Build.Repository.ID)

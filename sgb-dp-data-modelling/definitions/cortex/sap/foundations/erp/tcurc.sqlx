@@ -1,0 +1,53 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "tcurc",
+  tags: ["sap", "foundation", "finance", "sap_fi", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "waers",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "waers",
+  "isocd",
+  "altwr",
+  "gdatu",
+  "xprimary",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Currency Codes",
+  column_descriptions: {
+  "altwr": "Alternative Key",
+  "gdatu": "Valid Until",
+  "is_deleted": "Is Deleted",
+  "isocd": "Iso Code",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "waers": "Currency",
+  "xprimary": "Priamry Sap Code for Iso Code"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "tcurc")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

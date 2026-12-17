@@ -1,0 +1,366 @@
+# pipelines/mcp-delivery.yml
+# Centralized CI/CD delivery pipeline template for SGB MCP Cloud Run v2 servers (sgb-dp-mcp).
+# Mirrors pipelines/agent-delivery.yml so all security gates, container build/scan steps,
+# Cloud Run deployments, Agent Registry synchronization, and revision rollbacks live in the
+# governed sgb-dp-pipeline-templates repository.
+#
+# Execution modes:
+#   - Pull Request / Push to main (action=deploy, environmentName=dev):
+#       Runs Stage 1 (Validate_Governance_Gates: 5 security gates + unit/contract tests),
+#       then Stage 2 (Deploy_MCP to dev Cloud Run + /healthz probe + Agent Registry sync).
+#   - Manual run (action=deploy, environmentName=prod):
+#       Runs Stage 1 (Validate_Governance_Gates), then waits at the `agentic-apps-prod` Azure DevOps
+#       Environment manual approval gate before deploying to `ssg-prj-agents-prod`.
+#   - Manual run (action=rollback):
+#       Executes Rollback_MCP (mcp/rollback.yml) to shift 100% of Cloud Run traffic back to
+#       `rollbackRevision` and verify `/healthz`.
+
+parameters:
+  - name: mcpName
+    type: string
+    default: ''
+  - name: mcpService
+    type: string
+    default: ''
+  - name: environmentName
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - prod
+  - name: action
+    type: string
+    default: 'deploy'
+    values:
+      - deploy
+      - rollback
+  - name: rollbackRevision
+    type: string
+    default: ''
+  - name: region
+    type: string
+    default: 'europe-west1'
+  - name: dockerRepo
+    type: string
+    default: 'mcp-servers'
+  - name: variableGroupPrefix
+    type: string
+    default: 'vg-gcp-mcp'
+  - name: adoEnvironment
+    type: string
+    default: ''
+  - name: ambiguousDeployTimeoutMinutes
+    type: number
+    default: 1440
+  - name: useDevelopBranch
+    type: boolean
+    default: false
+  - name: devBranch
+    type: string
+    default: 'develop'
+  - name: devReviewMode
+    type: string
+    default: 'advisory'
+    values:
+      - off
+      - advisory
+      - mandatory
+  - name: prodReviewMode
+    type: string
+    default: 'mandatory'
+    values:
+      - off
+      - advisory
+      - mandatory
+
+stages:
+  - ${{ if eq(parameters.action, 'deploy') }}:
+    # ===================================================================
+    # STAGE 1: Governance, Security & Contract Gates (every run & PR)
+    # ===================================================================
+    - stage: CheckAndTest
+      displayName: 'Checks, security gates, schema diff & unit tests'
+      jobs:
+        - job: check_and_test
+          displayName: 'Manifest, Named-User IAM, AST Auth, Dockerfile, Schema Diff & Unit Tests'
+          pool:
+            vmImage: 'ubuntu-26.04'
+          variables:
+            - group: '${{ parameters.variableGroupPrefix }}-dev'
+            - name: UV_PYTHON
+              value: '3.12'
+            - name: mcpRoot
+              value: $(Pipeline.Workspace)/s/sgb-dp-mcp
+            - name: templatesRoot
+              value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+          steps:
+            - checkout: self
+              fetchDepth: 0
+              displayName: 'Checkout sgb-dp-mcp repository (full history for schema diff)'
+
+            - checkout: templates
+              displayName: 'Checkout sgb-dp-pipeline-templates repository'
+
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '3.12'
+              displayName: 'Use Python 3.12'
+
+            - script: pip install uv==0.9.28
+              displayName: 'Install uv'
+
+            - script: |
+                set -euo pipefail
+                python "$(templatesRoot)/mcp/scripts/mcp_check.py" --repo-root "$(mcpRoot)" check --all --no-tests
+              displayName: 'Gates 1 & 3: Manifest, Named-User IAM, AST Auth, Tool Descriptions, Dockerfile & Secrets'
+
+            - bash: |
+                set -euo pipefail
+                if [ "${BUILD_REASON:-}" = "PullRequest" ] && [ -n "${TARGET_BRANCH:-}" ]; then
+                  TARGET_SHORT="${TARGET_BRANCH#refs/heads/}"
+                  git -C "$(mcpRoot)" -c http.extraheader="AUTHORIZATION: bearer ${SYSTEM_ACCESSTOKEN}" fetch origin "${TARGET_SHORT}"
+                  python "$(templatesRoot)/mcp/scripts/mcp_check.py" --repo-root "$(mcpRoot)" diff-schema --all --base "origin/${TARGET_SHORT}"
+                else
+                  python "$(templatesRoot)/mcp/scripts/mcp_check.py" --repo-root "$(mcpRoot)" diff-schema --all --base HEAD~1
+                fi
+              displayName: 'Gate 4: Backwards-Compatible Tool Schema Diff'
+              env:
+                BUILD_REASON: $(Build.Reason)
+                TARGET_BRANCH: $(System.PullRequest.TargetBranch)
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+            - script: |
+                set -euo pipefail
+                cd "$(mcpRoot)"
+                if [ -d "libs/sgb-mcp-core/tests" ]; then
+                  PYTHONPATH="libs/sgb-mcp-core/src" uv run --with pytest --with pyyaml python -m pytest -q libs/sgb-mcp-core/tests
+                fi
+                if [ -d "tests" ]; then
+                  SGB_PIPELINE_TEMPLATES="$(templatesRoot)" PYTHONPATH="libs/sgb-mcp-core/src:." uv run --with pytest --with pyyaml --with pydantic python -m pytest -q tests "$(templatesRoot)/agents/scripts/test_pr_review_agent.py"
+                  uv run --with pytest --with pyyaml --with pydantic python -m pytest -q "$(templatesRoot)/tests/test_mcp_scripts.py"
+                fi
+                for svc_test_dir in mcp/*/tests; do
+                  if [ -d "$svc_test_dir" ]; then
+                    svc_dir="$(dirname "$svc_test_dir")"
+                    echo "Running unit tests in $svc_dir..."
+                    (cd "$svc_dir" && PYTHONPATH="src:../../libs/sgb-mcp-core/src" uv run pytest -q)
+                  fi
+                done
+              displayName: 'Gate 5: Core Library, Harness & MCP Service Unit Tests'
+
+            - bash: |
+                set -e
+                TF_VERSION="1.9.5"
+                wget -q https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+                unzip -q terraform_${TF_VERSION}_linux_amd64.zip
+                sudo mv terraform /usr/local/bin/
+                terraform --version
+              displayName: 'Install Terraform'
+
+            - script: |
+                if [ -d "$(mcpRoot)/infra" ]; then
+                  terraform fmt -check -recursive "$(mcpRoot)/infra"
+                fi
+              displayName: 'Terraform Format Check (infra/)'
+
+            - template: steps/antigravity-pr-review.yml
+              parameters:
+                repoRoot: '$(mcpRoot)'
+                templatesRoot: '$(templatesRoot)'
+                devReviewMode: ${{ parameters.devReviewMode }}
+                prodReviewMode: ${{ parameters.prodReviewMode }}
+                devBranch: ${{ parameters.devBranch }}
+
+            - script: |
+                set -euo pipefail
+                NAME="${{ coalesce(parameters.mcpName, parameters.mcpService) }}"
+                if [ -n "$NAME" ]; then
+                  echo "##vso[task.setvariable variable=HasDeployableChange;isOutput=true]true"
+                else
+                  python "$(templatesRoot)/mcp/scripts/mcp_deploy.py" --repo-root "$(mcpRoot)" detect
+                fi
+              name: detect_target
+              displayName: 'Detect deployable MCP service change (HasDeployableChange)'
+
+    # ===================================================================
+    # STAGE 2: Build/Promote, Scan, Deploy to Cloud Run v2 & Sync Agent Registry
+    # When useDevelopBranch=true (ADR-023 / AB#56503):
+    #   - Working-branch push -> skipped (Stage 1 CI checks only)
+    #   - PR -> develop       -> preview deploy to dev (auto on CLEAR_PASS/SKIPPED_OFF; ManualValidation@1 on NeedsHumanDevDeployConfirm)
+    #   - PR -> main          -> skipped (mandatory prod review only, no dev preview deploy)
+    #   - Push -> develop     -> auto-deploy to dev
+    #   - Push -> main        -> gated deploy to prod (4-eyes agentic-apps-prod approval)
+    #   - Manual run          -> honors parameters.environmentName (dev | prod)
+    # ===================================================================
+    - ${{ if and(eq(parameters.useDevelopBranch, true), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'Manual')) }}:
+      - stage: DeployMcp
+        displayName: 'Deploy MCP to prod (Cloud Run v2) & Register Tools'
+        dependsOn: CheckAndTest
+        condition: >-
+          and(
+            succeeded(),
+            ne(variables['Build.Reason'], 'PullRequest'),
+            eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+            eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true')
+          )
+        jobs:
+          - template: ../mcp/deploy.yml
+            parameters:
+              mcpName: ${{ coalesce(parameters.mcpName, parameters.mcpService) }}
+              environmentName: 'prod'
+              region: ${{ parameters.region }}
+              dockerRepo: ${{ parameters.dockerRepo }}
+              variableGroup: '${{ parameters.variableGroupPrefix }}-prod'
+              adoEnvironment: ${{ coalesce(parameters.adoEnvironment, 'agentic-apps-prod') }}
+              mcpRepo: 'self'
+              scriptsRepo: 'templates'
+    - ${{ else }}:
+      - stage: DeployMcp
+        displayName: 'Deploy MCP to ${{ parameters.environmentName }} (Cloud Run v2) & Register Tools'
+        dependsOn: CheckAndTest
+        ${{ if eq(parameters.useDevelopBranch, true) }}:
+          condition: >-
+            and(
+              succeeded(),
+              or(
+                and(
+                  ne(variables['Build.Reason'], 'PullRequest'),
+                  ne(variables['Build.Reason'], 'Manual'),
+                  eq(variables['Build.SourceBranch'], 'refs/heads/${{ parameters.devBranch }}')
+                ),
+                and(
+                  eq(variables['Build.Reason'], 'PullRequest'),
+                  eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/${{ parameters.devBranch }}'),
+                  eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true'),
+                  or(
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'CLEAR_PASS'),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'SKIPPED_OFF'),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.NeedsHumanDevDeployConfirm'], 'true'),
+                    and(
+                      eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'AMBIGUOUS_ESCALATE_HUMAN'),
+                      eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.AllowAmbiguousDevDeploy'], 'true')
+                    )
+                  )
+                ),
+                eq(variables['Build.Reason'], 'Manual')
+              )
+            )
+        ${{ else }}:
+          condition: >-
+            and(
+              succeeded(),
+              or(
+                and(
+                  eq('${{ parameters.environmentName }}', 'dev'),
+                  ne(variables['Build.Reason'], 'PullRequest'),
+                  eq(variables['Build.SourceBranch'], 'refs/heads/main')
+                ),
+                and(
+                  eq('${{ parameters.environmentName }}', 'dev'),
+                  eq(variables['Build.Reason'], 'PullRequest'),
+                  eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true'),
+                  or(
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'CLEAR_PASS'),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'SKIPPED_OFF'),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.NeedsHumanDevDeployConfirm'], 'true'),
+                    and(
+                      eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'AMBIGUOUS_ESCALATE_HUMAN'),
+                      eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.AllowAmbiguousDevDeploy'], 'true')
+                    )
+                  )
+                ),
+                eq(variables['Build.Reason'], 'Manual')
+              )
+            )
+        variables:
+          reviewSummary: $[ stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewSummary'] ]
+          reviewVerdict: $[ stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewVerdict'] ]
+          reviewMode: $[ stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewMode'] ]
+        jobs:
+          - job: approve_ambiguous_dev_deploy
+            displayName: 'Human decision: deploy flagged MCP PR to dev?'
+            pool: server
+            timeoutInMinutes: ${{ iif(gt(parameters.ambiguousDeployTimeoutMinutes, 1440), 4320, 1500) }}
+            condition: >-
+              and(
+                succeeded(),
+                eq('${{ parameters.environmentName }}', 'dev'),
+                eq(variables['Build.Reason'], 'PullRequest'),
+                or(
+                  eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.NeedsHumanDevDeployConfirm'], 'true'),
+                  and(
+                    eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewVerdict'], 'AMBIGUOUS_ESCALATE_HUMAN'),
+                    eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.AllowAmbiguousDevDeploy'], 'true')
+                  )
+                )
+              )
+            steps:
+              - task: ManualValidation@1
+                displayName: 'Confirm dev preview deployment for flagged PR'
+                continueOnError: true
+                timeoutInMinutes: ${{ parameters.ambiguousDeployTimeoutMinutes }}
+                inputs:
+                  allowApproversToApproveTheirOwnRuns: true
+                  onTimeout: 'reject'
+                  instructions: >-
+                    Antigravity PR Review ($(reviewMode) mode) returned $(reviewVerdict): $(reviewSummary)
+                    Inspect the 'Antigravity Two-Axis PR Code Review' step log in CheckAndTest or the PR summary comment for full remediation guidance.
+                    Click Resume to deploy this Pull Request preview to dev, or Reject to skip dev preview deployment while keeping PR Build Validation checks green.
+          - template: ../mcp/deploy.yml
+            parameters:
+              mcpName: ${{ coalesce(parameters.mcpName, parameters.mcpService) }}
+              environmentName: ${{ parameters.environmentName }}
+              region: ${{ parameters.region }}
+              dockerRepo: ${{ parameters.dockerRepo }}
+              variableGroup: '${{ parameters.variableGroupPrefix }}-${{ parameters.environmentName }}'
+              adoEnvironment: ${{ coalesce(parameters.adoEnvironment, format('agentic-apps-{0}', parameters.environmentName)) }}
+              mcpRepo: 'self'
+              scriptsRepo: 'templates'
+              dependsOn:
+                - approve_ambiguous_dev_deploy
+              jobCondition: >-
+                and(
+                  not(canceled()),
+                  or(
+                    and(
+                      ne(variables['Build.Reason'], 'PullRequest'),
+                      in(dependencies.approve_ambiguous_dev_deploy.result, 'Succeeded', 'Skipped')
+                    ),
+                    and(
+                      eq(variables['Build.Reason'], 'PullRequest'),
+                      or(
+                        eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewVerdict'], 'CLEAR_PASS'),
+                        eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewVerdict'], 'SKIPPED_OFF')
+                      )
+                    ),
+                    and(
+                      eq(variables['Build.Reason'], 'PullRequest'),
+                      or(
+                        eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.NeedsHumanDevDeployConfirm'], 'true'),
+                        and(
+                          eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.ReviewVerdict'], 'AMBIGUOUS_ESCALATE_HUMAN'),
+                          eq(stageDependencies.CheckAndTest.check_and_test.outputs['pr_review.AllowAmbiguousDevDeploy'], 'true')
+                        )
+                      ),
+                      eq(dependencies.approve_ambiguous_dev_deploy.result, 'Succeeded')
+                    )
+                  )
+                )
+
+  # ===================================================================
+  # Manual Rollback: Shift Cloud Run traffic back to a previous revision
+  # ===================================================================
+  - ${{ if eq(parameters.action, 'rollback') }}:
+    - stage: RollbackMcp
+      displayName: 'Roll back ${{ coalesce(parameters.mcpName, parameters.mcpService) }} on ${{ parameters.environmentName }} to ${{ parameters.rollbackRevision }}'
+      condition: eq(variables['Build.Reason'], 'Manual')
+      jobs:
+        - template: ../mcp/rollback.yml
+          parameters:
+            mcpName: ${{ coalesce(parameters.mcpName, parameters.mcpService) }}
+            environmentName: ${{ parameters.environmentName }}
+            rollbackRevision: ${{ parameters.rollbackRevision }}
+            variableGroup: '${{ parameters.variableGroupPrefix }}-${{ parameters.environmentName }}'
+            adoEnvironment: ${{ coalesce(parameters.adoEnvironment, format('agentic-apps-{0}', parameters.environmentName)) }}
+            mcpRepo: 'self'
+            scriptsRepo: 'templates'

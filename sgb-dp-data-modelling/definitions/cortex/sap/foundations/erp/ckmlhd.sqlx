@@ -1,0 +1,79 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "ckmlhd",
+  tags: ["sap", "foundation", "finance", "sap_co", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "kalnr",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "kalnr",
+  "mlast",
+  "xabrech",
+  "abrechdat",
+  "xabrerr",
+  "abrechuhr",
+  "matnr",
+  "bwkey",
+  "bwtar",
+  "kzbws",
+  "xobew",
+  "sobkz",
+  "vbeln",
+  "posnr",
+  "pspnr",
+  "lifnr",
+  "aexterrind",
+  "matdoc_aexterrind",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Material Ledger: Header Record",
+  column_descriptions: {
+  "abrechdat": "Date of Last Successful Price Determ.",
+  "abrechuhr": "Time of Pr. Determ",
+  "aexterrind": "ACDOCA_M_EXTRACT error",
+  "bwkey": "Valuation area",
+  "bwtar": "Valuation Type",
+  "is_deleted": "Is Record Deleted Flag",
+  "kalnr": "Cost Estimate Number",
+  "kzbws": "Spec. stk valuation",
+  "lifnr": "Vendor",
+  "mandt": "Client",
+  "matdoc_aexterrind": "MATDOC / ACDOCA_M_EXTRACT error",
+  "matnr": "Material",
+  "mlast": "Material Price Determination: Control",
+  "operation_flag": "Delta Operation Flag",
+  "posnr": "Item (SD)",
+  "pspnr": "WBS Element",
+  "recordstamp": "Record ingest timestamp",
+  "sobkz": "Special Stock",
+  "vbeln": "Sales document",
+  "xabrech": "Movement Data Since Price Determination",
+  "xabrerr": "Obsolete",
+  "xobew": "Vendor stock valuation"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "ckmlhd")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

@@ -1,0 +1,12 @@
+.git/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~

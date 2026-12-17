@@ -1,0 +1,115 @@
+# Scheduled daily FinOps cost anomaly check over certified BigQuery serving views (AB#56678).
+#
+# Consumer: sgb-dp-platform `pipelines/finops-anomaly.yml` (`sgb-dp-finops-anomaly`).
+# Runs as the read-only `sa-ado-finops-probe@ssg-prj-shared-services.iam.gserviceaccount.com`
+# (`roles/bigquery.jobUser` + `serving` dataset `roles/bigquery.dataViewer`), never requiring corporate
+# billing-account IAM (`roles/billing.budgets.admin`).
+parameters:
+  - name: environmentName
+    type: string
+    default: 'prod'
+    values:
+      - dev
+      - prod
+  - name: billingProjectId
+    type: string
+    default: ''       # empty = ssg-prj-data-<environmentName>
+  - name: servingDataset
+    type: string
+    default: 'serving'
+  - name: targetDate
+    type: string
+    default: ''       # empty = UTC yesterday (YYYY-MM-DD)
+  - name: windowDays
+    type: number
+    default: 7
+  - name: pctThreshold
+    type: string
+    default: '0.50'
+  - name: minDeltaEur
+    type: string
+    default: '20.0'
+  - name: notify
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+  - name: variableGroup
+    type: string
+    default: 'vg-gcp-platform-prod'
+  - name: serviceAccount
+    type: string
+    default: 'sa-ado-finops-probe@ssg-prj-shared-services.iam.gserviceaccount.com'
+  - name: chatWebhookVariable
+    type: string
+    default: 'GCHAT_WEBHOOK_PLATFORM_ALERTS'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+
+stages:
+  - stage: FinOpsAnomalyCheck
+    displayName: 'Evaluate ${{ parameters.environmentName }} daily FinOps spend anomalies'
+    jobs:
+      - job: finops_anomaly
+        displayName: 'Query serving.finops_daily_costs (EU) and post [DEV]/[PROD] anomaly alerts'
+        timeoutInMinutes: 15
+        pool:
+          vmImage: 'ubuntu-26.04'
+        variables:
+          - group: '${{ parameters.variableGroup }}'
+          - name: templatesRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            displayName: 'Checkout consumer repository'
+          - checkout: templates
+            fetchDepth: 1
+            displayName: 'Checkout pipeline templates repository'
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '${{ parameters.pythonVersion }}'
+            displayName: 'Use Python ${{ parameters.pythonVersion }}'
+          - template: ../gcp/wif-auth.yml
+            parameters:
+              wifProvider: $(GCP_WIF_PROVIDER)
+              serviceAccount: '${{ parameters.serviceAccount }}'
+          - script: |
+              set -euo pipefail
+              args=(
+                --env "$FINOPS_ENV"
+                --billing-project "$FINOPS_BILLING_PROJECT"
+                --dataset "$FINOPS_DATASET"
+                --window-days "$FINOPS_WINDOW_DAYS"
+                --pct-threshold "$FINOPS_PCT_THRESHOLD"
+                --min-delta-eur "$FINOPS_MIN_DELTA_EUR"
+                --notify "$FINOPS_NOTIFY"
+                --report "$FINOPS_REPORT_PATH"
+              )
+              if [ -n "$FINOPS_TARGET_DATE" ]; then
+                args+=(--target-date "$FINOPS_TARGET_DATE")
+              fi
+              python "$TEMPLATES_ROOT/monitor/scripts/finops_anomaly_check.py" "${args[@]}"
+            displayName: 'Evaluate daily FinOps spend and post anomaly alerts'
+            env:
+              TEMPLATES_ROOT: $(templatesRoot)
+              FINOPS_ENV: '${{ parameters.environmentName }}'
+              FINOPS_BILLING_PROJECT: '${{ coalesce(parameters.billingProjectId, format(''ssg-prj-data-{0}'', parameters.environmentName)) }}'
+              FINOPS_DATASET: '${{ parameters.servingDataset }}'
+              FINOPS_TARGET_DATE: '${{ parameters.targetDate }}'
+              FINOPS_WINDOW_DAYS: '${{ parameters.windowDays }}'
+              FINOPS_PCT_THRESHOLD: '${{ parameters.pctThreshold }}'
+              FINOPS_MIN_DELTA_EUR: '${{ parameters.minDeltaEur }}'
+              FINOPS_NOTIFY: '${{ parameters.notify }}'
+              FINOPS_REPORT_PATH: '$(Build.ArtifactStagingDirectory)/finops-${{ parameters.environmentName }}.json'
+              GCHAT_WEBHOOK_URL: $(${{ parameters.chatWebhookVariable }})
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/finops-${{ parameters.environmentName }}.json'
+              artifact: 'finops-anomaly-$(System.JobAttempt)'
+            displayName: 'Publish FinOps anomaly evaluation summary'
+            continueOnError: true

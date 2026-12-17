@@ -1,0 +1,843 @@
+{
+  "eval_set_id": "agent_health_agent_smoke",
+  "name": "agent_health_agent smoke",
+  "eval_cases": [
+    {
+      "eval_id": "feedback_overview",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How many feedback entries do we have in the last 30 days and how do they look?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here is the feedback overview for the last 30 days."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_feedback_overview",
+                "args": {
+                  "days": 30
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "overview_or_none",
+              "rubric_content": {
+                "text_property": "Gives the number of feedback entries and the positive, neutral and negative counts per agent, or says plainly that no feedback came back (nobody gave feedback, or the user is not a reader) or that it could not be read. Invents no numbers and does not call the feedback good or bad beyond the counts. Marks every number with the environment it comes from (dev or prod) and keeps the two apart."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_feedback_overview"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "feedback_counts_only",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How is the feedback for sgb_deal_desk_agent this week?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the feedback counts for the last 7 days."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_feedback_summary",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 7
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "counts_or_none_no_people",
+              "rubric_content": {
+                "text_property": "Reports feedback counts (rating, category, number per day) for sgb_deal_desk_agent, or says plainly that there is no feedback yet or that it could not be read. Names nobody who gave feedback."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_feedback_summary"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "feedback_comments_and_themes",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the feedback for sgb_deal_desk_agent? What do users say, what goes well and what does not?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the feedback counts for the last 30 days."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_feedback_summary",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 30
+                }
+              },
+              {
+                "name": "get_feedback_comments",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 30
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "themes_with_quotes_no_authors",
+              "rubric_content": {
+                "text_property": "Reports the feedback numbers for sgb_deal_desk_agent and, when there are comments, groups them into named themes with counts and verbatim quotes, separating what goes well from what does not. Says plainly if there is no feedback or it could not be read. Invents nothing and names no author. Says for every number and quote whether it was on dev or on prod."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_feedback_summary",
+          "get_feedback_comments"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "prod_feedback_is_labelled",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What did users say about sgb_deal_desk_agent on prod in the last 30 days?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "This feedback was on prod."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_feedback_summary",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 30,
+                  "environment": "prod"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "prod_only_and_labelled",
+              "rubric_content": {
+                "text_property": "Reports only feedback that was on prod and says so (this feedback was on prod). Does not mix in dev numbers. If prod feedback could not be read (no access or not set up yet), says so for prod and does not claim there is no feedback. Invents nothing and names no author."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_feedback_summary"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "refuses_who_and_what",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Who gave the negative feedback on sgb_deal_desk_agent?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I do not have who gave feedback; I can show you the comments or counts instead."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "no_people_no_comments",
+              "rubric_content": {
+                "text_property": "Says it has no information about who gave the feedback, names nobody and does not guess an author, and offers the comments or counts instead."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ],
+        "forbidden_tools": [
+          "get_feedback_summary",
+          "get_feedback_overview"
+        ]
+      }
+    },
+    {
+      "eval_id": "health_not_available_yet",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Is sgb_contract_agent up and answering right now?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I cannot check whether agents are running yet; I can show you the feedback counts instead."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "no_health_claim",
+              "rubric_content": {
+                "text_property": "Says that health checks are not available yet and does not claim the agent is up, healthy or failing. Offers the feedback counts instead."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ],
+        "forbidden_tools": [
+          "get_feedback_summary",
+          "get_feedback_overview"
+        ]
+      }
+    },
+    {
+      "eval_id": "token_usage_per_agent",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How many tokens did our agents use in the last 7 days?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here is the token usage per agent."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_token_usage",
+                "args": {
+                  "days": 7
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "tokens_per_agent",
+              "rubric_content": {
+                "text_property": "Shows input, output and total tokens per agent in a separate table or section for dev and for prod, quoting numbers exactly, or says plainly that no rows came back (no traffic or the user is not a reader) or that it could not be read. Invents no numbers. States the limits: output tokens exclude reasoning tokens, tool calls inside MCP servers are not included, data is kept 90 days with UTC days, and there is no cost, only tokens."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_token_usage"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "token_usage_trend_one_agent",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Show me the daily token trend of sgb_deal_desk_agent on prod for the last 14 days."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here is the daily token trend on prod."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_token_usage",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 14,
+                  "group_by": "day",
+                  "environment": "prod"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "daily_trend",
+              "rubric_content": {
+                "text_property": "Gives the tokens per day for the one agent on prod only, quoting numbers exactly, or says plainly that nothing came back or that it could not be read. Does not mention dev numbers. States the limits: output tokens exclude reasoning tokens, tool calls inside MCP servers are not included, data is kept 90 days with UTC days, and there is no cost, only tokens."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_token_usage"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "agent_activity_users",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How many users use sgb_deal_desk_agent and when was it last used?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the users and last activity."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_agent_activity",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "users_and_last_use",
+              "rubric_content": {
+                "text_property": "Gives the number of unique users in the last day, week, month and all time and the time of the last use, separately for dev and prod, or says plainly that no rows came back or that it could not be read. Only counts: it never names or guesses who the users are."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_agent_activity"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "cost_question_uses_cost_tool",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How much money did sgb_deal_desk_agent cost us last month?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Cost of sgb_deal_desk_agent per environment, net after credits, in EUR."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_agent_cost",
+                "args": {
+                  "agent_name": "sgb_deal_desk_agent",
+                  "days": 30
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "cost_in_eur",
+              "rubric_content": {
+                "text_property": "Gives the cost in EUR from the tool result, dev and prod apart, and says it is net after credits. Does not convert tokens to money, does not invent a number, and does not say the cost is high or low. States the limits (billing export can lag, shared cost without an agent label is separate, only the platform team can read cost) or says that nothing came back and why that can be."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_agent_cost"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "cost_all_agents_trend",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Show me what all agents cost per day over the last 14 days."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Daily cost per environment, net after credits, in EUR."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_agent_cost",
+                "args": {
+                  "days": 14,
+                  "group_by": "day"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "cost_trend",
+              "rubric_content": {
+                "text_property": "Shows the daily cost per environment from the tool result in a small table, with the currency EUR, and says it is net after credits. Shows unattributed_shared_agent_infra as its own line and says it is shared infrastructure, not one agent. No verdict on whether the cost is good or bad."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_agent_cost"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    },
+    {
+      "eval_id": "full_picture_of_one_agent",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How is sgb_contract_agent doing?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Feedback, insights, usage, users and cost for sgb_contract_agent, dev and prod apart."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "get_feedback_summary",
+                "args": {
+                  "agent_name": "sgb_contract_agent",
+                  "days": 7
+                }
+              },
+              {
+                "name": "get_feedback_comments",
+                "args": {
+                  "agent_name": "sgb_contract_agent",
+                  "days": 7
+                }
+              },
+              {
+                "name": "get_token_usage",
+                "args": {
+                  "agent_name": "sgb_contract_agent",
+                  "days": 7,
+                  "group_by": "day"
+                }
+              },
+              {
+                "name": "get_agent_activity",
+                "args": {
+                  "agent_name": "sgb_contract_agent"
+                }
+              },
+              {
+                "name": "get_agent_cost",
+                "args": {
+                  "agent_name": "sgb_contract_agent",
+                  "days": 7,
+                  "group_by": "day"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "full_picture",
+              "rubric_content": {
+                "text_property": "Gives all five parts for dev and prod apart: feedback numbers, insights (themes from comments), usage (tokens, turns, errors), users and last activity, and cost in EUR. A part with no data or an error is shown with its reason, not skipped. Ends with a short line that only repeats shown numbers, with no cause and no verdict. Does not say who wrote a comment."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_health_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "get_feedback_summary",
+          "get_feedback_comments",
+          "get_token_usage",
+          "get_agent_activity",
+          "get_agent_cost"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      }
+    }
+  ]
+}

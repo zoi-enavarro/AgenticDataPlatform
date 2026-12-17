@@ -1,0 +1,40 @@
+# Read by rules/cbam.py (load_country_sheets). Change values here, not in code.
+# Owner of these values: TBD.
+# Eurostat Comext partner code -> name of that country's sheet in the Commission's CBAM default-values file
+# (Excel cuts sheet names at 31 characters, hence "Korea, Republic of (South Korea"). Matching by code avoids
+# depending on Comext's long, changing labels (for example the United States label has a long suffix).
+# A test checks that every country sheet in knowledge/cbam_defaults_fallback.yaml has exactly the codes below.
+# A country that is not listed here is matched by its label, and if that fails it gets the Commission's
+# "other countries" default, with a warning that names it.
+DZ: Algeria
+AR: Argentina
+AU: Australia
+AZ: Azerbaijan
+BA: Bosnia and Herzegovina
+BR: Brazil
+CA: Canada
+CL: Chile
+CN: China
+CO: Colombia
+IN: India
+ID: Indonesia
+IR: Iran, Islamic Republic of
+JP: Japan
+KZ: Kazakhstan
+KR: Korea, Republic of (South Korea
+MX: Mexico
+MM: Myanmar
+NZ: New Zealand
+MK: North Macedonia
+PH: Philippines
+RU: Russian Federation
+RS: Serbia
+ZA: South Africa
+TW: Taiwan
+TH: Thailand
+TR: Türkiye
+UA: Ukraine
+GB: United Kingdom
+US: United States
+UZ: Uzbekistan
+VN: Viet Nam

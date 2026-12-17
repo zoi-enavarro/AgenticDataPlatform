@@ -1,0 +1,48 @@
+C4Container
+    title Container Diagram: Azure DevOps CI/CD and Pipeline Template Architecture
+
+    Person(developer, "SGB Engineer / Contributor", "Authors features, bugfixes, and infrastructure changes on dedicated branches.")
+    Person(reviewer, "Lead Gatekeeper / Peer Reviewer", "Independent engineer conducting 4-eyes review and approval.")
+
+    Enterprise_Boundary(ado_boundary, "Azure DevOps Platform (SGBSMIT)") {
+        Container(git_repos, "Azure Repos Workload Repositories", "Git Repository", "Workload repos (sgb-dp-platform, sgb-dp-agents, sgb-dp-mcp, sgb-dp-data-*) hosting entry pipelines.")
+        Container(templates_repo, "sgb-dp-pipeline-templates", "Git Repository (Tagged)", "Central repository hosting version-tagged YAML templates (v1.4.6) and Python deployment engines.")
+        
+        Container(pr_gate, "Branch Policy & 4-Eyes Gate", "Branch Policy Engine", "Enforces 1+ peer review, requesterCannotBeApprover, comment resolution, and path-filtered builds.")
+        Container(pipeline_runner, "Azure Pipelines Agent Pool", "Self-Hosted Runner VM / MS Hosted", "Executes container scans, Terraform checks, Python linting, and deployment tasks.")
+        Container(env_gate, "ADO Environment Approval Gate", "Environment Protection", "Manual approval gate for platform-infra-prod and agentic-apps-prod with strict 4-eyes validation.")
+    }
+
+    Enterprise_Boundary(gcp_boundary, "Google Cloud Platform (SSG Estate)") {
+        Container(wif_pool, "Workload Identity Federation", "IAM WIF (ado-pool / azure-devops)", "Exchanges ephemeral ADO OIDC tokens for short-lived Google Cloud access tokens in ssg-prj-shared-services (243605214768). Zero static keys.")
+        Container(iam_sa, "Workload Service Accounts", "Cloud IAM (sa-ado-*)", "Least-privilege deployment identities (sa-ado-platform, sa-ado-agents, sa-ado-mcp, sa-ado-data).")
+        
+        ContainerDb(gcs_state, "Terraform Remote State", "Cloud Storage (Versioned)", "Environment-isolated GCS buckets (ssg-tf-state-*) storing tfstate and agent-engine state.")
+        Container(ar_registry, "Artifact Registry", "Docker / OCI Registry", "Stores immutable container images tagged by commit SHA and promoted by sha256 digest.")
+        
+        Container(cloud_run, "Cloud Run v2 Services", "Serverless Container Runtime", "Hosts containerized FastMCP tool microservices with /healthz readiness probes.")
+        Container(agent_engine, "Vertex AI Agent Engine", "Reasoning Engine Runtime", "Executes ADK reasoning engine instances in europe-west1.")
+        Container(gemini_app, "Gemini Enterprise Apps", "Discovery Engine Assistant", "Dev (gemini-enterprise-app-dev) and Prod (gemini-enterprise-app-prod) user-facing applications.")
+        Container(agent_registry, "Google Cloud Agent Registry", "Agent & Service Catalog", "Central catalog for agent cards (A2A) and tool endpoints (catalog-*) in europe-west1.")
+    }
+
+    Rel(developer, git_repos, "Pushes feature branch", "git push")
+    Rel(developer, pr_gate, "Opens Pull Request", "HTTPS / ADO Portal")
+    Rel(reviewer, pr_gate, "Reviews and approves changes", "HTTPS / ADO Portal")
+    Rel(pr_gate, git_repos, "Executes Squash Merge into main upon approval", "Linear Git History")
+    
+    Rel(git_repos, templates_repo, "Extends pipeline template by tag", "YAML extends (v1.4.6)")
+    Rel(git_repos, pipeline_runner, "Triggers CI/CD Build", "Azure Pipelines Agent")
+    Rel(templates_repo, pipeline_runner, "Supplies build stages & deploy scripts", "YAML & Python")
+    
+    Rel(pipeline_runner, wif_pool, "Requests federated access via OIDC token", "OIDC JWT Exchange")
+    Rel(wif_pool, iam_sa, "Impersonates domain deployment identity", "Short-lived OAuth Token")
+    Rel(pipeline_runner, env_gate, "Pauses execution before production apply", "Environment Gate")
+    Rel(reviewer, env_gate, "Authorizes production release", "Independent Sign-Off")
+    
+    Rel(pipeline_runner, gcs_state, "Initializes remote state & acquires state lock", "GCS Backend / REST")
+    Rel(pipeline_runner, ar_registry, "Builds, scans, and pushes container image by digest", "Docker / Trivy / OCI")
+    Rel(pipeline_runner, cloud_run, "Rolls out revision & verifies /healthz probe", "gcloud run / Admin API")
+    Rel(pipeline_runner, agent_engine, "Deploys reasoning engine instance", "Vertex AI API")
+    Rel(pipeline_runner, agent_registry, "Synchronizes agent cards & catalog tools", "Agent Registry API")
+    Rel(pipeline_runner, gemini_app, "Updates listing & configures user IAM", "Discovery Engine API")

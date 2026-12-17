@@ -1,0 +1,44 @@
+[project]
+name = "sgb-contract-agent"
+version = "0.1.0"
+description = "SGB Contract Review Agent (Google ADK)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # [gcp] extra pulls in google-cloud-aiplatform[agent-engines], which
+    # `adk deploy agent_engine` needs locally (imports `vertexai` directly)
+    # to talk to the Agent Engine API. Not needed in the deployed
+    # container itself - adk's deploy step appends its own
+    # google-cloud-aiplatform pin to the staged requirements.txt.
+    "google-adk[gcp]>=1.0",
+    "mcp>=1.0.0,<2",
+    "pyyaml>=6.0",
+    "pypdf>=5.0",
+    "openpyxl>=3.1.0",
+    "python-docx>=1.1.0",
+    "sgb-agent-monitoring",
+    "sgb-agent-auth",
+]
+
+[tool.uv.sources]
+sgb-agent-monitoring = { path = "../../libs/sgb_agent_monitoring", editable = true }
+sgb-agent-auth = { path = "../../libs/sgb_agent_auth", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+eval = [
+    "google-adk[eval,gcp]>=1.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.setuptools.packages.find]
+include = ["sgb_contract_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+

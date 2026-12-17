@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.adk/
+# Deployment state belongs in agent.yaml or the infra repo, not in files here.
+.agent_resource_id
+deployment_metadata.json

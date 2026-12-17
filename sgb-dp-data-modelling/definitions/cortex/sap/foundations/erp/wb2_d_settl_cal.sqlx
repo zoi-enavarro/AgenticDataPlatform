@@ -1,0 +1,73 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "wb2_d_settl_cal",
+  tags: ["sap", "foundation", "sales", "sap_sd", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "num",
+  "settl_date",
+  "settl_date_seq_id",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "num",
+  "settl_date",
+  "settl_date_seq_id",
+  "settl_date_type",
+  "guid",
+  "ref_settl_date",
+  "ref_settl_date_seq_id",
+  "settl_exec_date",
+  "busvol_date_from",
+  "busvol_date_to",
+  "settl_date_usage",
+  "valdt",
+  "dataaging",
+  "ext_guid",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Rebates: Settlement Calendar",
+  column_descriptions: {
+  "busvol_date_from": "Business Volume Date From",
+  "busvol_date_to": "Business Volume Date to",
+  "dataaging": "Dataaging",
+  "ext_guid": "External Calendar Guid",
+  "guid": "Settlement Calendar Guid",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client",
+  "num": "Condition Contract",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "ref_settl_date": "Reference Settlement Date",
+  "ref_settl_date_seq_id": "Reference Settlement Date - Sequential Id",
+  "settl_date": "Settlement Date",
+  "settl_date_seq_id": "Settlement Date - Sequential Id",
+  "settl_date_type": "Settlement Date Type",
+  "settl_date_usage": "Settlement Date Usage",
+  "settl_exec_date": "Settlement Execution Date",
+  "valdt": "Fixed Value Date"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "wb2_d_settl_cal")
+  , labels: {
+  "line_of_business": "sales",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_sd"
+}
+})}

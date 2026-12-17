@@ -1,0 +1,82 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "wcocoi",
+  tags: ["sap", "foundation", "sales", "sap_sd", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "item_guid",
+  "num",
+  "client"
+],
+  columns: [
+  "client",
+  "num",
+  "item_guid",
+  "guid",
+  "eligible_cust",
+  "eligible_vendor",
+  "list_num",
+  "exclusion",
+  "reference",
+  "deact",
+  "date_from",
+  "date_to",
+  "eligible_plant",
+  "quantity",
+  "unit_of_measure",
+  "dataaging",
+  "amount",
+  "currency",
+  "material",
+  "ext_guid",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Condition Contract: Item",
+  column_descriptions: {
+  "amount": "Amount",
+  "client": "Client",
+  "currency": "Currency",
+  "dataaging": "Dataaging",
+  "date_from": "Valid From",
+  "date_to": "Valid to",
+  "deact": "Inactive Cc/Partner",
+  "eligible_cust": "Eligible Customer",
+  "eligible_plant": "Plant",
+  "eligible_vendor": "Eligible Supplier",
+  "exclusion": "Exclude Partner",
+  "ext_guid": "External Eligible Guid",
+  "guid": "Condition Contract Guid",
+  "is_deleted": "Is Deleted",
+  "item_guid": "Item Guid",
+  "list_num": "List Number",
+  "material": "Material",
+  "num": "Condition Contract",
+  "operation_flag": "Operation Flag",
+  "quantity": "Quantity",
+  "recordstamp": "Recordstamp",
+  "reference": "Reference F Partner",
+  "unit_of_measure": "Unit of Measure"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "wcocoi")
+  , labels: {
+  "line_of_business": "sales",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_sd"
+}
+})}

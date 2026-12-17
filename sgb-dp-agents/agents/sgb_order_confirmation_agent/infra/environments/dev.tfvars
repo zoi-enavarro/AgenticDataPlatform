@@ -1,0 +1,6 @@
+project_id    = "ssg-prj-agents-dev"
+region        = "europe-west1"
+environment   = "dev"
+agent_name    = "sgb_order_confirmation_agent"
+cost_center   = "sgb-agent-engineering"
+output_bucket = "agents-sgb_order_confirmation_agent-output"

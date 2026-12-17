@@ -1,0 +1,112 @@
+schema_version: 1.0.0
+agent_name: sgb_deal_desk_agent
+corporate_id: GLB-GRP-OPS-DealDeskPrice
+display_name: SGB Deal Desk Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Price, Volume, Price-Driver and CBAM Trends for RFQ Negotiation Preparation by Lead Buyers
+  version: 2.1.0
+  last_updated: "2026-12-04"
+  classification: Confidential
+
+section_1_executive_summary:
+  problem_statement: >
+    Lead buyers prepare the supplier negotiations for transformer cores (six RFQs, quarterly and
+    half-yearly) by hand. Before they set their own targets they have to pull the RFQ workbook, index
+    PDFs, exchange rates, freight rates, inflation and CBAM figures together themselves, and there is no
+    single view of how prices, volumes and price drivers developed.
+  business_solution: >
+    The SGB Deal Desk Agent (v2) shows, for an RFQ (pilot DRY-SGB-DE), the price development per grade
+    for every supplier, the allocated volume per supplier and quarter, the price drivers (T&D Europe GOES
+    indices, USD/EUR, Drewry container rates, inflation of the supplier countries), the CBAM cost per ton
+    for China, South Korea and Japan until 2028, and an advisory news risk view. Every figure shows its
+    source and date. The agent never calculates or recommends a price.
+  value_kpis:
+    - metric: "1 Screen"
+      label: "Negotiation Preparation View"
+      description: "Prices, volumes, price drivers, CBAM and risk for an RFQ in one Gemini Enterprise screen with charts, tables and key messages."
+    - metric: "Every Figure Sourced"
+      label: "Source and Date Transparency"
+      description: "Every figure names its source and date; a failing source is named and the other results still show."
+    - metric: "0 Price Advice"
+      label: "Trends, Not Recommendations"
+      description: "Numbers and wording are computed in code; asked for a price, the agent declines and offers the trends."
+
+section_2_capabilities:
+  target_personas:
+    - Lead Buyers & Strategic Procurement
+  scenarios:
+    - stage: "Stage 1: Prices and Volumes"
+      trigger: "Lead buyer names an RFQ ID, for example DRY-SGB-DE"
+      outcome: "Price per grade (M080, M095, M120) over the last two years for every supplier with the averages of all, EU and China suppliers, the most competitive supplier, and the allocated volume per supplier and quarter"
+    - stage: "Stage 2: Price Drivers"
+      trigger: "Same request, read live at every run"
+      outcome: "T&D Europe GOES indices, SGB-SMIT GOES contract prices, ECB USD/EUR, Drewry World Container Index and Shanghai routes, and inflation of the supplier countries with a cross-check against a second source"
+    - stage: "Stage 3: CBAM"
+      trigger: "Same request, China, South Korea and Japan"
+      outcome: "CBAM cost per ton from 2026 to 2028: EU standard values and supplier-reported values (not externally verified), with the formula steps and the published certificate prices"
+    - stage: "Stage 4: News Risk View"
+      trigger: "Same request, advisory check of the last 30 days"
+      outcome: "Risk level (low / medium / high) with linked news items; advisory only, changes no number"
+  input_artifacts:
+    - "RFQ workbook Cores_Overview_Prices (confidential, read from the agent's private bucket)"
+    - "T&D Europe GOES indices (public)"
+    - "ECB USD/EUR rate (public)"
+    - "Drewry World Container Index (public)"
+    - "Eurostat, IMF and OECD inflation (public)"
+    - "European Commission CBAM default values, benchmarks and certificate prices (public)"
+    - "Public news on GOES, transformer cores and the supplier countries"
+  output_deliverables:
+    - "Key messages in the chat and tabs for prices, volumes, price drivers, CBAM and risk with interactive charts and tables (A2UI, German or English)"
+    - "Source and date for every figure, stated assumptions and limits"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Request Input"
+      actor: "Lead Buyer"
+      action: "Names the RFQ ID and the language (German or English)."
+    - step: 2
+      title: "RFQ Analysis, Price Drivers and CBAM"
+      actor: "Deal Desk Agent"
+      action: "Reads the RFQ workbook and the public sources live and computes prices, averages, volume shares and the CBAM scenario with deterministic code; a failing source is named and the others still return."
+    - step: 3
+      title: "News Risk View"
+      actor: "Deal Desk Agent"
+      action: "Searches recent public news through a news sub-agent and derives an advisory risk level from fixed thresholds."
+    - step: 4
+      title: "Negotiation Preparation"
+      actor: "Lead Buyer"
+      action: "Reviews the screen and the key messages and sets own targets for the supplier negotiation."
+  human_in_the_loop_guarantee: >
+    MANDATORY HUMAN CONTROL: The Agent operates strictly in an advisory capacity.
+    It shows trends and never calculates or recommends a price. The supplier-reported CBAM values are an
+    illustration until an accredited body has verified the supplier emissions. The lead buyer decides how
+    to use the figures.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100% EU Data Residency"
+    detail: "Agent Runtime in europe-west1 (Belgium), model calls in the EU multi-region and the agent's private Cloud Storage bucket in europe-west1. Zero data transit to US."
+  zero_training:
+    title: "Zero Model Training Guarantee"
+    detail: "Enterprise agreements guarantee RFQ data and supplier prices are never retained for model training."
+  access_control:
+    title: "Named Users and Agent Identity"
+    detail: "Listed only for named SGB users with delegated user OAuth (ADR-016); the private bucket with the RFQ workbook is read by the agent's own Agent Identity, with no user or group bindings (ADR-010)."
+  audit_trail:
+    title: "Immutable BigQuery Telemetry & FinOps Attribution"
+    detail: "Requests, trajectories, and ratings log to agent_feedback.sgb_agent_feedback (RLS via feedback_readers). Both root_agent and risk_news_agent attach FinOps labels via sgb_agent_monitoring (adk_agent_name, environment, workload: development/evaluation/production, team, cost_center; sgb_deal_desk_agent_eval for adk eval)."
+
+section_5_governance:
+  business_owner:
+    name: "Omar Safi"
+    title: "Procurement Operations Lead"
+    email: "extern.omar.safi@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "https://gemini.google.com/enterprise/sgb-smit/agents/sgb-deal-desk-agent"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

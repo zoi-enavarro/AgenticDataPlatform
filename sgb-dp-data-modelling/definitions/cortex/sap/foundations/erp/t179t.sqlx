@@ -1,0 +1,50 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t179t",
+  tags: ["sap", "foundation", "sales", "sap_sd", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "prodh",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "prodh",
+  "vtext",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Materials: Product Hierarchies: Texts",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "prodh": "Product Hierarchy",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key",
+  "vtext": "Description"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t179t")
+  , labels: {
+  "line_of_business": "sales",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_sd"
+}
+})}

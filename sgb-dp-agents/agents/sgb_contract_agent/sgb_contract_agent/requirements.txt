@@ -1,0 +1,9 @@
+# Runtime requirements for adk-based deploys that read the agent folder
+# (google-adk and google-cloud-aiplatform are appended by the deploy tooling).
+# Keep in sync with ../pyproject.toml [project.dependencies]. The DOCX MCP
+# server is a separate Cloud Run service (sgb-dp-mcp repo), not a dependency.
+mcp>=1.0.0,<2
+pyyaml>=6.0
+pypdf>=5.0
+openpyxl>=3.1.0
+python-docx>=1.1.0

@@ -1,0 +1,52 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t023t",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "matkl",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "matkl",
+  "wgbez",
+  "wgbez60",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Material Group Descriptions",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "matkl": "Material Group",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key",
+  "wgbez": "Material Group Desc",
+  "wgbez60": "Material Grp Desc 2"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t023t")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

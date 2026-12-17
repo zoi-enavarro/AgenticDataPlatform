@@ -1,0 +1,65 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t024e",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ekorg",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "ekorg",
+  "ekotx",
+  "bukrs",
+  "txadr",
+  "txkop",
+  "txfus",
+  "txgru",
+  "kalse",
+  "mkals",
+  "bpeff",
+  "bukrs_ntr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Purchasing Organizations",
+  column_descriptions: {
+  "bpeff": "Effective Price",
+  "bukrs": "Company Code",
+  "bukrs_ntr": "Cocdsubsstlmt",
+  "ekorg": "Purchasing Organization",
+  "ekotx": "Description",
+  "is_deleted": "Is Deleted",
+  "kalse": "Purorganizational Schema Group",
+  "mandt": "Client (Mandant)",
+  "mkals": "Market Price Schema",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "txadr": "Text Name: Sender",
+  "txfus": "Text Name: Footer",
+  "txgru": "Text: Compl Close",
+  "txkop": "Text: Letter Heading"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t024e")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

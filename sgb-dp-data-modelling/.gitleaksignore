@@ -1,0 +1,19 @@
+# Gitleaks ignore list for SAP DDIC column names and descriptions
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_accounting_documents/accounting_documents_header.js:generic-api-key:329
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_addresses/addresses.js:generic-api-key:95
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_business_partners/business_partners.js:generic-api-key:246
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_controlling_areas_and_cost_elements/controlling_areas.js:generic-api-key:168
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_cost_and_profit_centers/profit_centers.js:generic-api-key:58
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_cost_and_profit_centers/cost_centers.js:generic-api-key:77
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_financial_statement_structure_versions/financial_statement_structure_texts.js:generic-api-key:81
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_plants_and_storage/plants.js:generic-api-key:156
+26ea0aa6245fe092645fd2e5a0039f2801121138:definitions/cortex/sap/products/sap_treasury_positions/financial_transaction_headers.js:generic-api-key:118
+definitions/cortex/sap/products/sap_accounting_documents/accounting_documents_header.js:generic-api-key:329
+definitions/cortex/sap/products/sap_addresses/addresses.js:generic-api-key:95
+definitions/cortex/sap/products/sap_business_partners/business_partners.js:generic-api-key:246
+definitions/cortex/sap/products/sap_controlling_areas_and_cost_elements/controlling_areas.js:generic-api-key:168
+definitions/cortex/sap/products/sap_cost_and_profit_centers/profit_centers.js:generic-api-key:58
+definitions/cortex/sap/products/sap_cost_and_profit_centers/cost_centers.js:generic-api-key:77
+definitions/cortex/sap/products/sap_financial_statement_structure_versions/financial_statement_structure_texts.js:generic-api-key:81
+definitions/cortex/sap/products/sap_plants_and_storage/plants.js:generic-api-key:156
+definitions/cortex/sap/products/sap_treasury_positions/financial_transaction_headers.js:generic-api-key:118

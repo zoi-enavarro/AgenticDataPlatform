@@ -1,0 +1,90 @@
+# mcp/rollback.yml
+# Deployment job template: shift 100% of Cloud Run traffic for an MCP service back to an earlier,
+# healthy revision, then verify its /healthz endpoint.
+parameters:
+  - name: mcpName
+    type: string
+    default: ''
+  - name: mcpService
+    type: string
+    default: ''
+  - name: environmentName
+    type: string          # dev | prod
+  - name: rollbackRevision
+    type: string          # Cloud Run revision name (e.g. legal-agent-docx-templater-mcp-00004-xyz)
+  - name: variableGroup
+    type: string          # Library group holding GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT
+  - name: adoEnvironment
+    type: string          # ADO Environment (e.g. dev | prod); manual approval checks attach here
+  - name: mcpRepo
+    type: string
+    default: 'self'
+  - name: scriptsRepo
+    type: string
+    default: 'templates'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: uvVersion
+    type: string
+    default: '0.9.28'
+
+jobs:
+  - deployment: rollback_mcp_${{ parameters.environmentName }}
+    displayName: 'Roll back ${{ coalesce(parameters.mcpName, parameters.mcpService) }} on ${{ parameters.environmentName }} to revision ${{ parameters.rollbackRevision }}'
+    environment: ${{ parameters.adoEnvironment }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    variables:
+      - group: ${{ parameters.variableGroup }}
+      - name: mcpRoot
+        value: $(Pipeline.Workspace)/s/sgb-dp-mcp
+      - name: deployScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/mcp/scripts/mcp_deploy.py
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: ${{ parameters.mcpRepo }}
+              displayName: 'Checkout sgb-dp-mcp repository'
+
+            - checkout: ${{ parameters.scriptsRepo }}
+              displayName: 'Checkout sgb-dp-pipeline-templates repository'
+
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '${{ parameters.pythonVersion }}'
+              displayName: 'Use Python ${{ parameters.pythonVersion }}'
+
+            - script: pip install uv==${{ parameters.uvVersion }}
+              displayName: 'Install uv ${{ parameters.uvVersion }}'
+
+            - script: |
+                set -euo pipefail
+                SERVICE_NAME="${{ coalesce(parameters.mcpName, parameters.mcpService) }}"
+                if [ -z "$SERVICE_NAME" ] || [ -z "${{ parameters.rollbackRevision }}" ]; then
+                  echo "##vso[task.logissue type=error]A rollback requires both mcpName/mcpService and rollbackRevision (the Cloud Run revision name to route 100% traffic to)."
+                  exit 1
+                fi
+              displayName: 'Check rollback parameters'
+
+            - template: ../gcp/wif-auth.yml
+              parameters:
+                wifProvider: $(GCP_WIF_PROVIDER)
+                serviceAccount: $(GCP_SERVICE_ACCOUNT)
+
+            - script: |
+                set -euo pipefail
+                SERVICE_NAME="${{ coalesce(parameters.mcpName, parameters.mcpService) }}"
+                python "$(deployScript)" --repo-root "$(mcpRoot)" rollback "$SERVICE_NAME" \
+                  --env "${{ parameters.environmentName }}" \
+                  --to-revision "${{ parameters.rollbackRevision }}" \
+                  --run
+              displayName: 'Shift 100% Cloud Run traffic to revision ${{ parameters.rollbackRevision }}'
+
+            - script: |
+                set -euo pipefail
+                SERVICE_NAME="${{ coalesce(parameters.mcpName, parameters.mcpService) }}"
+                python "$(deployScript)" --repo-root "$(mcpRoot)" verify "$SERVICE_NAME" \
+                  --env "${{ parameters.environmentName }}"
+              displayName: 'Verify /healthz probe on restored Cloud Run revision'

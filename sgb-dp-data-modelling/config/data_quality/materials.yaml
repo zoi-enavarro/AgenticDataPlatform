@@ -1,0 +1,49 @@
+# =============================================================================
+# Dataplex AutoDQ - Materials Master Data
+# Table: mart.materials
+# =============================================================================
+
+scan_id: dq-materials
+display_name: "Materials Master Data Quality Scan"
+description: "Dataplex data quality scan for Materials analytical data product in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "materials"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_mandt"
+    type: non_null
+    description: "SAP Client ID (MANDT) must not be null"
+
+  - name: "non-null-material-number"
+    dimension: COMPLETENESS
+    column: "material_number_matnr"
+    type: non_null
+    description: "Material number (MATNR) must not be null"
+
+  - name: "non-null-material-type"
+    dimension: COMPLETENESS
+    column: "material_type_mtart"
+    type: non_null
+    description: "Material type (MTART) must not be null"
+
+  - name: "valid-uom"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "base_unit_of_measure_meins IS NOT NULL AND LENGTH(base_unit_of_measure_meins) > 0"
+    description: "Base unit of measure (MEINS) must not be blank"

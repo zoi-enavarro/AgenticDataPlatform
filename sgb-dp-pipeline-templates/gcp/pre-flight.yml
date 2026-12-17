@@ -1,0 +1,59 @@
+# gcp/pre-flight.yml
+parameters:
+  - name: variableGroup
+    type: string
+  - name: projectId
+    type: string
+  - name: stateBucket
+    type: string
+  - name: jobCondition
+    type: string
+    default: ''
+
+jobs:
+  - job: PreFlightBootstrap_${{ replace(parameters.projectId, '-', '_') }}
+    displayName: 'Pre-Flight GCP Setup (${{ parameters.projectId }})'
+    condition: ${{ coalesce(parameters.jobCondition, 'succeeded()') }}
+    variables:
+      - group: ${{ parameters.variableGroup }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    steps:
+      - template: wif-auth.yml
+        parameters:
+          wifProvider: '$(GCP_WIF_PROVIDER)'
+          serviceAccount: '$(GCP_SERVICE_ACCOUNT)'
+
+      - task: Bash@3
+        displayName: 'Enable Essential GCP APIs'
+        inputs:
+          targetType: 'inline'
+          script: |
+            set -euo pipefail
+            echo "Verifying and enabling essential APIs for project ${{ parameters.projectId }}..."
+            gcloud services enable \
+              serviceusage.googleapis.com \
+              iam.googleapis.com \
+              storage.googleapis.com \
+              cloudresourcemanager.googleapis.com \
+              --project="${{ parameters.projectId }}"
+
+      - task: Bash@3
+        displayName: 'Ensure Remote GCS State Bucket Exists'
+        inputs:
+          targetType: 'inline'
+          script: |
+            set -euo pipefail
+            BUCKET="${{ parameters.stateBucket }}"
+            PROJECT="${{ parameters.projectId }}"
+
+            if ! gcloud storage buckets describe "gs://${BUCKET}" --project="${PROJECT}" >/dev/null 2>&1; then
+              echo "Creating state bucket gs://${BUCKET}..."
+              gcloud storage buckets create "gs://${BUCKET}" \
+                --project="${PROJECT}" \
+                --location="europe-west3" \
+                --uniform-bucket-level-access
+              gcloud storage buckets update "gs://${BUCKET}" --versioning
+            else
+              echo "State bucket gs://${BUCKET} already exists."
+            fi

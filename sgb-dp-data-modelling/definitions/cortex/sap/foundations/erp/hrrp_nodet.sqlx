@@ -1,0 +1,67 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "hrrp_nodet",
+  tags: ["sap", "foundation", "hr", "sap_hcm", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "hryid",
+  "hrynode",
+  "parnode",
+  "nodecls",
+  "hryvalto",
+  "hryver",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "hryid",
+  "hryver",
+  "nodecls",
+  "hrynode",
+  "parnode",
+  "hryvalto",
+  "hryvalfrom",
+  "nodetxt",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "HR Object Hierarchy Node Text",
+  column_descriptions: {
+  "hryid": "Hierarchy ID",
+  "hrynode": "Hierarchy Node",
+  "hryvalfrom": "Valid From",
+  "hryvalto": "Valid To",
+  "hryver": "Hierarchy Version",
+  "is_deleted": "Is Record Deleted Flag",
+  "mandt": "Client",
+  "nodecls": "Node Class",
+  "nodetxt": "Node Description",
+  "operation_flag": "Delta Operation Flag",
+  "parnode": "Hierarchy Parent Node",
+  "recordstamp": "Record ingest timestamp",
+  "spras": "Language Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "hrrp_nodet")
+  , labels: {
+  "line_of_business": "hr",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_hcm"
+}
+})}

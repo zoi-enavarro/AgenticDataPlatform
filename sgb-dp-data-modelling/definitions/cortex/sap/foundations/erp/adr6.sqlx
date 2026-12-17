@@ -1,0 +1,78 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "adr6",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "addrnumber",
+  "persnumber",
+  "date_from",
+  "consnumber",
+  "client"
+],
+  columns: [
+  "client",
+  "addrnumber",
+  "persnumber",
+  "date_from",
+  "consnumber",
+  "flgdefault",
+  "flg_nouse",
+  "home_flag",
+  "smtp_addr",
+  "smtp_srch",
+  "dft_receiv",
+  "r3_user",
+  "encode",
+  "tnef",
+  "valid_from",
+  "valid_to",
+  "dataaging",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "E-Mail Addresses (Business Address Services)",
+  column_descriptions: {
+  "addrnumber": "Address Number",
+  "client": "Client (Mandant)",
+  "consnumber": "Sequence Number",
+  "dataaging": "Dataaging",
+  "date_from": "From",
+  "dft_receiv": "Standard Recipient",
+  "encode": "Coding",
+  "flg_nouse": "Do Not Use Communication Number",
+  "flgdefault": "Standard Addr",
+  "home_flag": "Home Address",
+  "is_deleted": "Is Deleted",
+  "operation_flag": "Operation Flag",
+  "persnumber": "Person Number",
+  "r3_user": "Flag: Sap Connection",
+  "recordstamp": "Recordstamp",
+  "smtp_addr": "E-Mail Address",
+  "smtp_srch": "E-Mail Address",
+  "tnef": "Tnef",
+  "valid_from": "Valid From",
+  "valid_to": "Valid to"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "adr6")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

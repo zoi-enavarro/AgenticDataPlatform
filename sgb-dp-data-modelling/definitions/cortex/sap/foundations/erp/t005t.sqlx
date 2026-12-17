@@ -1,0 +1,58 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t005t",
+  tags: ["sap", "foundation", "finance", "sap_fi", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "land1",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "land1",
+  "landx",
+  "natio",
+  "landx50",
+  "natio50",
+  "prq_spregt",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Country Names",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "land1": "Country Key",
+  "landx": "Name",
+  "landx50": "Country Name",
+  "mandt": "Client (Mandant)",
+  "natio": "Nationality",
+  "natio50": "Nationality (Long)",
+  "operation_flag": "Operation Flag",
+  "prq_spregt": "Super Region",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t005t")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

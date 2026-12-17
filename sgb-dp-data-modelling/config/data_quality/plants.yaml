@@ -1,0 +1,49 @@
+# =============================================================================
+# Dataplex AutoDQ - Plants Master Data
+# Table: mart.plants
+# =============================================================================
+
+scan_id: dq-plants
+display_name: "Plants Master Data Quality Scan"
+description: "Dataplex data quality scan for Plants analytical data product in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "plants"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_mandt"
+    type: non_null
+    description: "SAP Client ID (MANDT) must not be null"
+
+  - name: "non-null-plant-code"
+    dimension: COMPLETENESS
+    column: "plant_werks"
+    type: non_null
+    description: "Plant code (WERKS) must not be null"
+
+  - name: "non-null-plant-name"
+    dimension: COMPLETENESS
+    column: "name_name1"
+    type: non_null
+    description: "Plant name (NAME1) must not be null"
+
+  - name: "unique-plant-code"
+    dimension: UNIQUENESS
+    type: row_condition
+    sql_expression: "plant_werks IS NOT NULL"
+    description: "Plant code uniqueness check"

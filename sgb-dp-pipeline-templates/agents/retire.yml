@@ -1,0 +1,93 @@
+# agents/retire.yml
+# Deployment job: delete an agent's Gemini Enterprise listing (matched strictly by engine ID),
+# Vertex AI Reasoning Engine, and GCS state prefix.
+parameters:
+  - name: agentName
+    type: string
+  - name: environmentName
+    type: string
+    default: 'dev'
+  - name: slot
+    type: string
+    default: 'live'
+  - name: retireEngine
+    type: string
+    default: 'none'
+  - name: variableGroup
+    type: string
+    default: 'vg-gcp-agents-dev'
+  - name: adoEnvironment
+    type: string
+  - name: agentsRepo
+    type: string
+    default: 'agents'
+  - name: scriptsRepo
+    type: string
+    default: 'self'
+  - name: scriptsPath
+    type: string
+    default: ''
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: uvVersion
+    type: string
+    default: '0.9.28'
+
+jobs:
+  - deployment: retire_${{ parameters.environmentName }}
+    displayName: 'Retire ${{ parameters.agentName }} from ${{ parameters.environmentName }}'
+    environment: ${{ parameters.adoEnvironment }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    variables:
+      - group: ${{ parameters.variableGroup }}
+      - name: agentsRoot
+        value: $(Pipeline.Workspace)/s/sgb-dp-agents
+      - name: deployScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: ${{ parameters.agentsRepo }}
+              fetchDepth: 2
+              displayName: 'Checkout agents repository (the agent)'
+            - checkout: ${{ parameters.scriptsRepo }}
+              displayName: 'Checkout pipeline templates repository (the deploy script)'
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '${{ parameters.pythonVersion }}'
+              displayName: 'Use Python ${{ parameters.pythonVersion }}'
+            - script: pip install uv==${{ parameters.uvVersion }}
+              displayName: 'Install uv'
+            - script: |
+                set -euo pipefail
+                if [ -z "${{ parameters.agentName }}" ]; then
+                  echo "##vso[task.logissue type=error]A retire action requires agentName."
+                  exit 1
+                fi
+              displayName: 'Check retire parameters'
+            - template: install-terraform.yml
+            - template: ../gcp/wif-auth.yml
+              parameters:
+                wifProvider: $(GCP_WIF_PROVIDER)
+                serviceAccount: $(GCP_SERVICE_ACCOUNT)
+            - script: |
+                set -euo pipefail
+                SCRIPT_PATH="${{ parameters.scriptsPath }}"
+                if [ -n "$SCRIPT_PATH" ]; then
+                  DEPLOY_EXE="$SCRIPT_PATH/agent_deploy.py"
+                else
+                  DEPLOY_EXE="$(deployScript)"
+                fi
+                ENGINE_ARG=""
+                if [ -n "${{ parameters.retireEngine }}" ] && [ "${{ parameters.retireEngine }}" != "none" ]; then
+                  ENGINE_ARG="--engine ${{ parameters.retireEngine }}"
+                fi
+                python "$DEPLOY_EXE" --repo-root "$(agentsRoot)" \
+                  retire "${{ parameters.agentName }}" \
+                  --env "${{ parameters.environmentName }}" \
+                  --slot "${{ parameters.slot }}" \
+                  $ENGINE_ARG --run
+              displayName: 'Delete Gemini Enterprise listing, Reasoning Engine, and GCS state (${{ parameters.agentName }})'

@@ -1,0 +1,66 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t156t",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "sobkz",
+  "kzbew",
+  "kzvbr",
+  "kzzug",
+  "bwart",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "bwart",
+  "sobkz",
+  "kzbew",
+  "kzzug",
+  "kzvbr",
+  "btext",
+  "btext_esh",
+  "btext_l",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Movement Type Text",
+  column_descriptions: {
+  "btext": "Movement Type Text",
+  "btext_esh": "Btext Esh",
+  "btext_l": "Btext L",
+  "bwart": "Movement Type",
+  "is_deleted": "Is Deleted",
+  "kzbew": "Movement Indicator",
+  "kzvbr": "Consumption",
+  "kzzug": "Receipt Indicator",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "sobkz": "Special Stock",
+  "spras": "Language Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t156t")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

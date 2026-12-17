@@ -1,0 +1,50 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "tabwt",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "bwasl",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "bwasl",
+  "bwatxt",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Asset Transaction Type Texts",
+  column_descriptions: {
+  "bwasl": "Transaction Type, PK",
+  "bwatxt": "Transaction Type Text",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant), PK",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key, PK"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "tabwt")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

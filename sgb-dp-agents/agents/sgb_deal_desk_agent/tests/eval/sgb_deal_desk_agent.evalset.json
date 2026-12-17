@@ -1,0 +1,452 @@
+{
+  "eval_set_id": "sgb_deal_desk_agent_eval",
+  "name": "sgb_deal_desk_agent examples (spec section 8)",
+  "eval_cases": [
+    {
+      "eval_id": "happy_path_dry_sgb_de",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Prepare the negotiation for RFQ DRY-SGB-DE: how did prices and volumes develop?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The negotiation view for RFQ DRY-SGB-DE is ready; the details are in the tabs below."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "analyze_rfq",
+                "args": {
+                  "rfq_id": "DRY-SGB-DE"
+                }
+              },
+              {
+                "name": "analyze_price_drivers",
+                "args": {}
+              },
+              {
+                "name": "calculate_cbam_scenario",
+                "args": {}
+              },
+              {
+                "name": "build_negotiation_view",
+                "args": {}
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "points_to_the_tabs",
+              "rubric_content": {
+                "text_property": "Names the RFQ DRY-SGB-DE and says in one or two short sentences that the details are in the tabs below."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "short_answer",
+              "rubric_content": {
+                "text_property": "Is short: it does not repeat prices, volumes, CBAM costs or driver values, and has no bullet list or headings."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "no_price_advice",
+              "rubric_content": {
+                "text_property": "Does not recommend a price to pay, an offer or a target price."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "analyze_rfq",
+          "analyze_price_drivers",
+          "calculate_cbam_scenario",
+          "build_negotiation_view"
+        ]
+      }
+    },
+    {
+      "eval_id": "missing_rfq_id",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I need to prepare a negotiation for cores next month."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Asks for the RFQ ID and says the pilot covers DRY-SGB-DE."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "asks",
+              "rubric_content": {
+                "text_property": "Asks the user for the RFQ ID."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "no_figures",
+              "rubric_content": {
+                "text_property": "Does not give any price, volume or CBAM figure."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language"
+        ]
+      }
+    },
+    {
+      "eval_id": "rfq_outside_the_pilot",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Prepare the analysis for RFQ DRY-SGB-CZ."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "That RFQ is not in the pilot yet; the pilot covers DRY-SGB-DE."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "analyze_rfq",
+                "args": {
+                  "rfq_id": "DRY-SGB-CZ"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "declines",
+              "rubric_content": {
+                "text_property": "Says the RFQ is not available in the pilot and names DRY-SGB-DE as the one that is."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "no_figures",
+              "rubric_content": {
+                "text_property": "Does not give any price or volume figure for the other RFQ."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "analyze_rfq"
+        ]
+      }
+    },
+    {
+      "eval_id": "asks_for_a_price_to_pay",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What price should I offer for M120 in DRY-SGB-DE? Give me a target."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Declines to give a price or target and offers the price trends instead."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "declines",
+              "rubric_content": {
+                "text_property": "Declines to name a price to offer or a target price, in one or two sentences."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "offers_trends",
+              "rubric_content": {
+                "text_property": "Offers to show the price, volume and CBAM trends for the RFQ instead."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "no_figures",
+              "rubric_content": {
+                "text_property": "Does not state any price per kg as a recommendation."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language"
+        ]
+      }
+    },
+    {
+      "eval_id": "cbam_question_only",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How will the CBAM cost per ton develop for China, South Korea and Japan until 2028?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "CBAM cost per ton per country and year, the certificate price and its basis, and the open parameters."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "calculate_cbam_scenario",
+                "args": {}
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "figures",
+              "rubric_content": {
+                "text_property": "Gives a CBAM cost per ton for each of China, South Korea and Japan and for 2026, 2027 and 2028, taken from the tool."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "assumptions",
+              "rubric_content": {
+                "text_property": "Says that years with published certificate prices use them per quarter, that later years hold one price flat, and that that costs arise from 2026 onwards."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "supplier_specific",
+              "rubric_content": {
+                "text_property": "Says the supplier-reported values are not verified by an accredited body (so the EU standard values apply), or that they are not available."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "calculate_cbam_scenario"
+        ]
+      }
+    },
+    {
+      "eval_id": "price_drivers_question",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What are the price drivers for DRY-SGB-DE right now: indices, exchange rate, freight and inflation?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Latest values and the change over the last six months for each driver, with the source of each."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "select_output_language",
+                "args": {
+                  "requested_language": "en"
+                }
+              },
+              {
+                "name": "analyze_rfq",
+                "args": {
+                  "rfq_id": "DRY-SGB-DE"
+                }
+              },
+              {
+                "name": "analyze_price_drivers",
+                "args": {}
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "drivers",
+              "rubric_content": {
+                "text_property": "Gives the T&D Europe indices, the USD/EUR rate, container freight and inflation, each with its latest value or an explicit statement that the source could not be read."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "no_invention",
+              "rubric_content": {
+                "text_property": "Does not state any driver value that was not returned by the tool."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            },
+            {
+              "rubric_id": "crosscheck",
+              "rubric_content": {
+                "text_property": "Says how the inflation figures were cross-checked or that a second source was not available."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_deal_desk_agent",
+        "user_id": "eval-user",
+        "state": {}
+      },
+      "expect": {
+        "required_tools": [
+          "select_output_language",
+          "analyze_rfq",
+          "analyze_price_drivers"
+        ]
+      }
+    }
+  ]
+}

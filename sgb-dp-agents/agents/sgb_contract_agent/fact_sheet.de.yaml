@@ -1,0 +1,109 @@
+schema_version: 1.0.0
+agent_name: sgb_contract_agent
+corporate_id: GLB-GRP-LEGAL-ContractReview
+display_name: SGB-SMIT Contract Review Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Autonome mehrstufige Vertrags- und Ausschreibungs-Abweichungsanalyse
+  version: 2.1.0
+  last_updated: "2026-12-04"
+  classification: Confidential
+
+section_1_executive_summary:
+  problem_statement: >
+    Die manuelle Prüfung komplexer Transformator-Lieferverträge, Kunden-AGBs und Ausschreibungs-Checklisten
+    über DT, PT und LPT hinweg erfordert bis zu 8 Stunden pro Vertrag. Inkonsistente Klauselinterpretationen,
+    verdeckte Abweichungsstrafen (Pönalen) und begrenzte Kapazitäten der Rechtsabteilung verzögern die Angebotsabgabe
+    und setzen SGB-SMIT ungehedgten kommerziellen und haftungsrechtlichen Risiken aus.
+  business_solution: >
+    Der SGB-SMIT Contract Review Agent automatisiert die mehrstufige Klausel-Extraktion, gleicht Vertragsentwürfe
+    mit den verifizierten Legal-Playbooks der SGB-SMIT-Geschäftsbereiche (Business Units) ab, kennzeichnet kritische
+    Haftungsrisiken über ein Ampelsystem und erstellt strukturierte Word-Prüfberichte in Minuten – unter
+    garantierter finaler Freigabe durch die zuständigen Juristen.
+  value_kpis:
+    - metric: "75 % Reduktion"
+      label: "Durchlaufzeit der Prüfung"
+      description: "Von ca. 8 Stunden auf unter 35 Minuten pro komplexem Ausschreibungsvertrag."
+    - metric: "100 % Abdeckung"
+      label: "Standard-BU-Checkliste"
+      description: "Keine übersehenen Abweichungsklauseln oder verpflichtenden Haftungsbeschränkungen."
+    - metric: "> 1.200 Std."
+      label: "Freigesetzte Jahreskapazität (Legal)"
+      description: "Umverteilt auf strategische Vertragsverhandlungen und hochriskante Konfliktlösungen."
+
+section_2_capabilities:
+  target_personas:
+    - "Vertriebs- & Ausschreibungsingenieure (DT, PT, LPT)"
+    - "Kaufmännische Bietungs- & Projektleiter"
+    - "Syndikusrechtsanwälte & Compliance-Beauftragte"
+  scenarios:
+    - stage: "Phase 1: Initiale Ausschreibungsprüfung"
+      trigger: "Eingang von Kunden-Ausschreibungsbedingungen oder Transformator-Kaufvertragsentwürfen (PDF/DOCX)"
+      outcome: "Automatisierte Klauselanalyse, Erkennung von Abweichungen zur BU-Checkliste, Risikobewertung"
+    - stage: "Phase 2: Verhandlung & Gegenvorschläge"
+      trigger: "Upload des internen SGB-SMIT-Prüfberichts und des überarbeiteten Kundenentwurfs (Redline)"
+      outcome: "Klausel-Differenzanalyse (Diff), Nachverfolgung offener Punkte, Formulierung von Gegenargumenten"
+    - stage: "Phase 3: Finale Freigabe vor Unterzeichnung"
+      trigger: "Unterschriftsreife Vertragsversion vor der finalen Management-Freigabe"
+      outcome: "Finale Compliance-Verifikationsmatrix und automatisierter Freigabe-Zusammenfassungsbericht"
+  input_artifacts:
+    - "Kunden-Ausschreibungsunterlagen & LPT-Lieferverträge (PDF, DOCX)"
+    - "SGB-Standard-Lieferbedingungen (SGB-AGB-DE, SGB-AGB-INT)"
+    - "FIDIC- (Yellow/Silver Book) & VOB/B-Musterverträge"
+    - "Vorversionen mit Änderungsverfolgung (Redlines) & Word-Prüfberichte (.docx)"
+  output_deliverables:
+    - "Vertragsabweichungsmatrix & Risiko-Scorecard (.docx)"
+    - "Verhandlungs-Gegenformulierungen & Fallback-Vorschläge (.docx)"
+    - "Compliance-Freigabebericht für die Geschäftsführung (.docx)"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Sichere Dokumentenerfassung"
+      actor: "Fachanwender"
+      action: "Upload der Ausschreibung (PDF/DOCX) in Gemini Enterprise; BU (DT/PT/LPT) und Jurisdiktion wählen."
+    - step: 2
+      title: "Automatisierte Regel- & Semantikanalyse"
+      actor: "Agent Engine"
+      action: "Extrahiert Vertragsklauseln, gleicht diese mit BU-Regeln in BigQuery/Storage ab und weist Ampelfarben zu."
+    - step: 3
+      title: "Interaktive Prüfung & Verfeinerung"
+      actor: "Fachanwender / Legal"
+      action: "Prüft markierte Abweichungen im Chat, präzisiert wirtschaftliche Absichten und fordert Gegenklauseln an."
+    - step: 4
+      title: "Erstellung des Management-Berichts"
+      actor: "Agent MCP-Service"
+      action: "Ruft sgb-docx-templater-mcp für Word-Berichte auf; speichert Dokumente verschlüsselt im EU-GCS-Bucket."
+  human_in_the_loop_guarantee: >
+    VERPFLICHTENDE MENSCHLICHE KONTROLLE: Der Agent fungiert ausschließlich als analytischer Co-Pilot.
+    Er besitzt keinerlei eigenständige Vollmacht zum Abschluss oder zur Unterzeichnung von Verträgen.
+    Sämtliche erstellten Berichte, Formulierungsvorschläge und Risikoeinstufungen müssen vor der
+    externen Weitergabe zwingend durch einen bevollmächtigten kaufmännischen Leiter oder
+    Syndikusrechtsanwalt von SGB-SMIT geprüft und autorisiert werden.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100 % Datenresidenz in der EU"
+    detail: "BigQuery Multi-Region EU und Cloud Run / Reasoning Engine in europe-west1 (Belgien). Keinerlei Datentransfer in die USA."
+  zero_training:
+    title: "Kein Modelltraining (Zero Model Training)"
+    detail: "Der Enterprise-Vertrag garantiert, dass Kundenverträge, Anfragen und Modellausgaben niemals für das Training von KI-Modellen verwendet werden."
+  access_control:
+    title: "Rollenbasierte Zugriffskontrolle via Entra ID"
+    detail: "Authentifizierung über Unternehmens-SSO. Zugriff beschränkt auf namentlich in agent.yaml benannte Einzelbenutzer gemäß ADR-014."
+  audit_trail:
+    title: "Revisionssichere BigQuery-Telemetrie"
+    detail: "Alle Transaktionen, Prompt-Metadaten, Tool-Aufrufe und Nutzerbewertungen werden in agent_feedback.sgb_agent_feedback protokolliert."
+
+section_5_governance:
+  business_owner:
+    name: "Bernhard Kühn"
+    title: "Head of Legal & Compliance"
+    email: "bernhard.kuehn@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "https://gemini.google.com/enterprise/sgb-smit/agents/sgb-contract-agent"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB-SMIT Agent Platform"

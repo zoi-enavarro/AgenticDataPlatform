@@ -1,0 +1,71 @@
+# Read by rules/cbam.py. Change values here, not in code.
+# Owner of these values: Florian Dorn (business owner); checked by Sander Veldt, Procurement Manager.
+# Confirmed 2026-11-24 by Sander Veldt against the calculation tool of the Dutch customs authority: the four formula
+# steps, the default mark-up (10% 2026, 20% 2027, 30% from 2028, NOT included in the Commission's default values),
+# the free share (97.5% 2026, 95% 2027, 90% 2028) and the benchmark value 1.779 (route C) used in step 2.
+# NOT confirmed against a published regulation: the correction factor (1.0 is procurement's understanding) and every
+# value for the years after 2028 (secondary guides). Lines marked "to be verified" are the ones still open.
+# Formula (model 2, free allocation):
+#   chargeable = max(0, default * (1 + markup) - benchmark * free_share * correction_factor)
+#   add-on EUR/t = chargeable * CBAM certificate price
+formula: free_allocation
+
+# Share of the benchmark that EU producers still get free, i.e. 1 - CBAM factor
+# (CBAM factor 2.5% in 2026 rising to 100% in 2034). 2026-2028 confirmed by procurement; 2029 onwards: secondary guides, to be verified.
+free_share_by_year:
+  2026: 0.975
+  2027: 0.95
+  2028: 0.90
+  2029: 0.775
+  2030: 0.515
+  2031: 0.39
+  2032: 0.265
+  2033: 0.14
+  2034: 0.0
+
+# Mark-up on the Commission's base default values (10% in 2026, 20% in 2027, 30% from 2028).
+# The Annex I file lists base values (Turkiye pig iron 1.85, India 2.53), so it is applied in code.
+# 2026-2028 confirmed by procurement (Dutch customs calculator). Years after the last key use the last value.
+default_markup_by_year:
+  2026: 0.10
+  2027: 0.20
+  2028: 0.30
+
+# Cross-sectoral correction factor. 1.0 for 2026 is procurement's understanding (Sander Veldt, 2026-11-24), not a value
+# read from a published regulation; a value below 1.0 would make the add-on HIGHER. To be verified.
+cross_sectoral_correction_factor: 1.0
+
+# Country default used when the origin is not listed in the Commission file.
+unlisted_origin_sheet: "_Other Countries and Territorie"   # Excel truncates sheet names at 31 characters
+
+# CBAM scenario for the negotiation view (rules/cbam_scenario.py). Owner: Florian (to be confirmed).
+scenario:
+  countries: [CN, KR, JP]          # Comext partner codes, see country_sheets.yaml
+  # Years are derived from today, never typed in: the last `years_back` full years, the current year and `years_forward`
+  # years ahead (business request: last two years plus a forecast). 0: the scenario starts in the current year; the
+  # years before the definitive period (2026) are not shown, a note says that costs arise from 2026 onwards (meeting 2026-12-03).
+  years_back: 0
+  # Emission steps are shown with this many decimals, as in the official calculation models (procurement's request).
+  # Calculations always run at full precision; only the display is rounded.
+  emission_digits: 4
+  years_forward: 2
+  # The scenario holds ONE certificate price for all years: the mean of the published quarterly prices of the latest
+  # year that has any. This reproduces the business example (75.32 = mean of Q1 and Q2 2026). Proposed.
+  price_rule: mean_of_latest_year
+  # Supplier-reported emissions per country, tCO2e per t of steel. Source (Sander Veldt, procurement, 2026-12): the
+  # own emission reports of the suppliers since 2024, latest values; NOT verified by an accredited body, which the
+  # regulation requires before they can be used (otherwise the country default values apply). The numbers below are
+  # back-calculated from the business example chart (EUR 59 / 52 / 47 per t in 2027 at 75.32 EUR/tCO2); Florian still has
+  # to confirm that they equal the latest supplier reports. Replace them as soon as he sends the figures.
+  supplier_specific_emissions:
+    CN: 2.47
+    KR: 2.38
+    JP: 2.31
+  supplier_specific_basis: the latest emission reports of the suppliers, not verified by an accredited body (the numbers are taken from the business example chart and still to be confirmed by Florian)
+
+# Official source pages and the age after which a stored last-good read triggers a warning.
+legislation_page: https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-legislation-and-guidance_en
+price_page: https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en
+# The Commission pages are read at most once per this many days and the read is kept (the site rate-limits).
+refresh_after_days: 1
+stored_max_age_days: 120

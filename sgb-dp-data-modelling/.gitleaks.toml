@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore SAP DDIC fields, generated models, and column descriptions"
+paths = [
+  '''definitions/.*''',
+  '''src/data_modules/.*''',
+  '''includes/.*''',
+  '''src/dataform_includes/.*'''
+]

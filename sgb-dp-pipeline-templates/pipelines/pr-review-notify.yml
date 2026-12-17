@@ -1,0 +1,78 @@
+# Scheduled Pull Request review reminder pipeline targeting the dedicated PR Review Tracking Chat space (AB#56076 US5).
+#
+# Consumer: sgb-dp-platform `pipelines/pr-review-notify.yml`.
+# Uses only $(System.AccessToken) for read-only Azure DevOps Pull Request queries ($0 cloud/WIF cost) and posts
+# exclusively to GCHAT_WEBHOOK_PR_REVIEWS (never to GCHAT_WEBHOOK_PLATFORM_ALERTS).
+parameters:
+  - name: notify
+    type: string
+    default: 'auto'   # auto: post when >=1 non-draft PR awaits review; always: every run; never: dry run
+    values:
+      - auto
+      - always
+      - never
+  - name: repositories
+    type: string
+    default: 'sgb-dp-platform,sgb-dp-pipeline-templates,sgb-dp-data-integrations,sgb-dp-data-modelling,sgb-dp-agents,sgb-dp-mcp'
+  - name: variableGroup
+    type: string
+    default: 'vg-gcp-platform-prod'
+  - name: chatWebhookVariable
+    type: string
+    default: 'GCHAT_WEBHOOK_PR_REVIEWS'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: repositoryResources
+    type: object
+    default: []
+
+stages:
+  - stage: PrReviewNotify
+    displayName: 'Post pending Pull Request review summary to PR Review Tracking Chat'
+    jobs:
+      - job: pr_review_notify
+        displayName: 'Query active non-draft PRs across SGB repos and post to PR Review Chat'
+        timeoutInMinutes: 10
+        pool:
+          vmImage: 'ubuntu-26.04'
+        ${{ if gt(length(parameters.repositoryResources), 0) }}:
+          uses:
+            repositories: ${{ parameters.repositoryResources }}
+        variables:
+          - group: '${{ parameters.variableGroup }}'
+          - name: templatesRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            displayName: 'Checkout consumer repository'
+          - checkout: templates
+            fetchDepth: 1
+            displayName: 'Checkout pipeline templates repository'
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '${{ parameters.pythonVersion }}'
+            displayName: 'Use Python ${{ parameters.pythonVersion }}'
+          - script: |
+              set -euo pipefail
+              python "$TEMPLATES_ROOT/monitor/scripts/pr_review_notify.py" \
+                --repositories "$PR_REPOSITORIES" \
+                --notify "$PR_NOTIFY" \
+                --report "$PR_REPORT_PATH"
+            displayName: 'Check open Pull Requests and notify PR Review Tracking space'
+            env:
+              TEMPLATES_ROOT: $(templatesRoot)
+              PR_REPOSITORIES: '${{ parameters.repositories }}'
+              PR_NOTIFY: '${{ parameters.notify }}'
+              PR_REPORT_PATH: '$(Build.ArtifactStagingDirectory)/pr-review-notify.json'
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+              GCHAT_WEBHOOK_PR_REVIEWS: $(${{ parameters.chatWebhookVariable }})
+              GCHAT_WEBHOOK_PLATFORM_ALERTS: $(GCHAT_WEBHOOK_PLATFORM_ALERTS)
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/pr-review-notify.json'
+              artifact: 'pr-review-notify-$(System.JobAttempt)'
+            displayName: 'Publish pending PR summary artifact'
+            continueOnError: true

@@ -1,0 +1,101 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "tabw",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "bwasl",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "bwasl",
+  "bwagrp",
+  "xverga",
+  "xaktiv",
+  "xdeakt",
+  "xabgmm",
+  "xerlos",
+  "xaverb",
+  "xabuch",
+  "bwakon",
+  "xprjkt",
+  "anshkz",
+  "bwaslg",
+  "blart",
+  "xabinv",
+  "bwasln",
+  "gittgr",
+  "xabgwg",
+  "xabimm",
+  "xusbwa",
+  "xumbhi",
+  "xifrel",
+  "xcoobj",
+  "xcopsp",
+  "xaverbn",
+  "xzugbr",
+  "xumja",
+  "rsn_code",
+  "xobs",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Asset Transaction Types",
+  column_descriptions: {
+  "anshkz": "Debit/Credit Indicator",
+  "blart": "Document Type",
+  "bwagrp": "Transaction Type Group",
+  "bwakon": "Consolidation Transaction Type",
+  "bwasl": "Asset Transaction Type, PK",
+  "bwaslg": "Offsetting Transaction Type",
+  "bwasln": "Acquisition in Same Year",
+  "gittgr": "Asset History Sheet Group",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant), PK",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "rsn_code": "Asset Transaction Category",
+  "xabgmm": "Gain/Loss From Asset Retirement",
+  "xabgwg": "Lva Retirement Simulation",
+  "xabimm": "Retirement Intangibles Simulation",
+  "xabinv": "Repay Investment Support",
+  "xabuch": "Cannot Be Used Manually",
+  "xaktiv": "Capitalize Fixed Asset",
+  "xaverb": "Transfer Between Affiliated Companies (Gross)",
+  "xaverbn": "Post to Affiliated Company (Net)",
+  "xcoobj": "Budget-Relevant",
+  "xcopsp": "Xcopsp",
+  "xdeakt": "Deactivate Fixed Asset",
+  "xerlos": "Retirement with Revenue",
+  "xifrel": "Post Gain/Loss to Asset",
+  "xobs": "Transaction Type Obsolete",
+  "xprjkt": "Account Assignment to Project",
+  "xumbhi": "Adopt Depreciation Start Date for Transfer",
+  "xumja": "Set Changeover Year",
+  "xusbwa": "Individual Check Required",
+  "xverga": "Transaction in Past Allowed",
+  "xzugbr": "Enter Gross Acquisition (Including Depreciation)"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "tabw")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

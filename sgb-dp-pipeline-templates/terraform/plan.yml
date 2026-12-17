@@ -1,0 +1,88 @@
+# terraform/plan.yml
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/infra'
+  - name: gcpServiceConnection
+    type: string
+    default: 'unused'
+  - name: environmentName
+    type: string
+    default: 'dev'
+  - name: tfvarsFile
+    type: string
+  - name: backendGcsBucket
+    type: string
+  - name: backendPrefix
+    type: string
+  - name: gcpProjectId
+    type: string
+  - name: variableGroup
+    type: string
+  - name: jobCondition
+    type: string
+    default: ''
+
+jobs:
+  - job: Terraform_Plan_${{ replace(parameters.environmentName, '-', '_') }}
+    displayName: 'Terraform Plan (${{ parameters.backendPrefix }} - ${{ parameters.environmentName }})'
+    condition: ${{ coalesce(parameters.jobCondition, 'succeeded()') }}
+    variables:
+      - group: ${{ parameters.variableGroup }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    steps:
+      - checkout: self
+
+      - bash: |
+          set -e
+          TF_VERSION="1.9.5"
+          wget -q https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+          unzip -q terraform_${TF_VERSION}_linux_amd64.zip
+          sudo mv terraform /usr/local/bin/
+          terraform --version
+        displayName: 'Install Terraform'
+
+      - template: ../gcp/wif-auth.yml
+        parameters:
+          wifProvider: $(GCP_WIF_PROVIDER)
+          serviceAccount: $(GCP_SERVICE_ACCOUNT)
+
+      - script: |
+          terraform init \
+            -backend-config="bucket=${{ parameters.backendGcsBucket }}" \
+            -backend-config="prefix=${{ parameters.backendPrefix }}"
+        displayName: 'Terraform Init'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      - script: |
+          terraform plan \
+            -var-file="${{ parameters.tfvarsFile }}" \
+            -out=tfplan
+        displayName: 'Terraform Plan'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      - script: |
+          terraform show -no-color tfplan
+        displayName: 'Display Clean Plan Summary'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      # The provider cache (.terraform/) is deliberately not published: the apply
+      # job runs "terraform init" anyway, and the lockfile pins identical
+      # provider versions without shipping hundreds of megabytes between jobs.
+      - script: |
+          set -e
+          mkdir -p $(Pipeline.Workspace)/plan-artifact
+          cp tfplan $(Pipeline.Workspace)/plan-artifact/
+          if [ -f .terraform.lock.hcl ]; then
+            cp .terraform.lock.hcl $(Pipeline.Workspace)/plan-artifact/
+          fi
+        displayName: 'Stage Execution Plan & Lockfile'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      - task: PublishPipelineArtifact@1
+        displayName: 'Publish Execution Plan'
+        inputs:
+          targetPath: '$(Pipeline.Workspace)/plan-artifact'
+          artifact: 'tfplan-${{ parameters.environmentName }}-attempt-$(System.StageAttempt)'
+          publishLocation: 'pipeline'

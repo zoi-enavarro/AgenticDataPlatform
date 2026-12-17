@@ -1,0 +1,102 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "vtvbar",
+  tags: ["sap", "foundation", "finance", "sap_trm", "hourly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "rfha",
+  "ranlvd",
+  "rantyp",
+  "okuart",
+  "databs",
+  "bukrs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "rantyp",
+  "bukrs",
+  "rfha",
+  "ranlvd",
+  "okuart",
+  "databs",
+  "barwert",
+  "wbarwert",
+  "intrinsic_value",
+  "time_value",
+  "clean_price",
+  "barwert_in",
+  "barwert_out",
+  "barwert_rf",
+  "cva",
+  "dva",
+  "cva_type",
+  "create_name",
+  "create_date",
+  "create_time",
+  "create_tcode",
+  "change_name",
+  "change_date",
+  "change_time",
+  "change_tcode",
+  "log_guid",
+  "check_sum",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Npvs of Otc Transactions (Vtvbar)",
+  column_descriptions: {
+  "barwert": "Net Present Value",
+  "barwert_in": "Npv of Incoming Side",
+  "barwert_out": "Npv of Outgoing Side",
+  "barwert_rf": "Risk-Free Npv",
+  "bukrs": "Company Code",
+  "change_date": "Last Edited on",
+  "change_name": "Last Changed by",
+  "change_tcode": "Transaction Code",
+  "change_time": "Last Edited At",
+  "check_sum": "Hash Value (160 Bits)",
+  "clean_price": "Clean Price in Display Currency",
+  "create_date": "First Entered on",
+  "create_name": "Entered by",
+  "create_tcode": "Transaction Code",
+  "create_time": "Time of Creation",
+  "cva": "Credit Value Adjustment",
+  "cva_type": "Credit and Debit Value Adjustment Type",
+  "databs": "Effective From",
+  "dva": "Debit Value Adjustment",
+  "intrinsic_value": "Intrinsic Value in Distribution Center",
+  "is_deleted": "Is Deleted",
+  "log_guid": "Guid of Log",
+  "mandt": "Client",
+  "okuart": "Price/Npv Type",
+  "operation_flag": "Operation Flag",
+  "ranlvd": "Contract Number",
+  "rantyp": "Contract Type",
+  "recordstamp": "Recordstamp",
+  "rfha": "Transaction",
+  "time_value": "Time Value in Display Currency",
+  "wbarwert": "Currency of Npv"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "vtvbar")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_trm"
+}
+})}

@@ -1,0 +1,248 @@
+# pipelines/steps/antigravity-pr-review.yml
+# Reusable Azure DevOps step template for the Cost-Optimized Autonomous Antigravity SDK PR Review Agent (AB#55772 / AB#56256).
+# Phase 1 (`pr_review_preflight`): Runs pure Python 3.12 stdlib pre-flight evaluation (< 2s, $0 AI/WIF cost) before GCP WIF
+# authentication or wheel download, setting `SKIP_PR_REVIEW_WIF=true` on Draft PRs, superseded commits, missing/blank AB#<id>
+# work items, or machine-generated noise-only diffs.
+# Phase 2 (`gcp/wif-auth.yml` + `name: pr_review`): Conditionally skips WIF on short-circuits (`skipWhenVariableTrue: 'SKIP_PR_REVIEW_WIF'`)
+# and either finalizes the cached short-circuit in < 0.2s or executes a bounded single-pass two-axis Vertex AI review (`model: gemini-3.5-flash`,
+# `timeoutSeconds: 300`, `maxDiffChars: 32000`, `maxFileDiffLines: 300`, `maxToolCalls: 5`), emitting `ReviewVerdict`, `ReviewSummary`, and FinOps telemetry.
+
+parameters:
+  - name: repoRoot
+    type: string
+    default: '$(System.DefaultWorkingDirectory)'
+  - name: templatesRoot
+    type: string
+    default: '$(Pipeline.Workspace)/s/sgb-dp-pipeline-templates'
+  - name: wifProvider
+    type: string
+    default: '$(GCP_WIF_PROVIDER)'
+  - name: serviceAccount
+    type: string
+    default: 'sa-ado-pr-reviewer@ssg-prj-agent-apps-prod.iam.gserviceaccount.com'
+  - name: vertexProjectId
+    type: string
+    default: 'ssg-prj-agents-dev'
+  - name: vertexLocation
+    type: string
+    default: 'eu'
+  - name: model
+    type: string
+    default: 'gemini-3.5-flash'
+  - name: artifactRegistryProjectId
+    type: string
+    default: 'ssg-prj-agents-dev'
+  - name: artifactRegistryLocation
+    type: string
+    default: 'europe-west1'
+  - name: artifactRegistryRepo
+    type: string
+    default: 'python-packages'
+  - name: escalationReviewer
+    type: string
+    default: ''
+  - name: timeoutSeconds
+    type: number
+    default: 300
+  - name: maxDiffChars
+    type: number
+    default: 32000
+  - name: maxFileDiffLines
+    type: number
+    default: 300
+  - name: maxToolCalls
+    type: number
+    default: 5
+  - name: devReviewMode
+    type: string
+    default: 'advisory'
+    values:
+      - off
+      - advisory
+      - mandatory
+  - name: prodReviewMode
+    type: string
+    default: 'mandatory'
+    values:
+      - off
+      - advisory
+      - mandatory
+  - name: devBranch
+    type: string
+    default: 'develop'
+
+steps:
+  - ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: '3.12'
+        displayName: 'Use Python 3.12'
+
+      - bash: |
+          set -euo pipefail
+          TARGET_SHORT="${TARGET_BRANCH#refs/heads/}"
+          if [ "${TARGET_SHORT}" = "${DEV_BRANCH}" ]; then
+            EFFECTIVE_REVIEW_MODE="${DEV_REVIEW_MODE}"
+          else
+            EFFECTIVE_REVIEW_MODE="${PROD_REVIEW_MODE}"
+          fi
+          if [ "${EFFECTIVE_REVIEW_MODE}" != "off" ]; then
+            git -C "${REPO_ROOT}" -c http.extraheader="AUTHORIZATION: bearer ${SYSTEM_ACCESSTOKEN}" fetch origin "${TARGET_SHORT}"
+          fi
+          RESOLVED_REVIEWER="${ESCALATION_REVIEWER:-${SGB_PR_ESCALATION_REVIEWER:-EXT-Naraya@sgb-trafo.de}}"
+          python3 "${TEMPLATES_ROOT}/agents/scripts/pr_review_agent.py" \
+            --mode preflight \
+            --preflight-cache "$(Agent.TempDirectory)/antigravity-pr-preflight.json" \
+            --repo-root "${REPO_ROOT}" \
+            --fallback-skill-dir "${TEMPLATES_ROOT}/agents/skills/code-review" \
+            --base-ref "origin/${TARGET_SHORT}" \
+            --head-ref "HEAD" \
+            --target-branch "${TARGET_BRANCH}" \
+            --dev-branch "${DEV_BRANCH}" \
+            --dev-review-mode "${DEV_REVIEW_MODE}" \
+            --prod-review-mode "${PROD_REVIEW_MODE}" \
+            --escalation-reviewer "${RESOLVED_REVIEWER}" \
+            --max-diff-chars "${SGB_PR_REVIEW_MAX_DIFF_CHARS}" \
+            --max-file-diff-lines "${SGB_PR_REVIEW_MAX_FILE_DIFF_LINES}" \
+            --max-tool-calls "${SGB_PR_REVIEW_MAX_TOOL_CALLS}"
+        name: pr_review_preflight
+        displayName: 'Antigravity PR Pre-Flight Gate ($0 Stdlib Check)'
+        env:
+          REPO_ROOT: ${{ parameters.repoRoot }}
+          TEMPLATES_ROOT: ${{ parameters.templatesRoot }}
+          TARGET_BRANCH: $(System.PullRequest.TargetBranch)
+          DEV_BRANCH: ${{ parameters.devBranch }}
+          DEV_REVIEW_MODE: ${{ parameters.devReviewMode }}
+          PROD_REVIEW_MODE: ${{ parameters.prodReviewMode }}
+          ESCALATION_REVIEWER: ${{ parameters.escalationReviewer }}
+          SGB_PR_REVIEW_MAX_DIFF_CHARS: ${{ parameters.maxDiffChars }}
+          SGB_PR_REVIEW_MAX_FILE_DIFF_LINES: ${{ parameters.maxFileDiffLines }}
+          SGB_PR_REVIEW_MAX_TOOL_CALLS: ${{ parameters.maxToolCalls }}
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+      - template: ../../gcp/wif-auth.yml
+        parameters:
+          wifProvider: ${{ parameters.wifProvider }}
+          serviceAccount: ${{ parameters.serviceAccount }}
+          skipWhenVariableTrue: 'SKIP_PR_REVIEW_WIF'
+
+      - bash: |
+          set -euo pipefail
+          RESOLVED_REVIEWER="${ESCALATION_REVIEWER:-${SGB_PR_ESCALATION_REVIEWER:-EXT-Naraya@sgb-trafo.de}}"
+
+          if [ "${SKIP_PR_REVIEW_WIF:-false}" = "true" ]; then
+            python3 "${TEMPLATES_ROOT}/agents/scripts/pr_review_agent.py" \
+              --finalize-preflight "$(Agent.TempDirectory)/antigravity-pr-preflight.json" \
+              --repo-root "${REPO_ROOT}" \
+              --fallback-skill-dir "${TEMPLATES_ROOT}/agents/skills/code-review" \
+              --target-branch "${TARGET_BRANCH}" \
+              --dev-branch "${DEV_BRANCH}" \
+              --dev-review-mode "${DEV_REVIEW_MODE}" \
+              --prod-review-mode "${PROD_REVIEW_MODE}" \
+              --escalation-reviewer "${RESOLVED_REVIEWER}" \
+              --timeout-seconds "${SGB_PR_REVIEW_TIMEOUT_SECONDS}" \
+              --max-diff-chars "${SGB_PR_REVIEW_MAX_DIFF_CHARS}" \
+              --max-file-diff-lines "${SGB_PR_REVIEW_MAX_FILE_DIFF_LINES}" \
+              --max-tool-calls "${SGB_PR_REVIEW_MAX_TOOL_CALLS}" \
+              --output-json "$(Agent.TempDirectory)/antigravity-pr-review.json"
+          else
+            python3 --version
+            ACCESS_TOKEN="$(gcloud auth print-access-token)"
+            AR_INDEX_URL="https://oauth2accesstoken:${ACCESS_TOKEN}@${AR_LOCATION}-python.pkg.dev/${AR_PROJECT_ID}/${AR_REPO}/simple/"
+            if command -v uv >/dev/null 2>&1; then
+              UV_EXTRA_INDEX_URL="${AR_INDEX_URL}" uv pip install --system --python "$(command -v python3)" --quiet "google-antigravity==0.1.23" "pydantic==2.10.6"
+            else
+              PIP_EXTRA_INDEX_URL="${AR_INDEX_URL}" python3 -m pip install --quiet "google-antigravity==0.1.23" "pydantic==2.10.6"
+            fi
+            unset ACCESS_TOKEN AR_INDEX_URL
+
+            OIDC_REFRESHER_PID=""
+            refresh_ado_oidc_token() {
+              if [ -z "${SYSTEM_OIDCREQUESTURI:-}" ] || [ -z "${SYSTEM_ACCESSTOKEN:-}" ]; then
+                return 0
+              fi
+              local resp token tmp_jwt
+              if resp="$(curl -fsS -X POST \
+                -H "Authorization: Bearer ${SYSTEM_ACCESSTOKEN}" \
+                -H "Content-Length: 0" \
+                -H "Content-Type: application/json" \
+                "${SYSTEM_OIDCREQUESTURI}?api-version=7.1" 2>/dev/null)"; then
+                token="$(printf '%s' "${resp}" | jq -r '.oidcToken // empty')"
+                if [ -n "${token}" ]; then
+                  tmp_jwt="/tmp/ado_oidc_token.$$.${RANDOM}.jwt"
+                  (umask 077 && printf '%s\n' "${token}" > "${tmp_jwt}")
+                  chmod 0600 "${tmp_jwt}"
+                  mv -f "${tmp_jwt}" /tmp/ado_oidc_token.jwt
+                fi
+              fi
+              return 0
+            }
+            cleanup_oidc_refresher() {
+              local rc=$?
+              set +e
+              if [ -n "${OIDC_REFRESHER_PID}" ] && kill -0 "${OIDC_REFRESHER_PID}" 2>/dev/null; then
+                pkill -P "${OIDC_REFRESHER_PID}" 2>/dev/null
+                kill "${OIDC_REFRESHER_PID}" 2>/dev/null
+                wait "${OIDC_REFRESHER_PID}" 2>/dev/null
+              fi
+              rm -f /tmp/ado_oidc_token.$$.*.jwt
+              return "${rc}"
+            }
+            trap cleanup_oidc_refresher EXIT INT TERM
+
+            refresh_ado_oidc_token
+            (
+              set +e
+              while true; do
+                sleep 240 &
+                wait $!
+                refresh_ado_oidc_token
+              done
+            ) </dev/null >/dev/null 2>&1 &
+            OIDC_REFRESHER_PID="$!"
+
+            python3 "${TEMPLATES_ROOT}/agents/scripts/pr_review_agent.py" \
+              --preflight-cache "$(Agent.TempDirectory)/antigravity-pr-preflight.json" \
+              --repo-root "${REPO_ROOT}" \
+              --fallback-skill-dir "${TEMPLATES_ROOT}/agents/skills/code-review" \
+              --base-ref "origin/${TARGET_BRANCH#refs/heads/}" \
+              --head-ref "HEAD" \
+              --target-branch "${TARGET_BRANCH}" \
+              --dev-branch "${DEV_BRANCH}" \
+              --dev-review-mode "${DEV_REVIEW_MODE}" \
+              --prod-review-mode "${PROD_REVIEW_MODE}" \
+              --vertex-project "${VERTEX_PROJECT_ID}" \
+              --vertex-location "${VERTEX_LOCATION}" \
+              --model "${SGB_PR_REVIEW_MODEL}" \
+              --escalation-reviewer "${RESOLVED_REVIEWER}" \
+              --timeout-seconds "${SGB_PR_REVIEW_TIMEOUT_SECONDS}" \
+              --max-diff-chars "${SGB_PR_REVIEW_MAX_DIFF_CHARS}" \
+              --max-file-diff-lines "${SGB_PR_REVIEW_MAX_FILE_DIFF_LINES}" \
+              --max-tool-calls "${SGB_PR_REVIEW_MAX_TOOL_CALLS}" \
+              --output-json "$(Agent.TempDirectory)/antigravity-pr-review.json"
+          fi
+        name: pr_review
+        displayName: 'Antigravity Two-Axis PR Code Review (Standards + Spec)'
+        env:
+          REPO_ROOT: ${{ parameters.repoRoot }}
+          TEMPLATES_ROOT: ${{ parameters.templatesRoot }}
+          TARGET_BRANCH: $(System.PullRequest.TargetBranch)
+          DEV_BRANCH: ${{ parameters.devBranch }}
+          DEV_REVIEW_MODE: ${{ parameters.devReviewMode }}
+          PROD_REVIEW_MODE: ${{ parameters.prodReviewMode }}
+          VERTEX_PROJECT_ID: ${{ parameters.vertexProjectId }}
+          VERTEX_LOCATION: ${{ parameters.vertexLocation }}
+          SGB_PR_REVIEW_MODEL: ${{ parameters.model }}
+          AR_PROJECT_ID: ${{ parameters.artifactRegistryProjectId }}
+          AR_LOCATION: ${{ parameters.artifactRegistryLocation }}
+          AR_REPO: ${{ parameters.artifactRegistryRepo }}
+          ESCALATION_REVIEWER: ${{ parameters.escalationReviewer }}
+          SGB_PR_REVIEW_TIMEOUT_SECONDS: ${{ parameters.timeoutSeconds }}
+          SGB_PR_REVIEW_MAX_DIFF_CHARS: ${{ parameters.maxDiffChars }}
+          SGB_PR_REVIEW_MAX_FILE_DIFF_LINES: ${{ parameters.maxFileDiffLines }}
+          SGB_PR_REVIEW_MAX_TOOL_CALLS: ${{ parameters.maxToolCalls }}
+          SKIP_PR_REVIEW_WIF: $(SKIP_PR_REVIEW_WIF)
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/gcp_wif_credentials.json
+          PIP_BREAK_SYSTEM_PACKAGES: '1'

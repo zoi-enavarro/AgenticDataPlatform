@@ -1,0 +1,73 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "mast",
+  tags: ["sap", "foundation", "manufacturing", "sap_pp", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "stlan",
+  "stlal",
+  "stlnr",
+  "mandt",
+  "matnr",
+  "werks"
+],
+  columns: [
+  "mandt",
+  "matnr",
+  "werks",
+  "stlan",
+  "stlnr",
+  "stlal",
+  "losvn",
+  "losbs",
+  "andat",
+  "annam",
+  "aedat",
+  "aenam",
+  "cslty",
+  "material_bom_key",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Material to Bom Link",
+  column_descriptions: {
+  "aedat": "Changed on",
+  "aenam": "Changed by",
+  "andat": "Created on",
+  "annam": "Created by",
+  "cslty": "Configured Material",
+  "is_deleted": "Is Deleted",
+  "losbs": "To Lot Size",
+  "losvn": "From Lot Size",
+  "mandt": "Client (Mandant)",
+  "material_bom_key": "Material Bom Key",
+  "matnr": "Material",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "stlal": "Alternative Bom",
+  "stlan": "Bom Usage",
+  "stlnr": "Bill of Material",
+  "werks": "Plant"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "mast")
+  , labels: {
+  "line_of_business": "manufacturing",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_pp"
+}
+})}

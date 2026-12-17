@@ -1,0 +1,67 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.whl
+
+# Secrets & environment
+.env
+**/.env
+.env.*
+**/.env.*
+# The committed, secret-free templates must be tracked (the pipeline builds the environment file from them).
+!**/.env.example
+!**/.env.prod.example
+.agent_resource_id*
+.ge_*
+**/.agent_engine_config.json
+
+# ADK runtime state
+**/.adk/
+**/sessions/
+
+# uv
+uv.lock.bak
+
+# Generated Word reports (dev/local runs) — keep base templates only
+**/MISC/*.docx
+!**/MISC/*Template*.docx
+!**/MISC/*template*.docx
+mcp/legal-agent-docx-templater-mcp/src/docx_templater_mcp/assets/*.docx
+!mcp/legal-agent-docx-templater-mcp/src/docx_templater_mcp/assets/*Template*.docx
+!mcp/legal-agent-docx-templater-mcp/src/docx_templater_mcp/assets/*template*.docx
+
+# Test output artefacts
+**/tests/output/*
+!**/tests/output/.gitkeep
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Claude Code — commit skills, keep personal settings local
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local troubleshooting scratch space — never commit (may contain live gcloud credentials)
+scratch/
+.gcloud_config/
+.gcloud_tmp/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+*.auto.tfvars.json
+
+# Local tools & runtime scratch
+.superpowers/
+docs/superpowers/
+agents/*/docs/superpowers/
+.plantuml/
+# Local record of the agent's last passing eval (tasks.py eval); deploy needs it
+agents/*/.eval-pass.json

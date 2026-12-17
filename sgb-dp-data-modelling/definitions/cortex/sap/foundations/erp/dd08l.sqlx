@@ -1,0 +1,71 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "dd08l",
+  tags: ["sap", "foundation", "it", "sap_basis", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "as4local",
+  "fieldname",
+  "tabname",
+  "as4vers"
+],
+  columns: [
+  "tabname",
+  "fieldname",
+  "as4local",
+  "as4vers",
+  "checktable",
+  "frkart",
+  "clasfield",
+  "clasvalue",
+  "cardleft",
+  "card",
+  "checkflag",
+  "arbgb",
+  "msgnr",
+  "noinherit",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: false,
+  table_description: "Relationship Definitions",
+  column_descriptions: {
+  "arbgb": "Application Area (Message Class) Linked to Foreign Key Validation",
+  "as4local": "Activation Status of Repository Object",
+  "as4vers": "Version of the Entry",
+  "card": "Cardinality (Right Side) of the Relationship",
+  "cardleft": "Left-Hand Cardinality of the Relationship",
+  "checkflag": "Number Check in Screen Painter / Check Option for Foreign Key",
+  "checktable": "Check Table Name of the Foreign Key",
+  "clasfield": "Internal Classification of Foreign Keys: Partial, Etc",
+  "clasvalue": "Values for Classification Field of Clas Relationship Type",
+  "fieldname": "Name of the Foreign Key Field to Be Checked",
+  "frkart": "Dependency Factor for Semantic Foreign Keys",
+  "is_deleted": "Is Deleted",
+  "msgnr": "Message Number for Foreign Key Validation Error",
+  "noinherit": "Flag Whether Inheritance Is Switched Off for the Foreign Key",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "tabname": "Table Name Containing the Foreign Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "dd08l")
+  , labels: {
+  "line_of_business": "it",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_basis"
+}
+})}

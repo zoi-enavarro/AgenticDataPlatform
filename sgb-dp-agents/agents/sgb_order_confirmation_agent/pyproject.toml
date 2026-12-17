@@ -1,0 +1,38 @@
+[project]
+name = "sgb-order-confirmation-agent"
+version = "0.1.0"
+description = "SGB Order Confirmation Agent (Google ADK)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "google-adk[gcp]>=1.0",
+    "google-cloud-aiplatform>=2.0.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0",
+    "pypdf>=5.0",
+    "reportlab>=4.0",
+    "python-docx>=1.1.0",
+    "pyyaml>=6.0",
+    "sgb-agent-monitoring",
+    "sgb-agent-auth",
+    "sgb-ge-connectors",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+eval = [
+    "google-adk[eval,gcp]>=1.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+sgb-agent-monitoring = { path = "../../libs/sgb_agent_monitoring", editable = true }
+sgb-agent-auth = { path = "../../libs/sgb_agent_auth", editable = true }
+sgb-ge-connectors = { path = "../../libs/sgb_ge_connectors", editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

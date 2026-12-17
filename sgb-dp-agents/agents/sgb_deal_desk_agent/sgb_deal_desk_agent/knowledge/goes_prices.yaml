@@ -1,0 +1,29 @@
+# Read by tools/goes_price_client.py. SGB-SMIT's own GOES contract prices (the GOES master file), shown on the
+# price drivers tab as "SGB-SMIT GOES Prices". Change values here, not in code.
+# The series are the ones Florian asked for (email of 2026-12): column J "Harmonized Grade", destination DT Neumark.
+
+source:
+  # The confidential master file is never in the repository. Deployed: gs://<bucket>/pilot/<file>.xlsx, read with the
+  # engine's Agent Identity. Tests and the pipeline eval use tests/eval/goes_sample.xlsx.
+  file_env: SGB_GOES_FILE
+  sheet: GOES Contract
+  header_row: 4
+
+# Header text of each column in the sheet (compared after collapsing white space; a header matches when it starts with it).
+columns:
+  semester: Semester
+  mill: Steel Mill
+  destination: Destination
+  mill_grade: Mill Grade
+  grade: Harmonized Grade
+  contracted: Contracted (MT)
+  price_eur: Price in EUR
+
+destination: DT Neumark
+unit: EUR/t
+
+series:
+  - {name: "M070 TKES (Europe)", grade: M070, mill: TKES}
+  - {name: "M070 BAO (China)", grade: M070, mill: BAO}
+  - {name: "M070 JFE (Japan)", grade: M070, mill: JFE}
+  - {name: "M120 BAO (China)", grade: M120, mill: BAO}

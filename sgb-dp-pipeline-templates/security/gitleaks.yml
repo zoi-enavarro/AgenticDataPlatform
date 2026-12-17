@@ -1,0 +1,17 @@
+# security/gitleaks.yml
+steps:
+  - bash: |
+      set -e
+      echo "Running Gitleaks Secret Scan..."
+      GITLEAKS_ARGS="--source=/path -v"
+      if [ -f "$(System.DefaultWorkingDirectory)/.gitleaks.toml" ]; then
+        echo "Found .gitleaks.toml. Using custom configuration."
+        GITLEAKS_ARGS="$GITLEAKS_ARGS --config=/path/.gitleaks.toml"
+      fi
+      if [ -f "$(System.DefaultWorkingDirectory)/.gitleaksignore" ]; then
+        echo "Found .gitleaksignore. Using ignore file."
+        GITLEAKS_ARGS="$GITLEAKS_ARGS --gitleaks-ignore-path=/path/.gitleaksignore"
+      fi
+      docker run --rm -v $(System.DefaultWorkingDirectory):/path -w /path zricethezav/gitleaks:latest detect $GITLEAKS_ARGS
+    displayName: 'Secret Leak Scan (Gitleaks)'
+

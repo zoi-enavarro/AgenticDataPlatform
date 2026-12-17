@@ -1,0 +1,20 @@
+@startuml c4_context_simple
+!include <C4/C4_Context>
+
+' Zoi Brand Styling Customizations
+AddElementTag("system", $bgColor="#0A324E", $fontColor="#FFFFFF", $borderColor="#26B2BE")
+AddElementTag("person", $bgColor="#004772", $fontColor="#FFFFFF", $borderColor="#00A4B3")
+AddElementTag("external", $bgColor="#F0F4F8", $fontColor="#0A324E", $borderColor="#004772")
+
+AddRelTag("signed_url", $textColor="#0A324E", $lineColor="#C7D42E")
+
+title System Context Diagram (Simplified) - SGB Contract Agent
+
+Person(user, "Agent User", "Legal reviewer or contract manager analyzing contract documents.", $tags="person")
+System(legal_agent, "SGB Contract Agent", "ADK contract review agent running Stage 1-3 review workflows.", $tags="system")
+System_Ext(gcs_bucket, "Cloud Storage Bucket", "GCS bucket storing contract PDFs and signed download URLs for generated Word reports.", $tags="external")
+
+Rel(user, legal_agent, "Submits contract PDFs & review requests")
+Rel(legal_agent, gcs_bucket, "Stores generated reports & retrieves download URLs", $tags="signed_url")
+
+@enduml

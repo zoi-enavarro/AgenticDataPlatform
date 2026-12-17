@@ -1,0 +1,35 @@
+[project]
+name = "sgb-deal-desk-agent"
+version = "0.1.0"
+description = "SGB Deal Desk Agent (Google ADK)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "google-adk[gcp,a2a]>=2.10,<3",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "sgb-agent-monitoring",
+    "sgb-agent-auth",
+    "matplotlib>=3.11.2",
+    "pypdf>=7.1.1",
+    "a2ui-agent-sdk>=0.12.0",
+    # Gemini Enterprise speaks A2A protocol 0.3 (JSON-RPC), so stay on the 0.3 line of the SDK.
+    "a2a-sdk[http-server]>=0.3.4,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+eval = [
+    "google-adk[eval,gcp]>=2.10,<3",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+sgb-agent-monitoring = { path = "../../libs/sgb_agent_monitoring", editable = true }
+sgb-agent-auth = { path = "../../libs/sgb_agent_auth", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,119 @@
+schema_version: 1.0.0
+agent_name: sgb_order_confirmation_agent
+corporate_id: DE-SGB-SALES-OrderReconciliation
+display_name: SGB Order Confirmation Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Automatischer Abgleich von Kundenbestellung, SGB-Auftragsbestätigung, Schriftverkehr und Kontrollblatt
+  version: 2.2.0
+  last_updated: "07.12.2026"
+  classification: Confidential
+
+section_1_executive_summary:
+  problem_statement: >
+    Im Vertrieb Verteilungstransformatoren (DT) werden Kundenbestellung, SAP-Auftragsbestätigung (AB),
+    Schriftverkehr und Kontrollblatt heute von Hand verglichen, verteilt über Ordner und Postfächer.
+    Nicht übernommene Preisänderungen, falsche Zahlungsbedingungen, verschobene Lieferwochen (KW) oder
+    abweichende technische Daten fallen oft erst spät auf und verursachen Nacharbeit.
+  business_solution: >
+    Der Agent liest Chat-Uploads oder sucht mit Ihren Rechten in OneDrive, SharePoint und Outlook.
+    Rangfolge, Toleranzen und Ampel berechnet der Agent nach festen Regeln (ROT, wenn weder in Bestellung noch in AB eine Position lesbar ist).
+    Ergebnis: PDF-Prüfbericht (Link 4 Stunden gültig) und optional ein Klärungsentwurf in Outlook.
+  value_kpis:
+    - metric: "80 % weniger"
+      label: "Prüfaufwand je AB (Ziel)"
+      description: "Ziel: 80 % weniger Zeit für den Abgleich von Bestellung und Auftragsbestätigung (Basis: Pilot im Vertrieb)."
+    - metric: "100 % Parameter"
+      label: "Vollständige Datenübernahme"
+      description: "Ziel: Alle kaufmännischen und technischen Angaben aus Bestellung und AB werden erfasst."
+    - metric: "Kein stilles GRÜN"
+      label: "Ehrlicher Ampelstatus"
+      description: "ROT, wenn weder in Bestellung noch in AB eine Position lesbar ist; fehlt nur ein Dokument, gibt es einen GELB-Befund. Nicht lesbare Dateien werden immer mit Grund genannt."
+
+section_2_capabilities:
+  target_personas:
+    - Vertriebsingenieure Verteilungstransformatoren (DT)
+    - Auftragsabwicklung & kaufmännische Sachbearbeitung
+    - Technische Auslegung & Stücklisten
+  scenarios:
+    - stage: "Phase 1: Unterlagen (Upload oder M365)"
+      trigger: "Upload im Chat oder SAP-Auftragsnummer / Ordner für OneDrive, SharePoint und Outlook"
+      outcome: "Text aus PDF, DOCX, ODT, MSG, XLSX (Vision-OCR für Scans); Titelerkennung; Unlesbares mit Grund"
+    - stage: "Phase 2: Regelbasierter Abgleich"
+      trigger: "Kundenbestellung (inkl. Änderungen) und SGB-AB (inkl. Änderung/STORNO) oder Angebot liegen vor"
+      outcome: "Ampel zu Positionen, Preisen, Zahlungsziel, KW, Incoterms, Elektrik; ROT, wenn nichts verglichen wurde"
+    - stage: "Phase 3: Prüfbericht & Klärung"
+      trigger: "Prüfung abgeschlossen oder Abweichung erkannt"
+      outcome: "PDF-Prüfbericht (Link 4 Stunden gültig), optional OneDrive-Ablage und Outlook-Entwurf"
+  input_artifacts:
+    - "Kundenbestellungen (PO per Chat-Upload / OneDrive / SharePoint / Outlook: PDF, DOCX, ODT, MSG)"
+    - "Technische Kontrollblätter (TCS / Datenblatt / Kontrollblatt)"
+    - "Auftragsbestätigungen (AB) & SAP-Auftragsstammdaten"
+    - "Kunden-Schriftverkehr & E-Mail-Anhänge (.msg / .eml)"
+  output_deliverables:
+    - "SGB-SMIT PDF-Prüfbericht (Link 4 Stunden gültig, auf Wunsch in OneDrive)"
+    - "Ampel-Abweichungsmatrix (MVA, kV, Uk%, KW, Incoterms, Preise)"
+    - "Vorbereiteter Klärungsentwurf im Outlook-Postfach (Entwürfe)"
+    - "Revisionssichere Protokollierung in BigQuery"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Erstnutzung: bei M365 anmelden & aufrufen"
+      actor: "Vertrieb"
+      action: "Neuen Chat in Gemini Enterprise öffnen, Microsoft 365 im Chat verbinden, sobald danach gefragt wird, dann den Agenten „SGB Order Confirmation Agent“ in Gemini Enterprise aufrufen. Ohne Anmeldung liefert die M365-Suche nichts; Chat-Uploads klappen auch ohne."
+    - step: 2
+      title: "Unterlagen bereitstellen"
+      actor: "Vertrieb"
+      action: "Bestellung und AB im Chat hochladen oder SAP-Auftragsnummer bzw. Ordner für M365 nennen."
+    - step: 3
+      title: "Lesen, einordnen & abgleichen"
+      actor: "Order Confirmation Agent"
+      action: "Liest erst Chat-Uploads, sonst Ordner/Mails; ordnet nach Titel ein, prüft Änderungen/STORNO nach festen Regeln (ROT, wenn weder Bestellung noch AB eine Position liefert) und erstellt das PDF (Link 4 Stunden gültig)."
+    - step: 4
+      title: "Befunde prüfen & klären"
+      actor: "Vertrieb"
+      action: "Prüft Befunde, korrigiert SAP oder klärt mit dem Kunden, legt das PDF optional in OneDrive ab und gibt den Outlook-Entwurf frei."
+  human_in_the_loop_guarantee: >
+    VERPFLICHTENDE MENSCHLICHE KONTROLLE: Der Agent ändert keine SAP-Daten und versendet keine Mails.
+    Wenn weder aus Bestellung noch aus AB eine Position gelesen wurde, ist die Ampel ROT; fehlt nur ein Dokument, gibt es einen GELB-Befund, nie GRÜN. Befunde, PDF-Berichte
+    und Outlook-Entwürfe gibt immer eine berechtigte Person im SGB-Vertrieb frei.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100 % Datenresidenz in der EU"
+    detail: "BigQuery EU, Vertex AI und Agent Runtime in europe-west1 (Belgien), auch für Chat-Uploads. Kein Datentransfer in die USA."
+  zero_training:
+    title: "Kein Modelltraining (Zero Model Training)"
+    detail: "Bestellungen, technische Unterlagen und Konditionen werden laut Enterprise-Vertrag nie zum Training von KI-Modellen verwendet."
+  access_control:
+    title: "Entra ID SSO & delegierte Rechte"
+    detail: "SSO-Anmeldung; M365-Anmeldung nutzt eigene Rechte. PDF-Links gelten 4 Stunden."
+  audit_trail:
+    title: "Revisionssichere BigQuery-Telemetrie"
+    detail: "Prüfläufe, Werkzeugaufrufe und Feedback werden in BigQuery protokolliert; Einsicht nur für berechtigte Personen."
+  context_caching:
+    title: "Context Caching & Connector-Konfiguration"
+    detail: "ADK ContextCacheConfig optimiert den Token-Verbrauch bei großen Dokumentkontexten. Gemini-Enterprise-M365-Connectoren sind zentral mit dynamischen Umgebungs-Overrides konfiguriert."
+  fail_closed:
+    title: "Fail-Closed-Prüfstatus"
+    detail: "Eine Prüfung, bei der weder aus Bestellung noch aus AB eine Position gelesen wurde, ist ROT, nie GRÜN. Der Bericht behauptet nie, Dateien seien gelesen worden, wenn nichts oder nur unlesbarer Text vorlag. Fehlt eine lesbare Kundenbestellung, erscheint ein GELB-Befund \"Kundenbestellung (PO)\" mit Nennung der nicht erkannten Datei statt jeder AB-Position als zusätzlich."
+  header_fallback:
+    title: "Kopfdaten-Fallback"
+    detail: "Vom Modell leer gelassene Kopfdaten (Zahlungsbedingungen, Bestelldatum, Lieferadresse mit PLZ, Angebotsreferenz) werden aus dem Dokumenttext ergänzt; vom Modell gelieferte Werte bleiben unverändert."
+  document_classification:
+    title: "Titelbasierte Dokumentklassifikation"
+    detail: "Dateien werden als Rechnung, Lieferschein, Prüfprotokoll, Zeichnung oder Werksauftrag nur anhand ihres Titels ausgeschlossen, nie durch eine Erwähnung im Fließtext. Ein PO- oder AB-Dateiname schlägt einen Out-of-Scope-Treffer im Text, sodass hochgeladene Bestellungen und ABs nie still verworfen werden."
+
+section_5_governance:
+  business_owner:
+    name: "Tino Schwartz"
+    title: "Leiter Vertrieb DT (Neumark)"
+    email: "tino.schwartz@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "Gemini Enterprise, Agent „SGB Order Confirmation Agent“"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

@@ -1,0 +1,236 @@
+# =============================================================================
+# Declarative SAP Datasphere (LPT_DM) -> BigQuery landing_sap (EU) Manifest
+# =============================================================================
+# Grounded in ssg-prj-data-dev BigQuery EU connection & job history:
+# - Connection ID: `eu.sgb-datasphere-bq-conn` (Direct) / `eu.sap-datasphere` (NAT via `na-hub-sap-ew4`)
+# - Source Schema: `LPT_DM` (Consumed via `LPT_DM#GCP_AI_READ`)
+# - Source Views:  `V_<SAP_TABLE>` (`V_MARA`, `V_VBAP`, `V_T503T`, `V_DD03L`, ...)
+# - Phase 1 Gate (`materialize_data: false`, `enabled: false`):
+#   No data is added or materialized onto `landing_sap` yet. Only Google
+#   Knowledge Catalog discovery and metadata/Aspect registration run first.
+# =============================================================================
+
+version: "1.0"
+
+defaults:
+  target_dataset: "landing_sap"
+  prelanding_dataset: "prelanding_sap"
+  location: "EU"
+  connection_id: "eu.sgb-datasphere-bq-conn"
+  materialize_data: false               # Phase 1: Knowledge Catalog registration only; zero data materialized
+  catalog_entry_group: "sap-datasphere-lpt-dm"
+  write_disposition: "merge"            # "merge" | "append" | "replace"
+  load_mode: "incremental"              # "incremental" | "backfill" | "full_refresh"
+  chunk_size: 50000                     # Max rows buffered per Arrow/dlt yield chunk
+  max_parallel_tables: 1                # Sequential table extraction to protect SAP HANA
+  throttle_sleep_seconds: 2.0           # Cooldown sleep between HANA slice queries
+  statement_timeout_seconds: 600        # Max query duration per slice in seconds
+  lookback_days: 1                      # Safety overlap window for SAP date cursors
+  max_full_refresh_rows: 500000         # Hard safety cap for full_refresh tables
+  register_in_knowledge_catalog: true
+
+tables:
+  # ---------------------------------------------------------------------------
+  # 1. Master Data Views in LPT_DM (Grounded from ssg-prj-data-dev Job History)
+  # ---------------------------------------------------------------------------
+  - name: "mara"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_MARA"
+    description: "General Material Data (SAP Datasphere View LPT_DM.V_MARA)"
+    domain: "master_data"
+    sap_module: "sap_mm"
+    is_transactional: false
+    primary_key: ["mandt", "matnr"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "sap_erdat_aedat"
+      created_date_col: "ersda"
+      changed_date_col: "laeda"
+      start_date: "20200101"
+      batch_window_days: 365
+    columns: "*"
+
+  - name: "kna1"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_KNA1"
+    description: "General Data in Customer Master (SAP Datasphere View LPT_DM.V_KNA1)"
+    domain: "sales"
+    sap_module: "sap_sd"
+    is_transactional: false
+    primary_key: ["mandt", "kunnr"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "sap_erdat_aedat"
+      created_date_col: "erdat"
+      changed_date_col: "aedat"
+      start_date: "20200101"
+      batch_window_days: 365
+    columns: "*"
+
+  - name: "makt"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_MAKT"
+    description: "Material Descriptions (SAP Datasphere View LPT_DM.V_MAKT)"
+    domain: "master_data"
+    sap_module: "sap_mm"
+    is_transactional: false
+    primary_key: ["mandt", "matnr", "spras"]
+    foreign_keys:
+      - name: "fk_makt_mara"
+        columns: ["mandt", "matnr"]
+        ref_table: "mara"
+        ref_columns: ["mandt", "matnr"]
+    load_mode: "full_refresh"
+    write_disposition: "merge"
+    columns: "*"
+
+  - name: "t503t"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_T503T"
+    description: "Employee Subgroup Names (SAP Datasphere View LPT_DM.V_T503T)"
+    domain: "hr"
+    sap_module: "sap_hr"
+    is_transactional: false
+    primary_key: ["mandt", "sprsl", "persk"]
+    load_mode: "full_refresh"
+    write_disposition: "merge"
+    columns: "*"
+
+  - name: "t001w"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_T001W"
+    description: "Plants/Branches (SAP Datasphere View LPT_DM.V_T001W)"
+    domain: "master_data"
+    sap_module: "sap_mm"
+    is_transactional: false
+    primary_key: ["mandt", "werks"]
+    load_mode: "full_refresh"
+    write_disposition: "merge"
+    columns: "*"
+
+  # ---------------------------------------------------------------------------
+  # 2. Transactional Views in LPT_DM (Grounded from ssg-prj-data-dev Job History)
+  # ---------------------------------------------------------------------------
+  - name: "vbak"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_VBAK"
+    description: "Sales Document: Header Data (SAP Datasphere View LPT_DM.V_VBAK)"
+    domain: "sales"
+    sap_module: "sap_sd"
+    is_transactional: true
+    primary_key: ["mandt", "vbeln"]
+    foreign_keys:
+      - name: "fk_vbak_kna1"
+        columns: ["mandt", "kunnr"]
+        ref_table: "kna1"
+        ref_columns: ["mandt", "kunnr"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "sap_erdat_aedat"
+      created_date_col: "erdat"
+      changed_date_col: "aedat"
+      start_date: "20240101"
+      backfill_end_date: null
+      batch_window_days: 90
+    columns: "*"
+
+  - name: "vbap"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_VBAP"
+    description: "Sales Document: Item Data (SAP Datasphere View LPT_DM.V_VBAP)"
+    domain: "sales"
+    sap_module: "sap_sd"
+    is_transactional: true
+    primary_key: ["mandt", "vbeln", "posnr"]
+    foreign_keys:
+      - name: "fk_vbap_vbak"
+        columns: ["mandt", "vbeln"]
+        ref_table: "vbak"
+        ref_columns: ["mandt", "vbeln"]
+      - name: "fk_vbap_mara"
+        columns: ["mandt", "matnr"]
+        ref_table: "mara"
+        ref_columns: ["mandt", "matnr"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "sap_erdat_aedat"
+      created_date_col: "erdat"
+      changed_date_col: "aedat"
+      start_date: "20240101"
+      backfill_end_date: null
+      batch_window_days: 30
+    columns: "*"
+
+  - name: "bkpf"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_BKPF"
+    description: "Accounting Document Header (SAP Datasphere View LPT_DM.V_BKPF)"
+    domain: "controlling"
+    sap_module: "sap_fi"
+    is_transactional: true
+    primary_key: ["mandt", "bukrs", "belnr", "gjahr"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "sap_erdat_aedat"
+      created_date_col: "cpudt"
+      changed_date_col: "aedat"
+      start_date: "20240101"
+      batch_window_days: 30
+    columns: "*"
+
+  - name: "acdoca"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_ACDOCA"
+    description: "Universal Journal Entry Line Items (SAP Datasphere View LPT_DM.V_ACDOCA)"
+    domain: "controlling"
+    sap_module: "sap_fi"
+    is_transactional: true
+    primary_key: ["rclnt", "rldnr", "rbukrs", "gjahr", "belnr", "docln"]
+    load_mode: "incremental"
+    write_disposition: "merge"
+    cursor:
+      strategy: "single_timestamp"
+      cursor_col: "timestamp"
+      start_date: "20240101"
+      batch_window_days: 14
+    columns: "*"
+
+  # ---------------------------------------------------------------------------
+  # 3. SAP DDIC Metadata Views in LPT_DM (Grounded from LPT_DM.V_DD03L)
+  # ---------------------------------------------------------------------------
+  - name: "dd03l"
+    enabled: false
+    register_in_knowledge_catalog: true
+    source_schema: "LPT_DM"
+    source_table: "V_DD03L"
+    description: "SAP DDIC Table Fields (SAP Datasphere View LPT_DM.V_DD03L)"
+    domain: "metadata"
+    sap_module: "sap_basis"
+    is_transactional: false
+    primary_key: ["tabname", "fieldname", "as4local", "as4vers", "position"]
+    load_mode: "full_refresh"
+    write_disposition: "merge"
+    columns: "*"

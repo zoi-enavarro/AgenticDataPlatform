@@ -1,0 +1,186 @@
+{
+  "eval_set_id": "walter_golden_scenarios",
+  "name": "Walter golden eval scenarios",
+  "eval_cases": [
+    {
+      "eval_id": "contract_review_bu_checklist_loading",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Bitte prüfe den beigefügten Vertrag für die BU DT."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Ich habe die Checkliste für BU DT geladen und beginne die Vertragsprüfung."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "load_business_unit_checklist",
+                "args": {
+                  "bu_name": "DT"
+                }
+              }
+            ],
+            "tool_responses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_contract_agent",
+        "user_id": "eval-legal-user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "walter_scenario_1_1_2_liability_cap_100",
+      "description": "1.1.2 Standard liability cap at 100% -> Sales Person / GREEN",
+      "item_nr": "1.1.2",
+      "facts": {
+        "capped": true,
+        "cap_percent": 100
+      },
+      "expected_status": "GREEN",
+      "expected_approver_role": "Sales Person"
+    },
+    {
+      "eval_id": "walter_scenario_1_1_4_capped_indemnity",
+      "description": "1.1.4 Capped indemnity -> Sales Manager / GREEN",
+      "item_nr": "1.1.4",
+      "facts": {
+        "capped": true,
+        "cap_percent": 100
+      },
+      "expected_status": "GREEN",
+      "expected_approver_role": "Sales Manager"
+    },
+    {
+      "eval_id": "walter_scenario_1_1_6_warranty_sub_items",
+      "description": "1.1.6 Warranty start/end date and in/out cost clauses -> Sub-items 1.1.6.1–8",
+      "item_nr": "1.1.6",
+      "sub_item_checks": [
+        {
+          "item_nr": "1.1.6.1",
+          "facts": { "months": 48 },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Manager"
+        },
+        {
+          "item_nr": "1.1.6.2",
+          "facts": { "clear_dates": true },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Person"
+        },
+        {
+          "item_nr": "1.1.6.3",
+          "facts": { "earlier_start": false },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Person"
+        },
+        {
+          "item_nr": "1.1.6.4",
+          "facts": { "full_warranty_restart": false },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Person"
+        },
+        {
+          "item_nr": "1.1.6.5",
+          "facts": { "in_out_costs_excluded": true },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Manager"
+        },
+        {
+          "item_nr": "1.1.6.6",
+          "facts": { "cost_ceiling_exists": true },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Manager"
+        },
+        {
+          "item_nr": "1.1.6.7",
+          "facts": {},
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Person"
+        },
+        {
+          "item_nr": "1.1.6.8",
+          "facts": { "availability_guarantee": false },
+          "expected_status": "GREEN",
+          "expected_approver_role": "Sales Person"
+        }
+      ]
+    },
+    {
+      "eval_id": "walter_scenario_1_2_2_short_circuit_test",
+      "description": "1.2.2 Short circuit test requested -> CEO Group / RED on 1.2.2.2",
+      "item_nr": "1.2.2.2",
+      "facts": {
+        "short_circuit_test_required": true
+      },
+      "expected_status": "RED",
+      "expected_approver_role": "CEO Group"
+    },
+    {
+      "eval_id": "walter_scenario_1_2_5_ebit_margin_22",
+      "description": "1.2.5 EBIT margin 22% -> Sales Person / GREEN",
+      "item_nr": "1.2.5",
+      "facts": {
+        "margin_percent": 22.0
+      },
+      "expected_status": "GREEN",
+      "expected_approver_role": "Sales Person"
+    },
+    {
+      "eval_id": "walter_scenario_1_2_9_postponement_3_months",
+      "description": "1.2.9 3 months postponement -> General Manager / RED on 1.2.9.1",
+      "item_nr": "1.2.9.1",
+      "facts": {
+        "postponement_months": 3
+      },
+      "expected_status": "RED",
+      "expected_approver_role": "General Manager"
+    },
+    {
+      "eval_id": "walter_scenario_1_2_11_12_konzernbuergschaft",
+      "description": "1.2.11 & 1.2.12 Konzernbürgschaft requested -> Legal Check / RED",
+      "item_nr": "1.2.11",
+      "facts": {
+        "konzernbuergschaft": true
+      },
+      "expected_status": "RED",
+      "expected_approver_role": "Legal Check"
+    },
+    {
+      "eval_id": "walter_scenario_1_2_13_no_bonds_requested",
+      "description": "1.2.13 No bond requested -> Sales Person / GREEN",
+      "item_nr": "1.2.13",
+      "facts": {
+        "bonds_requested": false,
+        "performance_bond_percent": 0.0,
+        "warranty_bond_percent": 0.0
+      },
+      "expected_status": "GREEN",
+      "expected_approver_role": "Sales Person"
+    },
+    {
+      "eval_id": "walter_scenario_1_2_14_existing_frame_contract",
+      "description": "1.2.14 Order under existing frame contract -> Sales Manager / GREEN",
+      "item_nr": "1.2.14",
+      "facts": {
+        "existing_frame_contract": true
+      },
+      "expected_status": "GREEN",
+      "expected_approver_role": "Sales Manager"
+    }
+  ]
+}

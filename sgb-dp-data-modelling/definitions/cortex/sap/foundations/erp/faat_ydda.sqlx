@@ -1,0 +1,79 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "faat_ydda",
+  tags: ["sap", "foundation", "finance", "sap_fi", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "anln2",
+  "anln1",
+  "afabe",
+  "gjahr",
+  "bukrs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "bukrs",
+  "anln1",
+  "anln2",
+  "gjahr",
+  "afabe",
+  "xafar",
+  "ndabj",
+  "ndabp",
+  "andsj",
+  "andsp",
+  "rstck",
+  "mig_source",
+  "perfy_in_fy",
+  "ndabp_in_fy",
+  "andsp_in_fy",
+  "units_in_fy",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Asset Values: Year-Dependent Data",
+  column_descriptions: {
+  "afabe": "Depreciation Area, PK",
+  "andsj": "Expired Special Depreciation Life (Years)",
+  "andsp": "Expired Special Depreciation Life (Periods)",
+  "andsp_in_fy": "Andsp in Fy",
+  "anln1": "Main Asset Number, PK",
+  "anln2": "Asset Subnumber, PK",
+  "bukrs": "Company Code, PK",
+  "gjahr": "Fiscal Year, PK",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client, PK",
+  "mig_source": "Mig Source",
+  "ndabj": "Expired Useful Life (Years)",
+  "ndabp": "Expired Useful Life (Periods)",
+  "ndabp_in_fy": "Ndabp in Fy",
+  "operation_flag": "Operation Flag",
+  "perfy_in_fy": "Perfy in Fy",
+  "recordstamp": "Recordstamp",
+  "rstck": "Number of Units for Unit-Of-Production Depreciation",
+  "units_in_fy": "Units in Fy",
+  "xafar": "Xafar"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "faat_ydda")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

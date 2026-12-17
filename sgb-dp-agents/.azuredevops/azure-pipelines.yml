@@ -1,0 +1,81 @@
+# The sgb-dp-agents pipeline: deploys an ADK agent to Agent Runtime and registers it in Gemini Enterprise.
+# This file only declares the "Run pipeline" fields and extends the real pipeline, which lives in the
+# sgb-dp-pipeline-templates repository (pipelines/agent-delivery.yml), together with the deploy code.
+#
+# An empty string default makes ADO mark a parameter Required in the Run pipeline form, so the two engine ID fields
+# default to "none" and are mapped back to '' below before they reach the template.
+#
+# Runs (trunk-based flow — AB#57098):
+#   - on working-branch pushes (feat/*, fix/*, etc. != main): Stage 1 checks and unit tests only (zero deploys).
+#   - on every pull request into main (Draft or Active): the repo's Build Validation branch policy queues this pipeline
+#     (Azure Repos ignores a YAML `pr:` block). Deterministic checks run always and Antigravity two-axis PR review runs
+#     in advisory mode (non-blocking); when a single agent changed, Stage 2 automatically deploys that agent to DEV
+#     (`ssg-prj-agents-dev`) and registers it in the [DEV] Gemini Enterprise app. Pushing a new commit to the open PR
+#     redeploys it to DEV.
+#   - on a merge / push to main that changes a single agent: Stage 1 checks run, `SyncDevInfra` applies per-agent
+#     `agents/<name>/infra/` on DEV & reconciles engine IAM (which PR validation only planned), and `DeployAgent`
+#     queues PROD deployment (`ssg-prj-agents-prod`) behind the `agentic-apps-prod` 4-eyes approval check.
+#   - by hand (Run pipeline): pick the fields below (`environmentName`: `dev` or `prod`; `prod` waits at `agentic-apps-prod`).
+trigger:
+  branches:
+    include:
+      - '*'
+  paths:
+    include:
+      - agents/**
+      - libs/**
+
+parameters:
+  - name: agentName
+    displayName: 'Agent folder under agents/ (empty = the one agent this branch changed)'
+    type: string
+    default: ''
+  - name: environmentName
+    displayName: 'Environment: dev = Agent Engine in ssg-prj-agents-dev + the DEV Gemini Enterprise app; prod needs approval'
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - prod
+  - name: slot
+    displayName: 'Engine slot from agent.yaml'
+    type: string
+    default: 'live'
+    values:
+      - live
+  - name: action
+    displayName: 'Action: deploy, rollback (point back at rollbackEngine), or retire (delete listing, engine, and state)'
+    type: string
+    default: 'deploy'
+    values:
+      - deploy
+      - rollback
+      - retire
+  - name: rollbackEngine
+    displayName: 'Engine ID to serve again (rollback only; none = unused)'
+    type: string
+    default: 'none'
+  - name: retireEngine
+    displayName: 'Engine ID to delete (retire only; none = from engine state)'
+    type: string
+    default: 'none'
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.12.0
+
+extends:
+  template: pipelines/agent-delivery.yml@templates
+  parameters:
+    agentName: ${{ parameters.agentName }}
+    environmentName: ${{ parameters.environmentName }}
+    slot: ${{ parameters.slot }}
+    action: ${{ parameters.action }}
+    rollbackEngine: ${{ iif(eq(parameters.rollbackEngine, 'none'), '', parameters.rollbackEngine) }}
+    retireEngine: ${{ iif(eq(parameters.retireEngine, 'none'), '', parameters.retireEngine) }}
+    useDevelopBranch: false
+    autoDeployProdOnMain: true
+    prodReviewMode: 'advisory'

@@ -1,0 +1,29 @@
+[project]
+name = "{{display_name}}"
+version = "0.1.0"
+description = "{{title}} (Google ADK)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "google-adk[gcp]>=2.10,<2.12",
+    "pyyaml>=6.0",
+    "sgb-agent-monitoring",
+    "sgb-agent-auth",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+eval = [
+    "google-adk[eval,gcp]>=2.10,<2.12",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+sgb-agent-monitoring = { path = "../../libs/sgb_agent_monitoring", editable = true }
+sgb-agent-auth = { path = "../../libs/sgb_agent_auth", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

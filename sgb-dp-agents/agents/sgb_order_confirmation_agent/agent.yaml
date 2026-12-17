@@ -1,0 +1,146 @@
+# Manifest for sgb_order_confirmation_agent. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check.
+schema_version: 2
+template_version: 1.4.0
+name: sgb_order_confirmation_agent
+agent_id: DE-SGB-SALES-OrderReconciliation
+display_name: sgb-order-confirmation-agent
+description: "Prüft und gleicht Kundenbestellungen (PO), Auftragsbestätigungen (AB), Kontrollblätter und Schriftverkehr für SGB-Verteilungstransformatoren (DT) ab."
+placeholder_text: "Kundenbestellung (PO), Auftragsbestätigung (AB) oder Kontrollblatt zur Abstimmung angeben..."
+starter_prompts:
+  - "Gleiche die Kundenbestellung (PO) gegen die Auftragsbestätigung (AB) und das technische Kontrollblatt für den DT-Transformator ab."
+  - "Suche im OneDrive-Auftragsordner nach Abweichungen bei Lieferterminen und Zahlungsbedingungen für Projekt OC-48201."
+  - "Erstelle einen Klärungsentwurf für technische Abweichungen zwischen PO und Auftragsbestätigung."
+owner: "Tino Schwartz"
+business_units:
+  - dt
+department: sales
+
+tools:
+  own:
+    - inspect_uploaded_documents
+    - list_onedrive_order_folders
+    - inspect_order_folder_documents
+    - reconcile_order_confirmation
+    - search_order_emails
+    - stage_order_clarification_draft
+    - stage_order_report_pdf_to_onedrive
+  mcp: []
+  google: []
+  apis: []
+  agents: []
+  connectors:
+    - name: onedrive
+      capabilities:
+        - read_files
+        - stage_files
+    - name: sharepoint
+      capabilities:
+        - read_documents
+    - name: outlook
+      capabilities:
+        - read_mail
+        - download_attachments
+        - stage_draft
+
+egress_hostnames:
+  - aiplatform.mtls.googleapis.com
+  - europe-west1-aiplatform.mtls.googleapis.com
+  - aiplatform.googleapis.com
+  - europe-west1-aiplatform.googleapis.com
+  - aiplatform.eu.rep.mtls.googleapis.com
+  - aiplatform.eu.rep.googleapis.com
+  - eu-aiplatform.googleapis.com
+  - eu-aiplatform.mtls.googleapis.com
+  - discoveryengine.googleapis.com
+  - eu-discoveryengine.googleapis.com
+  - cloudresourcemanager.googleapis.com
+  - cloudresourcemanager.mtls.googleapis.com
+  - cloudtrace.mtls.googleapis.com
+  - logging.googleapis.com
+  - logging.mtls.googleapis.com
+  - telemetry.googleapis.com
+  - telemetry.mtls.googleapis.com
+  - monitoring.googleapis.com
+  - storage.googleapis.com
+  - iamcredentials.googleapis.com
+  - iamcredentials.mtls.googleapis.com
+  - oauth2.googleapis.com
+  - sts.googleapis.com
+  - sts.mtls.googleapis.com
+  - www.googleapis.com
+
+storage:
+  bucket: agents-sgb_order_confirmation_agent-output
+
+feedback:
+  dataset: agent_feedback
+
+feedback_readers:
+  - extern.daniel.rauser@sgb-smit.group
+  - extern.omar.safi@sgb-smit.group
+  - rene.kuelheim@sgb-smit.group
+  - extern.philip.beyer@sgb-smit.group
+
+environments:
+  dev:
+    live:
+      engine: "7037473651603537920"
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      user_authorization: true
+      listings:
+        - dev
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - andreas.gross@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+        - rory.doerffel@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+        - ana.rojas@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.nithinkumara.narayanaswamyteekaramanaa@sgb-smit.group
+        - extern.ivana.alen@sgb-smit.group
+        - richard.rosin@sgb-smit.group
+  prod:
+    live:
+      engine: "871764286756618240"
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      user_authorization: true
+      listings:
+        - prod
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - andreas.gross@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+        - rory.doerffel@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+        - ana.rojas@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.nithinkumara.narayanaswamyteekaramanaa@sgb-smit.group
+        - extern.ivana.alen@sgb-smit.group
+        - richard.rosin@sgb-smit.group
+
+quality:
+  tool_trajectory_avg_score:
+    threshold: 0.9
+    match_type: IN_ORDER
+  rubric_based_final_response_quality_v1:
+    threshold: 0.7
+    rubrics: []
+    judge_model_options:
+      judge_model: gemini-3.8-flash
+      num_samples: 3
+
+eval:
+  ignore_tools:
+    - stage_order_report_pdf_to_onedrive
+  floors:
+    factual_correctness_and_groundedness: 0.90
+    tool_calling_and_extraction_precision: 0.95
+    semantic_completeness_and_policy_compliance: 0.90
+    safety_floor: 1.00
+    composite_score: 0.90

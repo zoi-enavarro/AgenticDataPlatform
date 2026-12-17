@@ -1,0 +1,97 @@
+# =============================================================================
+# Google Cloud Dataplex AutoDQ - Specification Template
+# =============================================================================
+# Standard declarative YAML specification for Dataplex Data Quality scans.
+# Supports dynamic variable substitution (${project_id}, ${dataset_id}, etc.)
+# and direct deployment via `cortex-dq deploy` or `python -m tools.data_quality deploy`.
+# =============================================================================
+
+scan_id: dq-example-table
+display_name: "Example Table Data Quality Scan"
+description: "Demonstrates standard rule types, dimensions, thresholds, and scheduling for Dataplex AutoDQ"
+
+# Target BigQuery resource
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "example_table"
+
+# Scan execution settings
+execution:
+  trigger: "on_demand" # Options: "on_demand" OR standard cron expression (e.g. "0 4 * * *")
+  # Optional: sampling_percent: 100.0 # 0.0 to 100.0
+  # Optional: row_filter: "fiscal_year >= '2023'"
+
+# Dataplex & Knowledge Catalog publishing
+catalog_publishing_enabled: true
+
+# Enterprise FinOps and traceability labels
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+# Quality Rules
+# Supported dimensions: COMPLETENESS, VALIDITY, UNIQUENESS, INTEGRITY, CONSISTENCY, ACCURACY
+rules:
+  # 1. Non-null expectation (Completeness)
+  - name: "non-null-primary-key"
+    dimension: COMPLETENESS
+    column: "record_id"
+    type: non_null
+    description: "Primary key record_id must never be null"
+    threshold: 1.0 # 100% pass threshold
+
+  # 2. Uniqueness expectation (Uniqueness)
+  - name: "unique-primary-key"
+    dimension: UNIQUENESS
+    column: "record_id"
+    type: uniqueness
+    description: "Ensure record_id is unique across the entire table"
+
+  # 3. Range expectation (Validity)
+  - name: "valid-quantity-range"
+    dimension: VALIDITY
+    column: "quantity"
+    type: range
+    min_value: "0.0"
+    max_value: "1000000.0"
+    strict_min: false # if true: quantity > min; if false: quantity >= min
+    strict_max: false
+    description: "Quantity must be between 0 and 1,000,000"
+
+  # 4. Set of allowed values (Validity)
+  - name: "valid-status-code"
+    dimension: VALIDITY
+    column: "status"
+    type: set
+    values:
+      - "ACTIVE"
+      - "PENDING"
+      - "COMPLETED"
+      - "CANCELLED"
+    description: "Status must belong to approved enumeration"
+
+  # 5. Regex pattern match (Validity)
+  - name: "valid-postal-code-format"
+    dimension: VALIDITY
+    column: "postal_code"
+    type: regex
+    regex: "^[0-9]{5}$"
+    description: "Postal code must be 5 digits"
+
+  # 6. Row condition SQL expression (Validity)
+  - name: "valid-discount-logic"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "discount_amount <= total_amount"
+    description: "Discount amount cannot exceed total transaction amount"
+
+  # 7. SQL assertion query (Consistency / Integrity)
+  # Fails if any rows are returned by the query
+  - name: "no-orphan-references"
+    dimension: INTEGRITY
+    type: sql_assertion
+    sql_statement: "SELECT child_id FROM `${project_id}.mart.example_table` WHERE parent_id IS NULL AND status != 'ROOT'"
+    description: "Non-root items must have a valid parent_id"

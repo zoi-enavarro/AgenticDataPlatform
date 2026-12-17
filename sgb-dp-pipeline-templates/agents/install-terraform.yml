@@ -1,0 +1,11 @@
+# agents/install-terraform.yml
+# Step template: install the pinned Terraform version (same pin as terraform/apply.yml).
+steps:
+  - bash: |
+      set -euo pipefail
+      TF_VERSION="1.9.5"
+      wget -q "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip"
+      unzip -q -o "terraform_${TF_VERSION}_linux_amd64.zip"
+      sudo mv terraform /usr/local/bin/
+      terraform --version
+    displayName: 'Install Terraform 1.9.5'

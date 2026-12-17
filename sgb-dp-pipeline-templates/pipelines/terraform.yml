@@ -1,0 +1,236 @@
+# pipelines/terraform.yml
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/infra'
+  - name: appName
+    type: string
+  - name: enableDev
+    type: boolean
+    default: true
+  - name: devVariableGroup
+    type: string
+    default: ''
+  - name: prodVariableGroup
+    type: string
+  - name: devGcpProjectId
+    type: string
+    default: ''
+  - name: prodGcpProjectId
+    type: string
+  - name: devGcsBucket
+    type: string
+    default: ''
+  - name: prodGcsBucket
+    type: string
+  - name: checkovSoftFail
+    type: boolean
+    default: false
+  - name: checkovSkipChecks
+    type: string
+    default: ''
+  - name: devAdoEnvironment
+    type: string
+    default: 'platform-infra-dev'
+  - name: prodAdoEnvironment
+    type: string
+    default: 'platform-infra-prod'
+  - name: useDevelopBranch
+    type: boolean
+    default: false
+  - name: devBranch
+    type: string
+    default: 'develop'
+  - name: devReviewMode
+    type: string
+    default: 'advisory'
+    values:
+      - off
+      - advisory
+      - mandatory
+  - name: prodReviewMode
+    type: string
+    default: 'mandatory'
+    values:
+      - off
+      - advisory
+      - mandatory
+
+stages:
+  # ===================================================================
+  # STAGE 0: Validation & Security Scans
+  # Runs first on every push (including working branches) and every PR
+  # so that malformed or insecure code never reaches GCP (ADR-023 / FR-002).
+  # ===================================================================
+  - stage: Checks
+    displayName: 'Validation & Security'
+    jobs:
+      - template: ../terraform/checks.yml
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          checkovSoftFail: ${{ parameters.checkovSoftFail }}
+          checkovSkipChecks: ${{ parameters.checkovSkipChecks }}
+
+  # ===================================================================
+  # STAGE 1: Automated Pre-Flight GCP Setup
+  # Skipped for pull requests and working branches: it mutates GCP
+  # (enables APIs, creates the state bucket), which unmerged code must not do.
+  # When useDevelopBranch=true: dev pre-flight runs only on develop, prod only on main.
+  # ===================================================================
+  - stage: Pre_Flight
+    displayName: 'Pre-Flight & GCP Setup'
+    dependsOn: Checks
+    ${{ if eq(parameters.useDevelopBranch, true) }}:
+      condition: >-
+        and(
+          succeeded(),
+          ne(variables['Build.Reason'], 'PullRequest'),
+          or(
+            eq(variables['Build.SourceBranch'], 'refs/heads/${{ parameters.devBranch }}'),
+            eq(variables['Build.SourceBranch'], 'refs/heads/main')
+          )
+        )
+    ${{ else }}:
+      condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - ${{ if eq(parameters.enableDev, true) }}:
+          - template: ../gcp/pre-flight.yml
+            parameters:
+              variableGroup: ${{ parameters.devVariableGroup }}
+              projectId: ${{ parameters.devGcpProjectId }}
+              stateBucket: ${{ parameters.devGcsBucket }}
+              ${{ if eq(parameters.useDevelopBranch, true) }}:
+                jobCondition: "and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/${{ parameters.devBranch }}'))"
+
+      - template: ../gcp/pre-flight.yml
+        parameters:
+          variableGroup: ${{ parameters.prodVariableGroup }}
+          projectId: ${{ parameters.prodGcpProjectId }}
+          stateBucket: ${{ parameters.prodGcsBucket }}
+          ${{ if eq(parameters.useDevelopBranch, true) }}:
+            jobCondition: "and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))"
+
+  # ===================================================================
+  # STAGE 2: Pull Request Validation
+  # ===================================================================
+  - stage: PR_Validation
+    displayName: 'PR Impact Preview'
+    dependsOn: Checks
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: PR_Code_Review
+        displayName: 'Antigravity Two-Axis PR Code Review'
+        pool:
+          vmImage: 'ubuntu-26.04'
+        variables:
+          - group: ${{ coalesce(parameters.devVariableGroup, parameters.prodVariableGroup) }}
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - checkout: templates
+          - template: steps/antigravity-pr-review.yml
+            parameters:
+              repoRoot: '$(Pipeline.Workspace)/s/$(Build.Repository.Name)'
+              templatesRoot: '$(Pipeline.Workspace)/s/sgb-dp-pipeline-templates'
+              devReviewMode: ${{ parameters.devReviewMode }}
+              prodReviewMode: ${{ parameters.prodReviewMode }}
+              devBranch: ${{ parameters.devBranch }}
+
+      - ${{ if eq(parameters.enableDev, true) }}:
+          - template: ../terraform/plan.yml
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'dev'
+              tfvarsFile: 'environments/dev.tfvars'
+              backendGcsBucket: ${{ parameters.devGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.devGcpProjectId }}
+              variableGroup: ${{ parameters.devVariableGroup }}
+              ${{ if eq(parameters.useDevelopBranch, true) }}:
+                jobCondition: "and(succeeded(), eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/${{ parameters.devBranch }}'))"
+
+      - template: ../terraform/plan.yml
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          environmentName: 'prod'
+          tfvarsFile: 'environments/prod.tfvars'
+          backendGcsBucket: ${{ parameters.prodGcsBucket }}
+          backendPrefix: '${{ parameters.appName }}'
+          gcpProjectId: ${{ parameters.prodGcpProjectId }}
+          variableGroup: ${{ parameters.prodVariableGroup }}
+          ${{ if eq(parameters.useDevelopBranch, true) }}:
+            jobCondition: "and(succeeded(), eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/main'))"
+
+  # ===================================================================
+  # STAGE 3: Development Continuous Deployment (Optional)
+  # ===================================================================
+  - ${{ if eq(parameters.enableDev, true) }}:
+      - stage: Deploy_Dev
+        displayName: 'Dev - Continuous Deployment'
+        dependsOn: Pre_Flight
+        ${{ if eq(parameters.useDevelopBranch, true) }}:
+          condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/${{ parameters.devBranch }}'))
+        ${{ else }}:
+          condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        jobs:
+          - template: ../terraform/plan.yml
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'dev'
+              tfvarsFile: 'environments/dev.tfvars'
+              backendGcsBucket: ${{ parameters.devGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.devGcpProjectId }}
+              variableGroup: ${{ parameters.devVariableGroup }}
+
+          - template: ../terraform/apply.yml
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'dev'
+              adoEnvironment: ${{ parameters.devAdoEnvironment }}
+              backendGcsBucket: ${{ parameters.devGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.devGcpProjectId }}
+              variableGroup: ${{ parameters.devVariableGroup }}
+              dependsOn: Terraform_Plan_dev
+
+  # ===================================================================
+  # STAGE 4: Production Plan
+  # ===================================================================
+  - stage: Plan_Prod
+    displayName: 'Prod - Terraform Plan'
+    dependsOn:
+      - ${{ if and(eq(parameters.enableDev, true), eq(parameters.useDevelopBranch, false)) }}:
+          - Deploy_Dev
+      - ${{ else }}:
+          - Pre_Flight
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - template: ../terraform/plan.yml
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          environmentName: 'prod'
+          tfvarsFile: 'environments/prod.tfvars'
+          backendGcsBucket: ${{ parameters.prodGcsBucket }}
+          backendPrefix: '${{ parameters.appName }}'
+          gcpProjectId: ${{ parameters.prodGcpProjectId }}
+          variableGroup: ${{ parameters.prodVariableGroup }}
+
+  # ===================================================================
+  # STAGE 5: Production Apply
+  # ===================================================================
+  - stage: Apply_Prod
+    displayName: 'Prod - Terraform Apply'
+    dependsOn: Plan_Prod
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - template: ../terraform/apply.yml
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          environmentName: 'prod'
+          adoEnvironment: ${{ parameters.prodAdoEnvironment }}
+          backendGcsBucket: ${{ parameters.prodGcsBucket }}
+          backendPrefix: '${{ parameters.appName }}'
+          gcpProjectId: ${{ parameters.prodGcpProjectId }}
+          variableGroup: ${{ parameters.prodVariableGroup }}
+          dependsOn: []

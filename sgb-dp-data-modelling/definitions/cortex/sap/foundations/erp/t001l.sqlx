@@ -1,0 +1,86 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t001l",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "lgort",
+  "mandt",
+  "werks"
+],
+  columns: [
+  "mandt",
+  "werks",
+  "lgort",
+  "lgobe",
+  "spart",
+  "xlong",
+  "xbufx",
+  "diskz",
+  "xblgo",
+  "xress",
+  "xhupf",
+  "parlg",
+  "vkorg",
+  "vtweg",
+  "vstel",
+  "lifnr",
+  "kunnr",
+  "mesbs",
+  "messt",
+  "oih_licno",
+  "oig_itrfl",
+  "oib_tnkassign",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Storage Locations",
+  column_descriptions: {
+  "diskz": "Sloc Mrp Indicator",
+  "is_deleted": "Is Deleted",
+  "kunnr": "Customer",
+  "lgobe": "Descr of Storage Local",
+  "lgort": "Storage Location",
+  "lifnr": "Supplier",
+  "mandt": "Client (Mandant)",
+  "mesbs": "Business System",
+  "messt": "Invoice Mngmnt Type",
+  "oib_tnkassign": "Tank Assgn",
+  "oig_itrfl": "In-Transit Assignment",
+  "oih_licno": "License Number",
+  "operation_flag": "Operation Flag",
+  "parlg": "Partner Stor Local",
+  "recordstamp": "Recordstamp",
+  "spart": "Division",
+  "vkorg": "Sales Organization",
+  "vstel": "Shipping Point/Receiving Pt",
+  "vtweg": "Distribution Channel",
+  "werks": "Plant",
+  "xblgo": "Authorization Check",
+  "xbufx": "Freeze Book Invoicesloc",
+  "xhupf": "Hu Reqmnt",
+  "xlong": "Neg.Stocks in Sloc",
+  "xress": "Stor Resource"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t001l")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

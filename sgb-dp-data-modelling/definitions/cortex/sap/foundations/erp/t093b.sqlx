@@ -1,0 +1,86 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t093b",
+  tags: ["sap", "foundation", "finance", "sap_fi", "hourly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "afabe",
+  "bukrs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "bukrs",
+  "afabe",
+  "waers",
+  "runden",
+  "erwert",
+  "gwgwrt",
+  "umrwrt",
+  "gwgbst",
+  "filler",
+  "rndahk",
+  "abgja",
+  "afrhy",
+  "xanzum",
+  "versn_011",
+  "x445r",
+  "xakpl",
+  "basrnd",
+  "metrnd",
+  "periv",
+  "toleranz",
+  "kzrbwb_afabe",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Company Code Settings for Depreciation Area",
+  column_descriptions: {
+  "abgja": "Closed Fiscal Year",
+  "afabe": "Depreciation Area",
+  "afrhy": "Dependent Posting Cycle",
+  "basrnd": "Rounding Basis",
+  "bukrs": "Company Code",
+  "erwert": "Memo Value",
+  "filler": "Ind.:Calc.Dependent.In Half Periods",
+  "gwgbst": "Max.Lva Amount: for Purchasingord",
+  "gwgwrt": "Max.Lva Amount: for Posting",
+  "is_deleted": "Is Deleted",
+  "kzrbwb_afabe": "Area Posts Net Book Value for Retirement",
+  "mandt": "Client",
+  "metrnd": "Rounding Method",
+  "operation_flag": "Operation Flag",
+  "periv": "Fiscal Year Variant",
+  "recordstamp": "Recordstamp",
+  "rndahk": "Number of Places for Rounding Rv",
+  "runden": "Numberof Places for Rounding Nbv",
+  "toleranz": "Tolerance Amount in Deprec Calculation",
+  "umrwrt": "Net Book Value for Dependent.Change",
+  "versn_011": "Fs Version",
+  "waers": "Currency",
+  "x445r": "Dist Depreciation by Weeks",
+  "xakpl": "Manage Group Assets",
+  "xanzum": "Capitalize Auc W/O Downpayment"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t093b")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

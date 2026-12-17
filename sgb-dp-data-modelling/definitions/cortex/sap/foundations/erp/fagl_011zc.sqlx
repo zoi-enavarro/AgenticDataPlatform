@@ -1,0 +1,62 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "fagl_011zc",
+  tags: ["sap", "foundation", "finance", "sap_fi", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ktopl",
+  "versn",
+  "vonkt",
+  "ergsl",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "versn",
+  "ergsl",
+  "ktopl",
+  "vonkt",
+  "biskt",
+  "xsoll",
+  "xhabn",
+  "xverd",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Fin Statement Version: Assignment of Fs Items to G/L Accts",
+  column_descriptions: {
+  "biskt": "Account to",
+  "ergsl": "Financial Statement Item",
+  "is_deleted": "Is Deleted",
+  "ktopl": "Chart of Accounts",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "versn": "Fs Version",
+  "vonkt": "Account From",
+  "xhabn": "C",
+  "xsoll": "D",
+  "xverd": "Group Balance"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "fagl_011zc")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

@@ -1,0 +1,74 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "sethanahier0101",
+  tags: ["sap", "foundation", "finance", "sap_co", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "hierbase",
+  "setclass",
+  "subclass",
+  "succ",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "setclass",
+  "subclass",
+  "hierbase",
+  "succ",
+  "pred",
+  "hlevel",
+  "setid",
+  "setname",
+  "vcount",
+  "searchfld",
+  "old_line",
+  "value_from",
+  "value_to",
+  "objnr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Set HANA Hierarchy 0101",
+  column_descriptions: {
+  "hierbase": "Set Name",
+  "hlevel": "Level",
+  "is_deleted": "Is Record Deleted Flag",
+  "mandt": "Client",
+  "objnr": "Object number",
+  "old_line": "Set Line",
+  "operation_flag": "Delta Operation Flag",
+  "pred": "Node",
+  "recordstamp": "Record ingest timestamp",
+  "searchfld": "Search Field",
+  "setclass": "Set Class",
+  "setid": "Set ID",
+  "setname": "Set Name",
+  "subclass": "Organizational Unit",
+  "succ": "Node",
+  "value_from": "From Value",
+  "value_to": "To Value",
+  "vcount": "Counter Values"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "sethanahier0101")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

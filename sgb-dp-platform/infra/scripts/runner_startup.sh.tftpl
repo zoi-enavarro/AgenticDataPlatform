@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Startup Script: Azure DevOps Self-Hosted Agent Pool Worker with Docker Support
+# Managed via Terraform (#54712) in ssg-prj-shared-services
+# Securely pulls ADO PAT dynamically from Google Secret Manager.
+# =============================================================================
+set -Eeuo pipefail
+
+LOG_FILE="/var/log/azuredevops-agent-setup.log"
+MARKER_FILE="/var/log/azuredevops-agent-setup.done"
+
+# Pre-create setup log with 0600 permissions so unprivileged users cannot inspect output
+install -m 0600 /dev/null "$LOG_FILE"
+
+# Forward stdout and stderr to both log file and system console/journal
+exec > >(tee -a "$LOG_FILE" | logger -t azuredevops-agent-setup -s 2>/dev/console) 2>&1
+
+echo "============================================================================="
+echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting Azure DevOps Agent Worker Setup"
+echo "============================================================================="
+
+# -----------------------------------------------------------------------------
+# Enforce GCE metadata server (169.254.169.254) restriction on every boot
+# Applied idempotently before marker check to protect host and Docker containers
+# -----------------------------------------------------------------------------
+echo "Enforcing firewall rules to restrict GCE metadata server (169.254.169.254)..."
+# 1. Block non-root host processes (OUTPUT chain)
+iptables -C OUTPUT -p tcp -d 169.254.169.254 -m owner ! --uid-owner 0 -j REJECT --reject-with icmp-port-unreachable 2>/dev/null \
+    || iptables -I OUTPUT -p tcp -d 169.254.169.254 -m owner ! --uid-owner 0 -j REJECT --reject-with icmp-port-unreachable || true
+
+# 2. Block Docker bridge containers (DOCKER-USER chain)
+iptables -N DOCKER-USER 2>/dev/null || true
+iptables -C DOCKER-USER -d 169.254.169.254 -j DROP 2>/dev/null \
+    || iptables -I DOCKER-USER -d 169.254.169.254 -j DROP || true
+
+# Ensure this initialization script runs only once on first boot
+if [ -f "$MARKER_FILE" ]; then
+    echo "Setup has already completed on $(cat "$MARKER_FILE"). Skipping full initialization."
+    if [ -f "/home/azuredevops/agent/svc.sh" ]; then
+        echo "Verifying agent service status..."
+        /home/azuredevops/agent/svc.sh status || /home/azuredevops/agent/svc.sh start || true
+    fi
+    exit 0
+fi
+
+# Ensure non-interactive package operations
+export DEBIAN_FRONTEND=noninteractive
+
+# Template variables passed from Terraform
+AZP_URL="${azp_url}"
+AZP_POOL="${azp_pool}"
+AZP_AGENT_NAME="${azp_agent_name}"
+AZP_AGENT_VERSION="${azp_agent_version}"
+SECRET_PROJECT_ID="${secret_project_id}"
+SECRET_ID="${secret_id}"
+
+if [ -z "$AZP_AGENT_NAME" ]; then
+    AZP_AGENT_NAME="$(hostname)"
+fi
+
+echo "Configuration summary:"
+echo " - Organization URL : $AZP_URL"
+echo " - Agent Pool       : $AZP_POOL"
+echo " - Agent Name       : $AZP_AGENT_NAME"
+echo " - Requested Version: $AZP_AGENT_VERSION"
+echo " - Secret Project   : $SECRET_PROJECT_ID"
+echo " - Secret ID        : $SECRET_ID"
+
+# -----------------------------------------------------------------------------
+# 1. Update system packages and install base dependencies
+# -----------------------------------------------------------------------------
+echo "[1/7] Updating package index and installing base dependencies..."
+apt-get update -y
+apt-get install -y --no-install-recommends \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release \
+    git \
+    tar \
+    jq \
+    software-properties-common \
+    sudo \
+    unzip \
+    iptables \
+    iputils-ping
+
+# -----------------------------------------------------------------------------
+# 2. Install Docker Engine (Community Edition) and Docker Compose
+# -----------------------------------------------------------------------------
+echo "[2/7] Installing Docker Engine (CE) and Docker Compose..."
+install -m 0755 -d /etc/apt/keyrings
+if [ ! -f /etc/apt/keyrings/docker.asc ]; then
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    chmod a+r /etc/apt/keyrings/docker.asc
+fi
+
+UBUNTU_CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+DPKG_ARCH="$(dpkg --print-architecture)"
+
+echo "deb [arch=$DPKG_ARCH signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $UBUNTU_CODENAME stable" \
+    | tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+apt-get update -y
+apt-get install -y --no-install-recommends \
+    docker-ce \
+    docker-ce-cli \
+    containerd.io \
+    docker-buildx-plugin \
+    docker-compose-plugin
+
+systemctl enable --now docker
+
+echo "Docker Engine installed: $(docker --version)"
+echo "Docker Compose installed: $(docker compose version)"
+
+# -----------------------------------------------------------------------------
+# 3. Create dedicated system user 'azuredevops' and join docker group
+# -----------------------------------------------------------------------------
+echo "[3/7] Creating dedicated system user 'azuredevops'..."
+AGENT_USER="azuredevops"
+AGENT_HOME="/home/$AGENT_USER"
+
+if ! id -u "$AGENT_USER" >/dev/null 2>&1; then
+    useradd -m -d "$AGENT_HOME" -s /bin/bash "$AGENT_USER"
+    echo "User '$AGENT_USER' created successfully."
+else
+    echo "User '$AGENT_USER' already exists."
+fi
+
+echo "Adding user '$AGENT_USER' to docker group..."
+usermod -aG docker "$AGENT_USER"
+
+# Remove any previous sudoers file to enforce least-privilege non-root execution
+if [ -f "/etc/sudoers.d/$AGENT_USER" ]; then
+    echo "Removing unrestricted sudo access for '$AGENT_USER'..."
+    rm -f "/etc/sudoers.d/$AGENT_USER"
+fi
+
+# -----------------------------------------------------------------------------
+# 4. Install Azure CLI via verified Microsoft repository keyring
+# -----------------------------------------------------------------------------
+echo "[4/7] Installing Azure CLI via Microsoft apt repository..."
+if [ ! -f /etc/apt/keyrings/microsoft.gpg ]; then
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /etc/apt/keyrings/microsoft.gpg
+    chmod a+r /etc/apt/keyrings/microsoft.gpg
+fi
+
+echo "deb [arch=$DPKG_ARCH signed-by=/etc/apt/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ $UBUNTU_CODENAME main" \
+    | tee /etc/apt/sources.list.d/azure-cli.list > /dev/null
+
+apt-get update -y
+apt-get install -y --no-install-recommends azure-cli
+
+echo "Azure CLI installed: $(az --version | head -n 1)"
+
+# -----------------------------------------------------------------------------
+# 5. Download and unpack Azure DevOps Pipelines Agent
+# -----------------------------------------------------------------------------
+echo "[5/7] Downloading and unpacking official Azure DevOps Pipelines Agent..."
+AGENT_DIR="$AGENT_HOME/agent"
+mkdir -p "$AGENT_DIR"
+
+ARCH_UNAME="$(uname -m)"
+case "$ARCH_UNAME" in
+    x86_64)  AGENT_ARCH="x64" ;;
+    aarch64) AGENT_ARCH="arm64" ;;
+    *)       AGENT_ARCH="x64" ;;
+esac
+
+if [ "$AZP_AGENT_VERSION" = "latest" ] || [ -z "$AZP_AGENT_VERSION" ]; then
+    LATEST_TAG="$(curl -s https://api.github.com/repos/microsoft/azure-pipelines-agent/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/' || true)"
+    if [ -n "$LATEST_TAG" ]; then
+        AZP_AGENT_VERSION="$LATEST_TAG"
+    else
+        AZP_AGENT_VERSION="4.252.0"
+        echo "Notice: Falling back to stable agent version $AZP_AGENT_VERSION"
+    fi
+fi
+
+AGENT_TARBALL="vsts-agent-linux-$AGENT_ARCH-$AZP_AGENT_VERSION.tar.gz"
+AGENT_DOWNLOAD_URL="https://download.agent.dev.azure.com/agent/$AZP_AGENT_VERSION/$AGENT_TARBALL"
+
+echo "Downloading agent version $AZP_AGENT_VERSION from $AGENT_DOWNLOAD_URL..."
+curl -fsSL -o "/tmp/$AGENT_TARBALL" "$AGENT_DOWNLOAD_URL"
+
+echo "Extracting agent archive into $AGENT_DIR..."
+tar -zxvf "/tmp/$AGENT_TARBALL" -C "$AGENT_DIR"
+rm -f "/tmp/$AGENT_TARBALL"
+
+echo "Running agent dependency installer script..."
+"$AGENT_DIR/bin/installdependencies.sh"
+
+chown -R "$AGENT_USER:$AGENT_USER" "$AGENT_DIR"
+
+# -----------------------------------------------------------------------------
+# 6. Retrieve ADO token from Secret Manager with retry loop & configure agent
+# -----------------------------------------------------------------------------
+echo "[6/7] Retrieving ADO registration token from Secret Manager and configuring agent..."
+
+# Retry loop in case VM boots before the secret version is populated out-of-band
+MAX_RETRIES=30
+RETRY_INTERVAL=10
+AZP_TOKEN=""
+
+for i in $(seq 1 $MAX_RETRIES); do
+    echo "Attempt $i/$MAX_RETRIES: Fetching secret $SECRET_ID from $SECRET_PROJECT_ID..."
+    if AZP_TOKEN="$(gcloud secrets versions access latest --secret="$SECRET_ID" --project="$SECRET_PROJECT_ID" 2>/dev/null)"; then
+        if [ -n "$AZP_TOKEN" ]; then
+            echo "Successfully retrieved registration token from Secret Manager."
+            break
+        fi
+    fi
+    echo "Secret version not yet available or empty. Waiting $RETRY_INTERVAL seconds..."
+    sleep $RETRY_INTERVAL
+done
+
+if [ -z "$AZP_TOKEN" ]; then
+    echo "ERROR: Failed to retrieve token from Secret Manager ($SECRET_PROJECT_ID / $SECRET_ID) after $MAX_RETRIES attempts." >&2
+    echo "Bootstrap cannot proceed without the PAT secret version. Add a version to the secret and restart the VM or rerun setup." >&2
+    exit 1
+fi
+
+cd "$AGENT_DIR"
+
+# Pass token via environment variable to avoid logging plaintext token via CLI flags/ps aux
+export VSTS_AGENT_INPUT_TOKEN="$AZP_TOKEN"
+unset AZP_TOKEN
+
+# If previous configuration exists, remove it first
+if [ -f "$AGENT_DIR/.agent" ]; then
+    echo "Found existing agent configuration, cleaning up before re-registration..."
+    set +x
+    runuser -u "$AGENT_USER" -- ./config.sh remove --unattended --auth pat || true
+fi
+
+# Configure agent non-interactively using runuser (switches UID without PAM/sudo audit logging)
+set +x
+runuser -u "$AGENT_USER" -- ./config.sh --unattended \
+    --url "$AZP_URL" \
+    --auth pat \
+    --pool "$AZP_POOL" \
+    --agent "$AZP_AGENT_NAME" \
+    --work "_work" \
+    --replace \
+    --acceptTeeEula
+
+# Clear token environment variable immediately
+unset VSTS_AGENT_INPUT_TOKEN
+
+echo "Agent successfully registered in pool '$AZP_POOL' as '$AZP_AGENT_NAME'."
+
+# -----------------------------------------------------------------------------
+# 7. Install and start agent systemd service
+# -----------------------------------------------------------------------------
+echo "[7/7] Installing and starting systemd service..."
+"$AGENT_DIR/svc.sh" install "$AGENT_USER"
+"$AGENT_DIR/svc.sh" start
+
+echo "============================================================================="
+echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Setup completed successfully!"
+echo "Service status:"
+"$AGENT_DIR/svc.sh" status || true
+echo "============================================================================="
+
+# Create marker file to indicate completed setup
+date -u '+%Y-%m-%dT%H:%M:%SZ' > "$MARKER_FILE"

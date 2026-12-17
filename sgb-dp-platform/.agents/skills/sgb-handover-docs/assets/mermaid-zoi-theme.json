@@ -1,0 +1,27 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Montserrat, sans-serif",
+    "primaryColor": "#0A324E",
+    "primaryTextColor": "#FFFFFF",
+    "primaryBorderColor": "#26B2BE",
+    "lineColor": "#00A4B3",
+    "secondaryColor": "#00A4B3",
+    "tertiaryColor": "#004772",
+    "noteBkgColor": "#F0F4F8",
+    "noteTextColor": "#0A324E",
+    "noteBorderColor": "#004772",
+    "actorBkg": "#004772",
+    "actorBorder": "#00A4B3",
+    "actorTextColor": "#FFFFFF",
+    "actorLineColor": "#00A4B3",
+    "signalColor": "#0A324E",
+    "signalTextColor": "#0A324E",
+    "labelBoxBkgColor": "#0A324E",
+    "labelBoxBorderColor": "#26B2BE",
+    "labelTextColor": "#FFFFFF",
+    "loopTextColor": "#0A324E",
+    "activationBorderColor": "#26B2BE",
+    "activationBkgColor": "#00A4B3"
+  }
+}

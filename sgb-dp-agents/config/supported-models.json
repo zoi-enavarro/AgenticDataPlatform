@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "active_models": {
+    "flash": "gemini-3.8-flash",
+    "pro": "gemini-2.5-pro"
+  },
+  "discovered_models": [
+    {
+      "id": "gemini-3.8-flash",
+      "family": "flash",
+      "version_rank": 3.8,
+      "first_seen_in_eu_utc": "2026-09-01T00:00:00+00:00",
+      "status": "active"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "family": "pro",
+      "version_rank": 2.5,
+      "first_seen_in_eu_utc": "2026-09-01T00:00:00+00:00",
+      "status": "active"
+    }
+  ]
+}

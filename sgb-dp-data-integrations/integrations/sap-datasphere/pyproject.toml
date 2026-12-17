@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sap-datasphere-ingest"
+version = "0.1.0"
+description = "Git-configured dlthub (dlt) incremental SAP Datasphere to BigQuery landing_sap (EU) ingestion job with HANA load protection, observability, and Google Knowledge Catalog registration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dlt[bigquery]>=1.4.0",
+    "google-cloud-bigquery>=3.25.0",
+    "google-cloud-dataplex>=2.4.0",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+sap-datasphere-ingest = "sap_datasphere_ingest.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sap_datasphere_ingest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sap_datasphere_ingest"]

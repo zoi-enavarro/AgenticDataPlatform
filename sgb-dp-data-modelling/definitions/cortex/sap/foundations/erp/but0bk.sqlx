@@ -1,0 +1,88 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "but0bk",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "bkvid",
+  "partner",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "partner",
+  "bkvid",
+  "banks",
+  "bankl",
+  "bankn",
+  "bkont",
+  "bkref",
+  "koinh",
+  "bkext",
+  "xezer",
+  "accname",
+  "move_bkvid",
+  "protect",
+  "bk_valid_from",
+  "bk_valid_to",
+  "bk_move_date",
+  "iban",
+  "bank_guid",
+  "account_id",
+  "check_digit",
+  "account_type",
+  "bp_eew_but0bk",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Bp: Bank Details",
+  column_descriptions: {
+  "accname": "Account Name",
+  "account_id": "Bank Account Number",
+  "account_type": "Bank Account Type",
+  "bank_guid": "Bank Guid",
+  "bankl": "Bank Key",
+  "bankn": "Bank Account",
+  "banks": "Bank Country",
+  "bk_move_date": "Date of Change",
+  "bk_valid_from": "Valid From",
+  "bk_valid_to": "Valid to",
+  "bkext": "Extern.Bank Dtls Id",
+  "bkont": "Bank Control Key",
+  "bkref": "Reference Details",
+  "bkvid": "Bank Details Id",
+  "bp_eew_but0bk": "Dummy Function in Length 1",
+  "check_digit": "Bank Account Check Digit",
+  "iban": "Iban",
+  "is_deleted": "Is Deleted",
+  "koinh": "Account Holder",
+  "mandt": "Mandt",
+  "move_bkvid": "Target Bank Details",
+  "operation_flag": "Operation Flag",
+  "partner": "Business Partner",
+  "protect": "Sensitivity",
+  "recordstamp": "Recordstamp",
+  "xezer": "Collection Authorization"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "but0bk")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

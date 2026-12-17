@@ -1,0 +1,376 @@
+# agents/deploy.yml
+# Deployment job: deploy one ADK agent to Agent Runtime, register it in the Gemini Enterprise app of the same
+# environment, then verify. The deploy, publish and verify logic lives in this repository
+# (agents/scripts/agent_deploy.py), and the quality gates in agents/scripts/agent_check.py, not in the agents
+# repository, so a developer's branch cannot change how deployment works or the gates it is judged by.
+#
+# Both repositories are checked out, so they land in $(Pipeline.Workspace)/s/<repository name>:
+#   agentsRepo   resource alias of sgb-dp-agents             ('self' when the pipeline runs from that repository)
+#   scriptsRepo  resource alias of sgb-dp-pipeline-templates ('templates' from the agents repository)
+#
+# The agent is `agentName`, or - when that is empty - the one agent the run's commit or pull request changed.
+# When no agent changed, every step after "Resolve the agent" is skipped and the run stays green.
+parameters:
+  - name: agentName
+    type: string
+    default: ''
+  - name: environmentName
+    type: string          # dev | prod
+  - name: slot
+    type: string
+    default: 'live'
+  - name: variableGroup
+    type: string          # Library group holding GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT
+  - name: adoEnvironment
+    type: string          # Existing ADO Environment (dev | prod); approval checks attach here
+  - name: agentsRepo
+    type: string
+    default: 'agents'
+  - name: scriptsRepo
+    type: string
+    default: 'self'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: uvVersion
+    type: string
+    default: '0.9.28'
+  - name: dependsOn
+    type: object
+    default: []
+  - name: jobCondition
+    type: string
+    default: ''
+
+jobs:
+  - deployment: deploy_${{ parameters.environmentName }}
+    displayName: 'Deploy to ${{ parameters.environmentName }} and register in Gemini Enterprise'
+    dependsOn: ${{ parameters.dependsOn }}
+    ${{ if ne(parameters.jobCondition, '') }}:
+      condition: ${{ parameters.jobCondition }}
+    environment: ${{ parameters.adoEnvironment }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    variables:
+      - group: ${{ parameters.variableGroup }}
+      - name: agentsRoot
+        value: $(Pipeline.Workspace)/s/sgb-dp-agents
+      - name: deployScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py
+      - name: checkScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_check.py
+      - name: evalReportDir
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/eval_report
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: ${{ parameters.agentsRepo }}
+              fetchDepth: 2    # `detect` compares HEAD~1 with HEAD (for a pull request: the merge commit)
+              displayName: 'Checkout agents repository (the agent)'
+            - checkout: ${{ parameters.scriptsRepo }}
+              displayName: 'Checkout pipeline templates repository (the deploy script)'
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '${{ parameters.pythonVersion }}'
+              displayName: 'Use Python ${{ parameters.pythonVersion }}'
+            - script: pip install uv==${{ parameters.uvVersion }}
+              displayName: 'Install uv (the deploy script runs the pinned agents-cli through uvx)'
+            - script: |
+                set -euo pipefail
+                NAME="${{ parameters.agentName }}"
+                if [ -n "$NAME" ]; then
+                  echo "##vso[task.setvariable variable=AGENT]$NAME"
+                  echo "##vso[task.setvariable variable=SKIP_DEPLOY]false"
+                else
+                  python "$(deployScript)" --repo-root "$(agentsRoot)" detect
+                fi
+              displayName: 'Resolve the agent (agentName, or the agent this change touches)'
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" check-approval --ado-env "${{ parameters.adoEnvironment }}"
+              displayName: 'Verify gatekeeper approval check on ADO environment (${{ parameters.adoEnvironment }})'
+              condition: and(succeeded(), eq('${{ parameters.environmentName }}', 'prod'), ne(variables['SKIP_DEPLOY'], 'true'))
+              env:
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" check-pr-freshness
+              displayName: 'Verify Pull Request is still active and at evaluated commit (pre-WIF freshness guard)'
+              condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'), ne(variables['SKIP_DEPLOY'], 'true'))
+              env:
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+            - template: ../gcp/wif-auth.yml
+              parameters:
+                wifProvider: $(GCP_WIF_PROVIDER)
+                serviceAccount: $(GCP_SERVICE_ACCOUNT)
+                skipOnSkipDeploy: true
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only layout --junit-xml "$(Agent.TempDirectory)/junit-deploy-layout.xml"
+              displayName: 'Check agent layout & placeholders'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only manifest --junit-xml "$(Agent.TempDirectory)/junit-deploy-manifest.xml"
+              displayName: 'Check agent.yaml manifest & quality thresholds (ADR-014 / ADR-017)'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only isolation --junit-xml "$(Agent.TempDirectory)/junit-deploy-isolation.xml"
+              displayName: 'Check environment isolation & Terraform validate'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only evals --junit-xml "$(Agent.TempDirectory)/junit-deploy-evals.xml"
+              displayName: 'Check evaluation sets, tool coverage & ADR-017 gate rules'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only governance --junit-xml "$(Agent.TempDirectory)/junit-deploy-governance.xml"
+              displayName: 'Check feedback telemetry (ADR-011), tool guardrails & OAuth user authorization (ADR-016)'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(agentsRoot)" check "$(AGENT)" --only tests --junit-xml "$(Agent.TempDirectory)/junit-deploy-tests.xml"
+              displayName: 'Run per-agent unit tests & import check'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                cd "$(agentsRoot)"
+                # Non-secret configuration only (secrets never live in git): the agent's committed environment file.
+                AGENT_DIR="agents/$(AGENT)"
+                TARGET="$AGENT_DIR/$(AGENT)/.env.${{ parameters.environmentName }}"
+                if [ -f "$AGENT_DIR/deploy/${{ parameters.environmentName }}.env" ]; then
+                  cp "$AGENT_DIR/deploy/${{ parameters.environmentName }}.env" "$TARGET"
+                elif [ "${{ parameters.environmentName }}" = "prod" ] && [ -f "$AGENT_DIR/.env.prod.example" ]; then
+                  cp "$AGENT_DIR/.env.prod.example" "$TARGET"
+                elif [ -f "$AGENT_DIR/.env.example" ]; then
+                  cp "$AGENT_DIR/.env.example" "$TARGET"
+                else
+                  echo "##vso[task.logissue type=error]No deploy/${{ parameters.environmentName }}.env or .env.example for $(AGENT)"
+                  exit 1
+                fi
+                # Pre-flight secret check & feedback salt injection (#55648):
+                # Reads every Secret Manager secret the run needs (sgb-agent-feedback-salt in ssg-prj-agents-<env>
+                # when feedback is enabled, and ge-oauth-client in ssg-prj-agent-apps-prod when user_authorization
+                # is true) before eval and deploy start, and injects SGB_FEEDBACK_SALT directly from Secret Manager
+                # as the single source of truth so it cannot drift from the Azure DevOps variable group.
+                python "$(deployScript)" --repo-root "$(agentsRoot)" preflight "$(AGENT)" \
+                  --env "${{ parameters.environmentName }}" \
+                  --slot "${{ parameters.slot }}" \
+                  --inject-env "$TARGET" \
+                  --run
+                # `agent_check.py eval` reads <agent>/.env; the deploy script prefers .env.<env> and falls back to .env.
+                cp "$TARGET" "$AGENT_DIR/$(AGENT)/.env"
+                echo "Environment files prepared from the committed configuration and Secret Manager."
+              displayName: 'Pre-flight secret check & prepare environment configuration'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                # The stage order is the quality gate: the eval runs here, before anything is deployed.
+                #
+                # An eval can run longer than the Azure DevOps OIDC token lives (judge calls retry on 429, and a
+                # full eval took 15 minutes). The GCP credential file reads /tmp/ado_oidc_token.jwt on every refresh,
+                # so a stale file makes Entra answer "ID Token ... is stale to sign-in" and the judge results are
+                # "not evaluated", which fails the gate. Keep the file fresh in the background, as the PR review
+                # step does. The eval itself runs without the Azure DevOps tokens in its environment: it executes
+                # the branch's code.
+                OIDC_REFRESHER_PID=""
+                refresh_ado_oidc_token() {
+                  if [ -z "${SYSTEM_OIDCREQUESTURI:-}" ] || [ -z "${SYSTEM_ACCESSTOKEN:-}" ]; then
+                    return 0
+                  fi
+                  local resp token tmp_jwt
+                  if resp="$(curl -fsS -X POST \
+                    -H "Authorization: Bearer ${SYSTEM_ACCESSTOKEN}" \
+                    -H "Content-Length: 0" \
+                    -H "Content-Type: application/json" \
+                    "${SYSTEM_OIDCREQUESTURI}?api-version=7.1" 2>/dev/null)"; then
+                    token="$(printf '%s' "${resp}" | jq -r '.oidcToken // empty')"
+                    if [ -n "${token}" ]; then
+                      tmp_jwt="/tmp/ado_oidc_token.$$.${RANDOM}.jwt"
+                      (umask 077 && printf '%s\n' "${token}" > "${tmp_jwt}")
+                      chmod 0600 "${tmp_jwt}"
+                      mv -f "${tmp_jwt}" /tmp/ado_oidc_token.jwt
+                    fi
+                  fi
+                  return 0
+                }
+                cleanup_oidc_refresher() {
+                  local rc=$?
+                  set +e
+                  if [ -n "${OIDC_REFRESHER_PID}" ] && kill -0 "${OIDC_REFRESHER_PID}" 2>/dev/null; then
+                    pkill -P "${OIDC_REFRESHER_PID}" 2>/dev/null
+                    kill "${OIDC_REFRESHER_PID}" 2>/dev/null
+                    wait "${OIDC_REFRESHER_PID}" 2>/dev/null
+                  fi
+                  rm -f /tmp/ado_oidc_token.$$.*.jwt
+                  return "${rc}"
+                }
+                trap cleanup_oidc_refresher EXIT INT TERM
+
+                # The login ran several steps ago, so start from a fresh token instead of waiting for the first tick.
+                refresh_ado_oidc_token
+                (
+                  set +e
+                  while true; do
+                    sleep 240 &
+                    wait $!
+                    refresh_ado_oidc_token
+                  done
+                ) </dev/null >/dev/null 2>&1 &
+                OIDC_REFRESHER_PID="$!"
+
+                env -u SYSTEM_ACCESSTOKEN -u SYSTEM_OIDCREQUESTURI \
+                  python "$(checkScript)" --repo-root "$(agentsRoot)" eval "$(AGENT)" --junit-xml "$(Agent.TempDirectory)/junit-eval-$(AGENT).xml"
+              displayName: 'Evaluation gate (stops the run before any deploy)'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+              env:
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+                SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
+            - task: PublishTestResults@2
+              displayName: 'Publish check & ADK evaluation results to Tests tab'
+              condition: and(succeededOrFailed(), ne(variables['SKIP_DEPLOY'], 'true'))
+              inputs:
+                testResultsFormat: 'JUnit'
+                testResultsFiles: '$(Agent.TempDirectory)/junit-*.xml'
+                mergeTestResults: true
+                testRunTitle: 'Deploy Gate & ADK Evaluation ($(AGENT) - ${{ parameters.environmentName }})'
+            - script: |
+                set -uo pipefail
+                # The report builder runs from this templates repo, never from the branch under test, so a branch
+                # cannot change what the report says. Nothing is committed: the Word file goes into the run's
+                # artifact (published below) and a short summary onto the run page. Never fails the run.
+                OUT="$(Build.ArtifactStagingDirectory)/eval-report"
+                mkdir -p "$OUT"
+                pip install --quiet python-docx==1.1.2 || echo "##vso[task.logissue type=warning]python-docx could not be installed"
+                python "$(evalReportDir)/scripts/build_eval_report.py" "$(agentsRoot)/agents/$(AGENT)" --out-dir "$OUT" \
+                  || echo "##vso[task.logissue type=warning]No Word evaluation report was built (no eval results found)"
+                python "$(evalReportDir)/eval_summary.py" "$(agentsRoot)/agents/$(AGENT)" > "$OUT/eval-summary.md" || true
+                if [ -s "$OUT/eval-summary.md" ]; then echo "##vso[task.uploadsummary]$OUT/eval-summary.md"; fi
+                exit 0
+              displayName: 'Evaluation report (Word file in the run artifact, summary on the run page)'
+              condition: and(always(), ne(variables['SKIP_DEPLOY'], 'true'), ne(variables['AGENT'], ''))
+              continueOnError: true
+            - template: install-terraform.yml
+            - script: |
+                set -euo pipefail
+                pip install --quiet checkov==3.2.255
+                INFRA="$(agentsRoot)/agents/$(AGENT)/infra"
+                if [ -d "$INFRA" ]; then checkov -d "$INFRA" --framework terraform --quiet; fi
+              displayName: 'Checkov scan of the per-agent Terraform'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                # Pull requests only plan; the apply runs after merge.
+                if [ "$(Build.Reason)" = "PullRequest" ]; then MODE="--plan"; else MODE=""; fi
+                python "$(deployScript)" --repo-root "$(agentsRoot)" infra $(AGENT) --env ${{ parameters.environmentName }} $MODE --run
+              displayName: 'Per-agent Terraform: plan on pull requests, apply on merge (${{ parameters.environmentName }})'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" deploy $(AGENT) --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }} --run 2>&1 | tee "$(Agent.TempDirectory)/deploy.log"
+              displayName: 'Deploy to Agent Runtime (${{ parameters.environmentName }})'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set +e
+                # A failed container start leaves no engine to inspect, so read its logs with the pipeline identity
+                # (the only identity with access to the project). The engine ID comes from the deploy output.
+                PROJECT="ssg-prj-agents-${{ parameters.environmentName }}"
+                ENGINE=$(grep -o 'reasoningEngines/[0-9]*' "$(Agent.TempDirectory)/deploy.log" | head -1 | cut -d/ -f2)
+                echo "Engine from this run: ${ENGINE:-not found}"
+                if [ -n "$ENGINE" ]; then
+                  echo "=== Engine logs"
+                  gcloud logging read "resource.labels.reasoning_engine_id=\"$ENGINE\"" --project "$PROJECT" --freshness=2h --limit=150 --format='value(timestamp,severity,textPayload,jsonPayload.message)' | sort | cut -c1-700
+                fi
+                echo "=== Container build logs (last 40 minutes)"
+                gcloud logging read 'resource.type="build"' --project "$PROJECT" --freshness=40m --limit=200 --format='value(timestamp,textPayload)' | sort | tail -80 | cut -c1-400
+                exit 0
+              displayName: 'Diagnostics: engine and build logs (only when the deploy failed)'
+              condition: and(failed(), ne(variables['SKIP_DEPLOY'], 'true'))
+              continueOnError: true
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" publish $(AGENT) --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }} --run
+              displayName: 'Register in the Gemini Enterprise ${{ parameters.environmentName }} app and Agent Registry'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" verify $(AGENT) --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }} | tee "$(Build.ArtifactStagingDirectory)/verify-$(AGENT)-${{ parameters.environmentName }}.txt"
+              displayName: 'Verify engine, Agent Registry, and Gemini Enterprise listing'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" smoke $(AGENT) --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }} | tee "$(Build.ArtifactStagingDirectory)/smoke-$(AGENT)-${{ parameters.environmentName }}.txt"
+              displayName: 'Smoke test: live query to the deployed engine'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+            - script: |
+                set -euo pipefail
+                VERIFY_FILE="${ARTIFACT_STAGING_DIR}/verify-${TARGET_AGENT}-${ENV_NAME}.txt"
+                DEPLOY_LOG="${AGENT_TEMP_DIR}/deploy.log"
+                STATUS="${JOB_STATUS}"
+                PREVIEW_URL=""
+                LISTING_INFO=""
+                if [ -f "${VERIFY_FILE}" ]; then
+                  PREVIEW_URL="$(grep -Eo 'https://business\.gemini\.google[^[:space:]]*' "${VERIFY_FILE}" | head -n 1 || true)"
+                  LISTING_INFO="$(grep -E 'listed in the .* Gemini Enterprise app' "${VERIFY_FILE}" | head -n 1 | sed -E 's/^OK[[:space:]]+//' || true)"
+                fi
+                if [ -z "${PREVIEW_URL}" ]; then
+                  if [ "${STATUS}" = "Succeeded" ] || [ "${STATUS}" = "SucceededWithIssues" ] || [ -n "${LISTING_INFO}" ]; then
+                    PREVIEW_URL="https://business.gemini.google/"
+                  else
+                    PREVIEW_URL="Not available (deployment failed before verification)"
+                  fi
+                fi
+                ENGINE_REF=""
+                if [ -f "${DEPLOY_LOG}" ]; then
+                  ENGINE_REF="$(grep -Eo 'projects/[^[:space:]]+/locations/[^[:space:]]+/reasoningEngines/[0-9]+' "${DEPLOY_LOG}" | head -n 1 || true)"
+                fi
+                echo "============================================================"
+                printf 'Deployment Status : %s\n' "${STATUS}"
+                printf 'Agent             : %s\n' "${TARGET_AGENT}"
+                printf 'Environment       : %s (slot: %s)\n' "${ENV_NAME}" "${SLOT_NAME}"
+                printf 'Trigger           : %s (%s)\n' "${BUILD_REASON_VAL}" "${SOURCE_BRANCH_VAL}"
+                printf 'Gemini Enterprise : %s\n' "${PREVIEW_URL}"
+                if [ -n "${LISTING_INFO}" ]; then
+                  printf 'Listing           : %s\n' "${LISTING_INFO}"
+                fi
+                if [ -n "${ENGINE_REF}" ]; then
+                  printf 'Reasoning Engine  : %s\n' "${ENGINE_REF}"
+                fi
+                echo "============================================================"
+                SUMMARY_FILE="${ARTIFACT_STAGING_DIR}/deploy-summary-${ENV_NAME}.md"
+                {
+                  printf '## Agent Deployment Summary (%s)\n\n' "${ENV_NAME}"
+                  printf -- '- **Status**: %s\n' "${STATUS}"
+                  printf -- '- **Agent**: `%s`\n' "${TARGET_AGENT}"
+                  printf -- '- **Environment / Slot**: `%s` / `%s`\n' "${ENV_NAME}" "${SLOT_NAME}"
+                  printf -- '- **Gemini Enterprise**: %s\n' "${PREVIEW_URL}"
+                  if [ -n "${LISTING_INFO}" ]; then
+                    printf -- '- **Listing**: %s\n' "${LISTING_INFO}"
+                  fi
+                  if [ -n "${ENGINE_REF}" ]; then
+                    printf -- '- **Reasoning Engine**: `%s`\n' "${ENGINE_REF}"
+                  fi
+                } > "${SUMMARY_FILE}"
+                printf '##vso[task.uploadsummary]%s\n' "${SUMMARY_FILE}"
+              displayName: 'Output deployment status & preview URL summary'
+              condition: and(succeededOrFailed(), ne(variables['SKIP_DEPLOY'], 'true'), ne(variables['AGENT'], ''))
+              continueOnError: true
+              env:
+                ARTIFACT_STAGING_DIR: $(Build.ArtifactStagingDirectory)
+                AGENT_TEMP_DIR: $(Agent.TempDirectory)
+                JOB_STATUS: $(Agent.JobStatus)
+                TARGET_AGENT: $(AGENT)
+                ENV_NAME: ${{ parameters.environmentName }}
+                SLOT_NAME: ${{ parameters.slot }}
+                BUILD_REASON_VAL: $(Build.Reason)
+                SOURCE_BRANCH_VAL: $(Build.SourceBranch)
+            - task: PublishPipelineArtifact@1
+              condition: and(always(), ne(variables['SKIP_DEPLOY'], 'true'))
+              inputs:
+                targetPath: '$(Build.ArtifactStagingDirectory)'
+                artifact: 'deploy-${{ parameters.environmentName }}-$(Build.BuildId)'
+                publishLocation: 'pipeline'
+              displayName: 'Publish verification report'

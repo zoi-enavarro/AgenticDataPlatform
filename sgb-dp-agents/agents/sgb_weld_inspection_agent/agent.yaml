@@ -1,0 +1,69 @@
+# Manifest for sgb_weld_inspection_agent. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check. Background: sgb-dp-platform ADR-012.
+schema_version: 2
+template_version: 1.4.0
+name: sgb_weld_inspection_agent
+display_name: sgb-weld-inspection-agent
+description: "Bewertet Schweißnahtfotos, erstellt den deutschen Prüfbericht als PDF mit eingebettetem Foto und speichert ihn in OneDrive."
+owner: "EXT-Safi@sgb-trafo.de"  # who maintains the agent: a named person or team (any text; no groups)
+business_units:
+  - dt  # proposed
+department: quality
+
+tools:
+  own:
+    - evaluate_findings
+    - build_inspection_pdf
+    - save_to_onedrive
+  mcp: []
+  google: []
+  apis: []
+  agents: []
+  connectors:
+    - name: onedrive
+      capabilities:
+        - stage_files
+
+egress_hostnames: []
+
+storage:
+  bucket: agents-sgb_weld_inspection_agent-output
+
+feedback:
+  dataset: agent_feedback
+
+# Who may read this agent's feedback and telemetry rows in BigQuery (agent_feedback.v_feedback, v_interactions):
+# named developers, one @sgb-smit.group email each. No groups. The pipeline turns this list into a BigQuery row
+# access policy on the one shared feedback table (agent_name = this agent). Empty = nobody sees the rows.
+feedback_readers: []
+
+environments:
+  dev:
+    live:
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      listings: [dev]
+      # true = agent and tools run under the connected user's OAuth token through the platform's shared
+      # Gemini Enterprise authorization (ADR-016).
+      user_authorization: true
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+  prod: {}
+
+quality:
+  tool_trajectory_avg_score:
+    threshold: 0.9
+    match_type: IN_ORDER
+  rubric_based_final_response_quality_v1:
+    threshold: 0.7
+    rubrics: []
+    judge_model_options:
+      judge_model: gemini-3.8-flash
+      num_samples: 3
+
+eval:
+  ignore_tools:
+    - save_to_onedrive  # needs the signed-in user's OneDrive token, not available in the eval run

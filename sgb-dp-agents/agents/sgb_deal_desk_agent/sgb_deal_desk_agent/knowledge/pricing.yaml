@@ -1,0 +1,11 @@
+# Read by rules/pricing.py and tools/comext_client.py. Change values here, not in code.
+# Owner of these values: TBD (see docs/spec.md, open points).
+cn_codes: ["72251100", "72261100"]   # GOES; confirmed by Comext product labels 2026-10-08
+window_months: 6                     # trailing months of available data
+min_origin_share: 0.02               # a non-EU origin below 2% of the window's quantity is not listed
+reporter: EU27_2020
+eu_partner_aggregate: INT_EU27_2020  # EU-sourced
+non_eu_partner_aggregate: EXT_EU27_2020
+# Comext partner codes of the EU27 member states. Anything else with a 2-letter code
+# that does not start with Q (special codes) is a non-EU country.
+eu_members: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]

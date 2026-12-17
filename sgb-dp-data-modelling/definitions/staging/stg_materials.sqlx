@@ -1,0 +1,47 @@
+config {
+  type: "view",
+  schema: "staging",
+  name: "stg_materials",
+  description: "Cleansed SAP material master with English descriptions, stripped of CDC metadata",
+  assertions: {
+    uniqueKey: ["material_id"],
+    nonNull: ["material_id", "material_name"]
+  },
+  tags: ["staging", "sap", "materials"]
+}
+
+WITH mara_latest AS (
+  SELECT
+    matnr,
+    mtart,
+    matkl,
+    meins
+  FROM
+    ${ref("landing_sap", "mara")}
+  WHERE
+    is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY matnr ORDER BY recordstamp DESC) = 1
+),
+makt_latest AS (
+  SELECT
+    matnr,
+    maktx
+  FROM
+    ${ref("landing_sap", "makt")}
+  WHERE
+    spras = 'E'
+    AND is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY matnr, spras ORDER BY recordstamp DESC) = 1
+)
+SELECT
+  m.matnr AS material_id,
+  t.maktx AS material_name,
+  m.mtart AS material_type,
+  m.matkl AS material_group,
+  m.meins AS base_unit
+FROM
+  mara_latest AS m
+LEFT JOIN
+  makt_latest AS t
+  ON m.matnr = t.matnr
+

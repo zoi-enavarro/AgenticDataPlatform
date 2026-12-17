@@ -1,0 +1,108 @@
+# Manifest for sgb_deal_desk_agent. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check.
+schema_version: 2
+template_version: 1.4.0
+name: sgb_deal_desk_agent
+agent_id: GLB-GRP-OPS-DealDeskPrice
+display_name: sgb-deal-desk-agent
+description: "Negotiation preparation for lead buyers: price, volume and CBAM trends for an RFQ, with news risk, as charts and key messages. Does not calculate a price."
+placeholder_text: "RFQ-ID nennen, z. B. DRY-SGB-DE, für Preis-, Mengen- und CBAM-Trends..."
+starter_prompts:
+  - "Bereite die Verhandlung für RFQ DRY-SGB-DE vor: Preisentwicklung je Sorte der letzten zwei Jahre."
+  - "Show the allocated volume per supplier for DRY-SGB-DE over the last two years."
+  - "How will the CBAM cost per ton develop for China, South Korea and Japan until 2028?"
+owner: "Omar Safi"
+business_units: []
+department: "lead-buyers"
+
+tools:
+  own:
+    - select_output_language
+    - analyze_rfq
+    - analyze_price_drivers
+    - calculate_cbam_scenario
+    - assess_risk_level
+    - build_negotiation_view
+  mcp: []
+  google: []
+  apis: []
+  agents: []
+
+egress_hostnames:
+  - data-api.ecb.europa.eu
+  - api.frankfurter.dev
+  - taxation-customs.ec.europa.eu
+  - ec.europa.eu
+  - tdeurope.eu
+  - www.drewry.co.uk
+  - api.imf.org
+  - sdmx.oecd.org
+
+storage:
+  bucket: agents-sgb_deal_desk_agent-output
+  # Deal Desk overwrites store JSON objects in addition to reading them (requires objectUser vs default create+read).
+  roles:
+    - roles/storage.objectUser
+
+feedback:
+  dataset: agent_feedback
+
+# Named users who may read this agent's feedback rows (row access policy on the shared table).
+feedback_readers:
+  - extern.omar.safi@sgb-smit.group
+  - extern.daniel.rauser@sgb-smit.group
+  - rene.kuelheim@sgb-smit.group
+  - extern.philip.beyer@sgb-smit.group
+
+environments:
+  dev:
+    live:
+      engine: "46313628785180672"
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      # Agent and tools run under the connected user's OAuth token (shared Gemini Enterprise authorization).
+      user_authorization: true
+      # Served and registered as an A2A agent on Agent Runtime (A2UI screen in Gemini Enterprise).
+      a2a: true
+      listings: [dev]
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+  prod:
+    live:
+      # Empty on purpose: the first pipeline deploy creates the prod engine in ssg-prj-agents-prod and keeps its ID
+      # in gs://ssg-tf-state-agents-prod/agent-engines/sgb_deal_desk_agent/live.json. Never reuse the dev engine ID.
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      # Agent and tools run under the connected user's OAuth token (shared Gemini Enterprise authorization).
+      user_authorization: true
+      # Served and registered as an A2A agent on Agent Runtime (A2UI screen in Gemini Enterprise).
+      a2a: true
+      listings: [prod]
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.ivana.alen@sgb-smit.group
+        - extern.marina.surendra@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+        - florian.dorn@sgb-smit.group
+
+quality:
+  tool_trajectory_avg_score:
+    threshold: 0.9
+    match_type: IN_ORDER
+  rubric_based_final_response_quality_v1:
+    threshold: 0.7
+    rubrics: []
+    judge_model_options:
+      judge_model: gemini-3.8-flash
+      num_samples: 3
+
+eval:
+  ignore_tools:
+    # Standalone risk assessment helper not called as direct LLM tool in golden eval cases.
+    - assess_risk_level

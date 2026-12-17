@@ -1,0 +1,19 @@
+# Read by rules/periods.py and rules/rfq_analysis.py. Change values here, not in code.
+# Owner of these values: Florian (business owner, to be confirmed).
+
+# Review window: the current date minus this many years (workshop decision).
+lookback_years: 2
+# Key messages focus on the last N months of the window (workshop decision).
+key_message_months: 6
+
+# Delivery periods are shifted by one month: 2026Q1 means February to April (workshop decision).
+quarter_shift_months: 1
+
+# Supplier labels look like "Enpay, SK": the part after the comma is the country code.
+# Averages are simple means of one price per supplier (proposed; volume-weighted is the alternative).
+regions:
+  eu_countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+  china_countries: [CN]
+  # Left out of the EU and China averages (workshop decision). Still part of the "all suppliers" average.
+  excluded_from_region_averages: [TR]
+

@@ -1,0 +1,385 @@
+# pipelines/agent-delivery.yml
+# The sgb-dp-agents pipeline. The agents repository keeps only a short entry file (.azuredevops/azure-pipelines.yml)
+# that declares the "Run pipeline" fields and extends this template, so every stage lives in this repository.
+#
+#   Trunk-based mode (useDevelopBranch=false, autoDeployProdOnMain=true, prodReviewMode=advisory):
+#     - Working-branch push                     -> Stage 1 checks & unit tests only (zero deploys).
+#     - Pull request into main (Draft / Active) -> Stage 1 checks + advisory AI review, then the changed
+#                                                  agent auto-deploys to DEV and registers in the [DEV]
+#                                                  Gemini Enterprise app. PRs with no single deployable
+#                                                  agent change run checks only.
+#     - Push / merge to main                    -> Stage 1 checks, then `SyncDevInfra` applies per-agent
+#                                                  `agents/<name>/infra/` on DEV & reconciles engine IAM
+#                                                  (which PRs only planned), followed by gated PROD
+#                                                  deployment (`agentic-apps-prod` 4-eyes approval; no
+#                                                  redundant DEV runtime rebuild).
+#   Multi-branch mode (useDevelopBranch=true, ADR-023):
+#     - PR / push to develop -> auto-deploy to DEV; push to main -> gated PROD deployment.
+#   Manual run                                  -> agentName (or changed agent), environmentName (dev|prod),
+#                                                  slot; prod waits at `agentic-apps-prod` approval.
+#   Manual run, action=rollback / retire        -> repoints or decommissions the agent listing/engine.
+#
+# Parameters are passed from the entry file.
+parameters:
+  - name: agentName
+    type: string
+    default: ''
+  - name: environmentName
+    type: string
+    default: 'dev'
+  - name: slot
+    type: string
+    default: 'live'
+  - name: action
+    type: string
+    default: 'deploy'
+    values:
+      - deploy
+      - rollback
+      - retire
+  - name: rollbackEngine
+    type: string
+    default: 'none'
+  - name: retireEngine
+    type: string
+    default: 'none'
+  - name: adoEnvironment
+    type: string
+    default: ''
+  - name: ambiguousDeployTimeoutMinutes
+    type: number
+    default: 1440  # No-op since AB#57098 (ManualValidation@1 removed for dev PR previews); retained for caller compatibility.
+  - name: useDevelopBranch
+    type: boolean
+    default: false
+  - name: autoDeployProdOnMain
+    type: boolean
+    default: false
+  - name: devBranch
+    type: string
+    default: 'develop'
+  - name: devReviewMode
+    type: string
+    default: 'advisory'
+    values:
+      - off
+      - advisory
+      - mandatory
+  - name: prodReviewMode
+    type: string
+    default: 'mandatory'
+    values:
+      - off
+      - advisory
+      - mandatory
+
+stages:
+  - ${{ if eq(parameters.action, 'deploy') }}:
+    # ===================================================================
+    # STAGE 1: Repository checks (every run, including working branches & pull requests)
+    # ===================================================================
+    - stage: CheckAndTest
+      displayName: 'Checks and unit tests'
+      jobs:
+        - job: check_and_test
+          displayName: 'Skills, agents (standard shape + unit tests), tests of the repo and the pipeline scripts'
+          pool:
+            vmImage: 'ubuntu-26.04'
+          variables:
+            - group: 'vg-gcp-agents-dev'
+            - name: UV_PYTHON
+              value: '3.12'
+            - name: agentsRoot
+              value: $(Pipeline.Workspace)/s/sgb-dp-agents
+            - name: templatesRoot
+              value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+          steps:
+            - checkout: self
+              fetchDepth: 0
+              displayName: 'Checkout agents repository'
+            - checkout: templates
+              displayName: 'Checkout pipeline templates repository (the check scripts)'
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '3.12'
+              displayName: 'Use Python 3.12'
+            - script: pip install uv==0.9.28
+              displayName: 'Install uv'
+            - template: ../agents/install-terraform.yml
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check-skills
+              displayName: 'Check .agents/skills/ SKILL.md definitions and the .claude/skills symlink'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only layout --junit-xml "$(Agent.TempDirectory)/junit-check-layout.xml"
+              displayName: 'Check agent layout & placeholders'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only manifest --junit-xml "$(Agent.TempDirectory)/junit-check-manifest.xml"
+              displayName: 'Check agent.yaml manifest & quality thresholds (ADR-014 / ADR-017)'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only isolation --junit-xml "$(Agent.TempDirectory)/junit-check-isolation.xml"
+              displayName: 'Check environment isolation & Terraform validate'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only evals --junit-xml "$(Agent.TempDirectory)/junit-check-evals.xml"
+              displayName: 'Check evaluation sets, tool coverage & ADR-017 gate rules'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only governance --junit-xml "$(Agent.TempDirectory)/junit-check-governance.xml"
+              displayName: 'Check feedback telemetry (ADR-011), tool guardrails & OAuth user authorization (ADR-016)'
+            - script: python "$(templatesRoot)/agents/scripts/agent_check.py" --repo-root "$(agentsRoot)" check --all --only tests --junit-xml "$(Agent.TempDirectory)/junit-check-tests.xml"
+              displayName: 'Run per-agent unit tests & import check'
+            - script: |
+                set -euo pipefail
+                uv run --with pytest --with pyyaml --with python-docx --with pydantic python -m pytest -q tests "$(templatesRoot)/agents/scripts/test_pr_review_agent.py" --junitxml="$(Agent.TempDirectory)/junit-repo-tests.xml"
+                uv run --with pytest --with pyyaml --with pydantic python -m pytest -q "$(templatesRoot)/tests/test_agent_deploy_detect.py" "$(templatesRoot)/tests/test_agent_delivery_triggers.py" --junitxml="$(Agent.TempDirectory)/junit-template-detect-tests.xml"
+              workingDirectory: $(agentsRoot)
+              env:
+                SGB_PIPELINE_TEMPLATES: $(templatesRoot)
+              displayName: 'Unit tests (repo tooling and the pipeline scripts)'
+            - script: |
+                set -e
+                for lib in libs/sgb_agent_auth libs/sgb_agent_monitoring libs/sgb_agent_feedback; do
+                  if [ -d "$lib" ]; then (cd "$lib" && uv run pytest -q); fi
+                done
+              workingDirectory: $(agentsRoot)
+              displayName: 'Library unit tests'
+            - task: PublishTestResults@2
+              displayName: 'Publish check & unit test results to Tests tab'
+              condition: succeededOrFailed()
+              inputs:
+                testResultsFormat: 'JUnit'
+                testResultsFiles: '$(Agent.TempDirectory)/junit-*.xml'
+                mergeTestResults: true
+                testRunTitle: 'Agent Quality Gates & Unit Tests'
+            - template: steps/antigravity-pr-review.yml
+              parameters:
+                repoRoot: '$(agentsRoot)'
+                templatesRoot: '$(templatesRoot)'
+                devReviewMode: ${{ parameters.devReviewMode }}
+                prodReviewMode: ${{ parameters.prodReviewMode }}
+                devBranch: ${{ parameters.devBranch }}
+            - script: |
+                set -euo pipefail
+                NAME="${{ parameters.agentName }}"
+                if [ -n "$NAME" ]; then
+                  echo "##vso[task.setvariable variable=HasDeployableChange;isOutput=true]true"
+                else
+                  python "$(templatesRoot)/agents/scripts/agent_deploy.py" --repo-root "$(agentsRoot)" detect
+                fi
+              name: detect_target
+              displayName: 'Detect deployable agent change (HasDeployableChange)'
+
+    # ===================================================================
+    # STAGE 2: Deploy the agent and register it in the Gemini Enterprise app of the environment
+    # Trunk-based mode (useDevelopBranch=false, autoDeployProdOnMain=true, prodReviewMode=advisory — AB#57098):
+    #   - Working-branch push -> skipped (Stage 1 CI checks only)
+    #   - PR -> main          -> auto-deploy preview to dev when CheckAndTest succeeds & HasDeployableChange=true
+    #                            (advisory/off AI review never blocks; CLEAR_PASS required if prodReviewMode=mandatory)
+    #   - Push -> main        -> `SyncDevInfra` applies `agents/<name>/infra/` on dev & reconciles dev engine IAM,
+    #                            then `DeployAgent` queues gated prod (`agentic-apps-prod` 4-eyes approval)
+    #   - Manual run          -> honors parameters.environmentName (dev | prod)
+    # Multi-branch mode (useDevelopBranch=true — ADR-023 / AB#56503 / AB#57098):
+    #   - Working-branch push -> skipped (Stage 1 CI checks only)
+    #   - PR -> develop       -> auto-deploy preview to dev when CheckAndTest succeeds (CLEAR_PASS required if mandatory)
+    #   - PR -> main          -> skipped (mandatory prod review only, no dev preview deploy)
+    #   - Push -> develop     -> auto-deploy to dev (baseline)
+    #   - Push -> main        -> gated deploy to prod (`agentic-apps-prod` 4-eyes approval)
+    # ===================================================================
+    - ${{ if and(or(eq(parameters.useDevelopBranch, true), eq(parameters.autoDeployProdOnMain, true)), ne(variables['Build.Reason'], 'PullRequest'), ne(variables['Build.Reason'], 'Manual'), eq(variables['Build.SourceBranch'], 'refs/heads/main')) }}:
+      - ${{ if eq(parameters.useDevelopBranch, false) }}:
+        - stage: SyncDevInfra
+          displayName: 'Apply per-agent dev Terraform and reconcile IAM'
+          dependsOn: CheckAndTest
+          condition: >-
+            and(
+              succeeded(),
+              ne(variables['Build.Reason'], 'PullRequest'),
+              eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+              eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true')
+            )
+          jobs:
+            - deployment: sync_dev_infra
+              displayName: 'Apply per-agent Terraform & engine IAM on dev'
+              environment: 'agentic-apps-dev'
+              pool:
+                vmImage: 'ubuntu-26.04'
+              variables:
+                - group: 'vg-gcp-agents-dev'
+                - name: agentsRoot
+                  value: $(Pipeline.Workspace)/s/sgb-dp-agents
+                - name: deployScript
+                  value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py
+              strategy:
+                runOnce:
+                  deploy:
+                    steps:
+                      - checkout: self
+                        fetchDepth: 2
+                        displayName: 'Checkout agents repository (the agent)'
+                      - checkout: templates
+                        displayName: 'Checkout pipeline templates repository (the deploy script)'
+                      - task: UsePythonVersion@0
+                        inputs:
+                          versionSpec: '3.12'
+                        displayName: 'Use Python 3.12'
+                      - template: ../agents/install-terraform.yml
+                      - script: |
+                          set -euo pipefail
+                          if [ -n "${PARAM_AGENT_NAME}" ]; then
+                            printf '##vso[task.setvariable variable=AGENT]%s\n' "${PARAM_AGENT_NAME}"
+                            echo "##vso[task.setvariable variable=SKIP_DEPLOY]false"
+                          else
+                            python "$(deployScript)" --repo-root "$(agentsRoot)" detect
+                          fi
+                        displayName: 'Resolve the agent (agentName, or the agent this merge touches)'
+                        env:
+                          PARAM_AGENT_NAME: ${{ parameters.agentName }}
+                      - template: ../gcp/wif-auth.yml
+                        parameters:
+                          wifProvider: $(GCP_WIF_PROVIDER)
+                          serviceAccount: $(GCP_SERVICE_ACCOUNT)
+                          skipOnSkipDeploy: true
+                      - script: |
+                          set -euo pipefail
+                          pip install --quiet checkov==3.2.255
+                          INFRA="${AGENTS_ROOT}/agents/${TARGET_AGENT}/infra"
+                          if [ -d "${INFRA}" ]; then checkov -d "${INFRA}" --framework terraform --quiet; fi
+                        displayName: 'Checkov scan of the per-agent Terraform (dev)'
+                        condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+                        env:
+                          AGENTS_ROOT: $(agentsRoot)
+                          TARGET_AGENT: $(AGENT)
+                      - script: |
+                          set -euo pipefail
+                          python "${DEPLOY_SCRIPT}" --repo-root "${AGENTS_ROOT}" infra "${TARGET_AGENT}" --env dev --slot "${SLOT_NAME}" --reconcile-iam --run
+                        displayName: 'Per-agent Terraform: apply on merge & reconcile dev engine IAM'
+                        condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+                        env:
+                          DEPLOY_SCRIPT: $(deployScript)
+                          AGENTS_ROOT: $(agentsRoot)
+                          TARGET_AGENT: $(AGENT)
+                          SLOT_NAME: ${{ parameters.slot }}
+      - stage: DeployAgent
+        displayName: 'Deploy to prod and register in Gemini Enterprise'
+        ${{ if eq(parameters.useDevelopBranch, false) }}:
+          dependsOn:
+            - CheckAndTest
+            - SyncDevInfra
+        ${{ else }}:
+          dependsOn: CheckAndTest
+        condition: >-
+          and(
+            succeeded(),
+            ne(variables['Build.Reason'], 'PullRequest'),
+            eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+            eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true')
+          )
+        jobs:
+          - template: ../agents/deploy.yml
+            parameters:
+              agentName: ${{ parameters.agentName }}
+              environmentName: 'prod'
+              slot: ${{ parameters.slot }}
+              variableGroup: 'vg-gcp-agents-prod'
+              adoEnvironment: ${{ coalesce(parameters.adoEnvironment, 'agentic-apps-prod') }}
+              agentsRepo: 'self'
+              scriptsRepo: 'templates'
+    - ${{ else }}:
+      - stage: DeployAgent
+        displayName: 'Deploy to ${{ parameters.environmentName }} and register in Gemini Enterprise'
+        dependsOn: CheckAndTest
+        ${{ if eq(parameters.useDevelopBranch, true) }}:
+          condition: >-
+            and(
+              succeeded(),
+              or(
+                and(
+                  ne(variables['Build.Reason'], 'PullRequest'),
+                  ne(variables['Build.Reason'], 'Manual'),
+                  eq(variables['Build.SourceBranch'], 'refs/heads/${{ parameters.devBranch }}')
+                ),
+                and(
+                  eq(variables['Build.Reason'], 'PullRequest'),
+                  eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/${{ parameters.devBranch }}'),
+                  eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true'),
+                  ne(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'SKIPPED_SUPERSEDED'),
+                  or(
+                    ne('${{ parameters.devReviewMode }}', 'mandatory'),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'CLEAR_PASS')
+                  )
+                ),
+                eq(variables['Build.Reason'], 'Manual')
+              )
+            )
+        ${{ else }}:
+          condition: >-
+            and(
+              succeeded(),
+              or(
+                and(
+                  eq('${{ parameters.environmentName }}', 'dev'),
+                  ne(variables['Build.Reason'], 'PullRequest'),
+                  ne(variables['Build.Reason'], 'Manual'),
+                  eq(variables['Build.SourceBranch'], 'refs/heads/main')
+                ),
+                and(
+                  eq('${{ parameters.environmentName }}', 'dev'),
+                  eq(variables['Build.Reason'], 'PullRequest'),
+                  eq(dependencies.CheckAndTest.outputs['check_and_test.detect_target.HasDeployableChange'], 'true'),
+                  ne(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'SKIPPED_SUPERSEDED'),
+                  or(
+                    and(
+                      eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/${{ parameters.devBranch }}'),
+                      ne('${{ parameters.devReviewMode }}', 'mandatory')
+                    ),
+                    and(
+                      ne(variables['System.PullRequest.TargetBranch'], 'refs/heads/${{ parameters.devBranch }}'),
+                      ne('${{ parameters.prodReviewMode }}', 'mandatory')
+                    ),
+                    eq(dependencies.CheckAndTest.outputs['check_and_test.pr_review.ReviewVerdict'], 'CLEAR_PASS')
+                  )
+                ),
+                eq(variables['Build.Reason'], 'Manual')
+              )
+            )
+        jobs:
+          - template: ../agents/deploy.yml
+            parameters:
+              agentName: ${{ parameters.agentName }}
+              environmentName: ${{ parameters.environmentName }}
+              slot: ${{ parameters.slot }}
+              variableGroup: 'vg-gcp-agents-${{ parameters.environmentName }}'
+              adoEnvironment: ${{ coalesce(parameters.adoEnvironment, format('agentic-apps-{0}', parameters.environmentName)) }}
+              agentsRepo: 'self'
+              scriptsRepo: 'templates'
+
+  # ===================================================================
+  # Manual rollback: point the listing back at an earlier engine
+  # ===================================================================
+  - ${{ if eq(parameters.action, 'rollback') }}:
+    - stage: RollbackAgent
+      displayName: 'Roll back ${{ parameters.agentName }} on ${{ parameters.environmentName }}'
+      # Manual runs only, like prod deploys. A missing engine ID fails the run in rollback.yml before the approval.
+      condition: eq(variables['Build.Reason'], 'Manual')
+      jobs:
+        - template: ../agents/rollback.yml
+          parameters:
+            agentName: ${{ parameters.agentName }}
+            environmentName: ${{ parameters.environmentName }}
+            slot: ${{ parameters.slot }}
+            rollbackEngine: ${{ parameters.rollbackEngine }}
+            variableGroup: 'vg-gcp-agents-${{ parameters.environmentName }}'
+            adoEnvironment: ${{ coalesce(parameters.adoEnvironment, format('agentic-apps-{0}', parameters.environmentName)) }}
+            agentsRepo: 'self'
+            scriptsRepo: 'templates'
+
+  # ===================================================================
+  # Manual retire: delete listing, Reasoning Engine, and GCS state
+  # ===================================================================
+  - ${{ if eq(parameters.action, 'retire') }}:
+    - stage: RetireAgent
+      displayName: 'Retire ${{ parameters.agentName }} from ${{ parameters.environmentName }}'
+      condition: eq(variables['Build.Reason'], 'Manual')
+      jobs:
+        - template: ../agents/retire.yml
+          parameters:
+            agentName: ${{ parameters.agentName }}
+            environmentName: ${{ parameters.environmentName }}
+            slot: ${{ parameters.slot }}
+            retireEngine: ${{ parameters.retireEngine }}
+            variableGroup: 'vg-gcp-agents-${{ parameters.environmentName }}'
+            adoEnvironment: ${{ coalesce(parameters.adoEnvironment, format('agentic-apps-{0}', parameters.environmentName)) }}
+            agentsRepo: 'self'
+            scriptsRepo: 'templates'

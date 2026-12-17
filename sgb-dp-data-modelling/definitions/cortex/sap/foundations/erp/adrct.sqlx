@@ -1,0 +1,58 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "adrct",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "nation",
+  "addrnumber",
+  "date_from",
+  "client",
+  "langu"
+],
+  columns: [
+  "client",
+  "addrnumber",
+  "date_from",
+  "nation",
+  "langu",
+  "remark",
+  "dataaging",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Address Texts (Business Address Services)",
+  column_descriptions: {
+  "addrnumber": "Address Number",
+  "client": "Client (Mandant)",
+  "dataaging": "Dataaging",
+  "date_from": "From",
+  "is_deleted": "Is Deleted",
+  "langu": "Language Key",
+  "nation": "Address Version",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "remark": "Notes"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "adrct")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

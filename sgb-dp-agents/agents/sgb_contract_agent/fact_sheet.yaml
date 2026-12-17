@@ -1,0 +1,108 @@
+schema_version: 1.0.0
+agent_name: sgb_contract_agent
+corporate_id: GLB-GRP-LEGAL-ContractReview
+display_name: SGB Contract Review Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Autonomous Multi-Stage Contract Analysis & FIDIC/VOB Deviation Scoring
+  version: 2.1.0
+  last_updated: "2026-12-04"
+  classification: Confidential
+
+section_1_executive_summary:
+  problem_statement: >
+    Manual review of complex transformer supply agreements, customer terms, and tender checklists
+    across DT, PT, and LPT requires up to 8 hours per contract. Inconsistent clause interpretations,
+    hidden liquidated damages penalties, and bottlenecked legal capacity delay tender submissions
+    and expose SGB-SMIT to unhedged commercial liability.
+  business_solution: >
+    The SGB Contract Review Agent automates multi-stage clause extraction, benchmarks draft terms
+    against SGB standard sales terms (SGB-AGB-DE/INT) and FIDIC/VOB frameworks, generates redline
+    deviation matrices with traffic-light risk scoring, and drafts negotiation counter-wordings while
+    guaranteeing mandatory human legal officer approval.
+  value_kpis:
+    - metric: "75% Faster"
+      label: "Review Turnaround (Target)"
+      description: "Target: 75% faster review cycle times (Baseline: SGB Legal & Procurement business case)."
+    - metric: "100% Audit"
+      label: "Deviation Accuracy (Target)"
+      description: "Target: 100% clause comparison precision against SGB Standard Contracting Guidelines (Target)."
+    - metric: "> 1,200 hrs"
+      label: "Annual Legal Capacity (Target)"
+      description: "Target: > 1,200 annual hours saved across standard non-disclosure and procurement reviews (Business Case Target)."
+
+section_2_capabilities:
+  target_personas:
+    - Sales & Tender Engineers (DT, PT, LPT)
+    - Commercial Bidding & Project Managers
+    - Group Legal Counsel & Compliance Officers
+  scenarios:
+    - stage: "Stage 1: Tender & LPT Specs Ingestion"
+      trigger: "Receipt of tender specs, customer contract drafts, or FIDIC/VOB tender dossiers (PDF/DOCX)"
+      outcome: "Clause extraction for Liquidated Damages, Warranty/DLP, and deviation matrix against SGB-AGB-DE/INT"
+    - stage: "Stage 2: Redline & Counter-Wording"
+      trigger: "Negotiation round with customer revised redline draft or conflicting commercial conditions"
+      outcome: "Automated clause diff analysis, concession tracking, and suggested fallback counter-wordings"
+    - stage: "Stage 3: Pre-Signing Governance Gate"
+      trigger: "Execution-ready contract draft submitted prior to executive management signature"
+      outcome: "Final compliance verification matrix, liability cap audit, and executive sign-off summary report"
+  input_artifacts:
+    - "Customer Tender Dossiers & LPT Supply Agreements (PDF, DOCX)"
+    - "SGB Standard Sales Terms (SGB-AGB-DE, SGB-AGB-INT)"
+    - "FIDIC (Yellow/Silver Book) & VOB/B Standard Contract Frameworks"
+    - "Prior Iteration Redlines & Word Review Reports (.docx)"
+  output_deliverables:
+    - "Contract Deviation Matrix & Risk Scorecard (.docx)"
+    - "Negotiation Counter-Wording & Fallback Proposals (.docx)"
+    - "Pre-Signing Executive Compliance Sign-off Summary (.docx)"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Secure Document Ingestion"
+      actor: "Tender Engineer"
+      action: "Uploads tender PDF/DOCX to Gemini Enterprise, selecting BU (DT/PT/LPT) and jurisdiction."
+    - step: 2
+      title: "Clause Extraction & Risk Scoring"
+      actor: "Contract Review Agent"
+      action: "Extracts LD, warranty, and liability terms; benchmarks against SGB-AGB and FIDIC standards."
+    - step: 3
+      title: "Interactive Review & Counter-Drafting"
+      actor: "Legal Counsel"
+      action: "Inspects flagged high-risk clauses in chat, adjusts risk scores, and requests counter-clauses."
+    - step: 4
+      title: "Executive Report Compilation"
+      actor: "MCP Document Service"
+      action: "Compiles SGB-branded Word reports with redline tables; stores artifacts in encrypted EU GCS."
+  human_in_the_loop_guarantee: >
+    MANDATORY HUMAN CONTROL: The Agent functions strictly as an analytical co-pilot.
+    It possesses zero autonomous contract execution or signing authority. All generated reports,
+    suggested counter-wording, and risk ratings must be validated and authorized by an
+    empowered SGB-SMIT commercial manager or legal counsel prior to external transmission.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100% EU Data Residency"
+    detail: "BigQuery multi-region EU and Cloud Run / Reasoning Engine in europe-west1 (Belgium). Zero data transit to US."
+  zero_training:
+    title: "Zero Model Training Guarantee"
+    detail: "Commercial enterprise agreement guarantees customer contracts, queries, and outputs are never retained for model training."
+  access_control:
+    title: "Entra ID Role-Based Access"
+    detail: "Authenticated via corporate SSO. Access is restricted to named individual users declared in agent.yaml per ADR-014."
+  audit_trail:
+    title: "Immutable BigQuery Telemetry & FinOps Attribution"
+    detail: "Transactions, telemetry, and ratings log to agent_feedback.sgb_agent_feedback (RLS via feedback_readers). Vertex AI calls carry FinOps labels via sgb_agent_monitoring (adk_agent_name, environment, workload: development/evaluation/production, team, cost_center; sgb_contract_agent_eval for adk eval)."
+
+section_5_governance:
+  business_owner:
+    name: "Bernhard Kühn"
+    title: "Head of Legal & Compliance"
+    email: "bernhard.kuehn@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "https://gemini.google.com/enterprise/sgb-smit/agents/sgb-contract-agent"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

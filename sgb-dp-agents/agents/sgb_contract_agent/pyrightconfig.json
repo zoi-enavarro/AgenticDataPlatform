@@ -1,0 +1,8 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "include": ["sgb_contract_agent", "scripts", "tests", "docx-templater-mcp"],
+  "exclude": [".venv", "**/node_modules"],
+  "extraPaths": ["docx-templater-mcp/src"]
+}

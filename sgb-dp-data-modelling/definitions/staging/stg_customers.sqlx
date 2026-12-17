@@ -1,0 +1,36 @@
+config {
+  type: "view",
+  schema: "staging",
+  name: "stg_customers",
+  description: "Cleansed SAP customer master data, standardized and stripped of CDC metadata",
+  assertions: {
+    uniqueKey: ["customer_id"],
+    nonNull: ["customer_id", "customer_name"]
+  },
+  tags: ["staging", "sap", "customers"]
+}
+
+WITH kna1_latest AS (
+  SELECT
+    kunnr,
+    name1,
+    land1,
+    ort01,
+    regio,
+    erdat
+  FROM
+    ${ref("landing_sap", "kna1")}
+  WHERE
+    is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY kunnr ORDER BY recordstamp DESC) = 1
+)
+SELECT
+  kunnr AS customer_id,
+  name1 AS customer_name,
+  land1 AS country_code,
+  ort01 AS city,
+  regio AS region,
+  COALESCE(SAFE_CAST(erdat AS DATE), SAFE.PARSE_DATE('%Y%m%d', CAST(erdat AS STRING))) AS created_date
+FROM
+  kna1_latest
+

@@ -1,0 +1,105 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t093c",
+  tags: ["sap", "foundation", "finance", "sap_fi", "hourly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "bukrs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "bukrs",
+  "bukrsn",
+  "periv",
+  "monmit",
+  "xrumpf",
+  "datum",
+  "afapl",
+  "vrmafb",
+  "bkrakt",
+  "xrebuw",
+  "xanueb",
+  "lgjahr",
+  "afblrt",
+  "xvrsku",
+  "mwskzva",
+  "mwskzaa",
+  "kzrbwb",
+  "aprof",
+  "ttech",
+  "tkund",
+  "xanle",
+  "varbzd",
+  "j_1aaoffcl",
+  "xzorg",
+  "aperblrt",
+  "xnoskonto",
+  "xdfyv",
+  "revdmeth",
+  "ldtblrt",
+  "ldt_wo_afa",
+  "xlocked",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Company Code Settings for Asset Accounting",
+  column_descriptions: {
+  "afapl": "Chart of Dependent",
+  "afblrt": "Document Type Dependent Pstng",
+  "aperblrt": "Document.Type Apc Posting",
+  "aprof": "Settlement Profile",
+  "bkrakt": "Across Controlling.Codes",
+  "bukrs": "Company Code",
+  "bukrsn": "Cocode Number Alloc",
+  "datum": "Transfer Date",
+  "is_deleted": "Is Deleted",
+  "j_1aaoffcl": "Official Document Class",
+  "kzrbwb": "Post Net Book Value",
+  "ldt_wo_afa": "Suppress Depreciation Calculation",
+  "ldtblrt": "Document Type",
+  "lgjahr": "Highest Open F.Year",
+  "mandt": "Client",
+  "monmit": "Start 2Nd Half Month",
+  "mwskzaa": "Output Tax Code - Tax-Exempt",
+  "mwskzva": "Input Tax Code - Input Tax Exempt",
+  "operation_flag": "Operation Flag",
+  "periv": "Fiscal Year Variant",
+  "recordstamp": "Recordstamp",
+  "revdmeth": "Revenue Dist",
+  "tkund": "Retent.Per (Cust.Spec.)",
+  "ttech": "Ret.Per (Technical)",
+  "varbzd": "Variant for Detrm Value Date",
+  "vrmafb": "Net Worth Tax",
+  "xanle": "Proof of Origin with Original Li",
+  "xanueb": "Status Company Code",
+  "xdfyv": "Different Fiscal Year Variants",
+  "xlocked": "Company Code Locked",
+  "xnoskonto": "Number Cash Discount",
+  "xrebuw": "Enter Net Book Value",
+  "xrumpf": "Shortened Fiscal Yr",
+  "xvrsku": "Xvrsku",
+  "xzorg": "Time-Independent Organiz Units"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t093c")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

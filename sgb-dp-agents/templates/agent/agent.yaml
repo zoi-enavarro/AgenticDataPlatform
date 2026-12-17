@@ -1,0 +1,51 @@
+# Manifest for {{name}}. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check. Background: sgb-dp-platform ADR-012.
+schema_version: 2
+template_version: {{template_version}}
+name: {{name}}
+display_name: {{display_name}}
+description: "{{title}}."
+owner: ""  # who maintains the agent: a named person or team (any text; no groups)
+business_units: []
+department: ""
+
+tools:
+  own:
+    - select_output_language
+  mcp: []
+  google: []
+  apis: []
+  agents: []
+
+egress_hostnames: []
+
+storage:
+  bucket: agents-{{name}}-output
+
+feedback:
+  dataset: agent_feedback
+
+# Who may read this agent's feedback and telemetry rows in BigQuery (agent_feedback.v_feedback, v_interactions):
+# named developers, one @sgb-smit.group email each. No groups. The pipeline turns this list into a BigQuery row
+# access policy on the one shared feedback table (agent_name = this agent). Empty = nobody sees the rows.
+feedback_readers: []
+
+environments:
+  dev:
+    live:
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      listings: [dev]
+      # true = agent and tools run under the connected user's OAuth token through the platform's shared
+      # Gemini Enterprise authorization (ADR-016).
+      user_authorization: true
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+  prod: {}
+
+quality:
+  tool_trajectory_avg_score: 0.9
+  response_match_score: 0.7

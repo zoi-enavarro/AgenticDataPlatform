@@ -1,0 +1,69 @@
+# The sgb-dp-mcp pipeline (Pipeline 147): builds, scans, deploys, probes, and registers
+# FastMCP / Cloud Run v2 services and manages revision rollbacks.
+# This file only declares the "Run pipeline" fields and extends the canonical pipeline
+# in sgb-dp-pipeline-templates (pipelines/mcp-delivery.yml), together with mcp/scripts/.
+#
+# Runs:
+#   - on every pull request into main: the repo's Build Validation branch policy queues this pipeline.
+#     Stage 1 (CheckAndTest) runs always; if the PR changed a service under mcp/<name>/, it is built,
+#     Trivy-scanned, deployed to Cloud Run DEV, health-probed, and contract-tested.
+#   - on a push to main that changes mcp/, libs/, infra/, tasks.py, or this file: the same, for the merged change.
+#   - by hand (Run pipeline): pick the fields below. prod runs only by hand and waits for the `agentic-apps-prod` approval.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - mcp/**
+      - libs/**
+      - infra/**
+      - tasks.py
+      - .azuredevops/azure-pipelines.yml
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - '*'
+
+parameters:
+  - name: mcpName
+    displayName: 'MCP service folder under mcp/ (empty = auto-detect from git diff)'
+    type: string
+    default: ''
+  - name: environmentName
+    displayName: 'Target Environment (dev = auto-deploy; prod = requires agentic-apps-prod approval)'
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - prod
+  - name: action
+    displayName: 'Pipeline Action (deploy or rollback)'
+    type: string
+    default: 'deploy'
+    values:
+      - deploy
+      - rollback
+  - name: rollbackRevision
+    displayName: 'Cloud Run Revision Name (required when action = rollback)'
+    type: string
+    default: ''
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.4.4
+
+extends:
+  template: pipelines/mcp-delivery.yml@templates
+  parameters:
+    mcpName: ${{ parameters.mcpName }}
+    environmentName: ${{ parameters.environmentName }}
+    action: ${{ parameters.action }}
+    rollbackRevision: ${{ parameters.rollbackRevision }}

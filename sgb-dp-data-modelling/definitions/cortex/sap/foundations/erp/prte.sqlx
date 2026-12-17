@@ -1,0 +1,103 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "prte",
+  tags: ["sap", "foundation", "finance", "sap_ps", "hourly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "posnr",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "posnr",
+  "psphi",
+  "pstrt",
+  "estrt",
+  "istrt",
+  "pende",
+  "eende",
+  "iende",
+  "pdaur",
+  "edaur",
+  "idaur",
+  "peinh",
+  "eeinh",
+  "ieinh",
+  "flgvg",
+  "flgew",
+  "flgem",
+  "flgvm",
+  "flgim",
+  "flgvi",
+  "pstrm",
+  "petrm",
+  "estrm",
+  "eetrm",
+  "vistr",
+  "viend",
+  "pstrs",
+  "petrf",
+  "estrs",
+  "eetrf",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Scheduling Data for Project Item",
+  column_descriptions: {
+  "edaur": "Forecasted Duration",
+  "eeinh": "Forecast Duration Unit",
+  "eende": "Forecast Finish",
+  "eetrf": "Eetrf",
+  "eetrm": "Eetrm",
+  "estrm": "Estrm",
+  "estrs": "Estrs",
+  "estrt": "Forecast Start",
+  "flgem": "Flgem",
+  "flgew": "Flgew",
+  "flgim": "Flgim",
+  "flgvg": "Flgvg",
+  "flgvi": "Flgvi",
+  "flgvm": "Flgvm",
+  "idaur": "Actual Duration",
+  "ieinh": "Actual Duration Unit",
+  "iende": "Actual Finish",
+  "is_deleted": "Is Deleted",
+  "istrt": "Actual Start",
+  "mandt": "Client",
+  "operation_flag": "Operation Flag",
+  "pdaur": "Basic Dates Duration",
+  "peinh": "Basic Duration Unit",
+  "pende": "Scheduled Finish Date",
+  "petrf": "Petrf",
+  "petrm": "Petrm",
+  "posnr": "Internal Number",
+  "psphi": "Project Definition Number",
+  "pstrm": "Pstrm",
+  "pstrs": "Pstrs",
+  "pstrt": "Scheduled Start Date",
+  "recordstamp": "Recordstamp",
+  "viend": "Viend",
+  "vistr": "Vistr"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "prte")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_ps"
+}
+})}

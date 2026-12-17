@@ -1,0 +1,62 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "setnode",
+  tags: ["sap", "foundation", "finance", "sap_co", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "setclass",
+  "subclass",
+  "setname",
+  "lineid",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "setclass",
+  "subclass",
+  "setname",
+  "lineid",
+  "subsetcls",
+  "subsetscls",
+  "subsetname",
+  "seqnr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Lower-Level Sets in Sets",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "lineid": "Set Line",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "seqnr": "Set Line",
+  "setclass": "Set Class",
+  "setname": "Set Name",
+  "subclass": "Organizational Unit",
+  "subsetcls": "Subset Class",
+  "subsetname": "Subset Id",
+  "subsetscls": "Subset Subclass"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "setnode")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

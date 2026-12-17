@@ -1,0 +1,54 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "jest",
+  tags: ["sap", "foundation", "finance", "sap_co", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "objnr",
+  "stat",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "objnr",
+  "stat",
+  "inact",
+  "chgnr",
+  "dataaging",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Individual Object Status",
+  column_descriptions: {
+  "chgnr": "Change Number",
+  "dataaging": "Dataaging",
+  "inact": "Status Inactive",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "objnr": "Object Number",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "stat": "Status"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "jest")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

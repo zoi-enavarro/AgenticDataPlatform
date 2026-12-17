@@ -1,0 +1,191 @@
+# Declarative reconciliation policy for SGB Distribution Transformers (DT, Neumark).
+# Read by sgb_order_confirmation_agent/rules/ — never hardcode these thresholds in prompts.
+
+business_unit: "DT"
+site: "SGB Neumark (Sächsisch-Bayerische Starkstrom-Gerätebau GmbH)"
+default_language: "de"
+supported_languages:
+  - "de"
+  - "en"
+
+primary_source_paths:
+  - "Ablage_Angebotsordner"
+  - "AICircle/OC-Agent/Ablage_Angebotsordner"
+  - "/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  - "https://sgbsmit-my.sharepoint.com/:f:/r/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+
+onedrive_roots:
+  - "Ablage_Angebotsordner"
+  - "AICircle/OC-Agent/Ablage_Angebotsordner"
+  - "/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  - "OC_Sales_Tino_DT_Data"
+  - "Order Confirmation_Sales_DT_Data"
+  - "Order Confirmation_Sales_DT_Data/Test Data - DT"
+  - "AICircle/OC-Agent"
+
+# Target incoming offer and future data repository (Andreas Gross / AICircle)
+target_repository:
+  name: "Ablage_Angebotsordner"
+  folder_name: "Ablage_Angebotsordner"
+  server_relative_path: "/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  onedrive_relative_path: "AICircle/OC-Agent/Ablage_Angebotsordner"
+  web_url: "https://sgbsmit-my.sharepoint.com/:f:/r/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  owner: "Andreas Gross (grossa@sgb-trafo.de)"
+  purpose: "Primary repository for future incoming customer offers, purchase orders, and project files."
+
+# Project folder matching configuration for offer and order subfolders
+project_folder_matching:
+  enabled: true
+  primary_parent_folder: "Ablage_Angebotsordner"
+  server_relative_path: "/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  sharepoint_web_url: "https://sgbsmit-my.sharepoint.com/:f:/r/personal/grossa_sgb-trafo_de/Documents/AICircle/OC-Agent/Ablage_Angebotsordner"
+  patterns:
+    - "{id}"                     # e.g. "110013305", "212074122"
+    - "{id}-*"                   # e.g. "110013305-OVAG", "212074122-Westnetz"
+    - "{id}_*"                   # e.g. "110013305_OVAG", "212074122_Westnetz"
+    - "*{id}*"                   # e.g. "Angebot_110013305_OVAG"
+
+# Discovery and classification are strictly folder-agnostic and content-driven.
+# Documents are discovered via full-text search across the user's OneDrive / SharePoint
+# and classified by intrinsic semantic signals (issuer vs recipient, layout tokens, document titles).
+# Historic folder roots and subfolders are retained solely as optional lookup hints / fallbacks.
+discovery_strategy:
+  primary: "search_by_identifier"  # Graph search on target SAP order ID (212xxxxxx), offer ID (1100xxxxx), or PO number
+  fallback: "folder_traversal"      # Path inspection if user explicitly provides a folder path or hint
+  supported_search_identifiers:
+    - "sap_order_id"       # 9-digit SAP Sales Order (212\d{6})
+    - "quote_reference"    # 9-digit SGB Quotation / Offer ID (1100\d{5})
+    - "customer_po_number" # Customer Purchase Order / Beauftragung (e.g. BES\d+, 4500\d+)
+
+noise_filtering:
+  temp_lock_patterns: ["~$*", ".~lock.*", "._*", "*.tmp"]
+  pruned_binary_extensions: [".dwg", ".dxf", ".step", ".stp", ".igs", ".zip", ".exe", ".tar", ".gz", ".7z", ".rar", ".iso", ".bin"]
+  unrelated_document_rejection: true
+
+version_disambiguation:
+  prefer_final_over_draft: true
+  status_priority:
+    - "final"
+    - "unterschrieben"
+    - "signed"
+    - "freigegeben"
+    - "revised"
+    - "amended"
+    - "draft"
+    - "entwurf"
+    - "vorab"
+
+# Ingestion & document classification is content-driven per SPEC-DOC-INFER-001.
+# Legacy subfolders are retained as secondary hints for backwards compatibility only.
+folder_scope:
+  # Auftragsordner (Manufacturing / Execution Phase)
+  allowed_subfolders:
+    - "01_Bestellung"
+    - "03_Auftragsbestätigung"
+    - "06_Schriftverkehr"
+  ignored_subfolders:
+    - "02_Werksaufträge"
+    - "04_Dokumentationen"
+    - "05_Lieferscheine und Rechnungen"
+  # Angebotsordner (Tender / Pre-Sales Phase)
+  offer_subfolders:
+    allowed:
+      - "010 Anfragedokumente"
+      - "020 Bearbeitung NTV"
+      - "030 Dokumente an Kunden"
+      - "060 Vertragscheckliste"
+    ignored:
+      - "040 Lieferantenangebote"
+      - "050 Technische Auslegung"
+  allowed_root_basenames:
+    - "Übersicht.docx"
+    - "Übersicht.odt"
+  temp_lock_prefixes:
+    - "~$"
+    - ".~lock."
+
+precedence_hierarchy:
+  po_priority_order:
+    - "schriftverkehr_override"
+    - "po_amendment"
+    - "internal_sales_release"
+    - "initial_po"
+  ab_priority_order:
+    - "ab_amendment"
+    - "initial_ab"
+  storno_markers:
+    - "STORNO"
+    - "Stornierung"
+    - "storniert"
+  amendment_markers:
+    - "Änderung"
+    - "Bestelländerung"
+    - "Preisanpassung"
+    - "Lieferterminverschiebung"
+
+tolerances:
+  price_tolerance_eur: 0.0
+  quantity_tolerance: 0
+  weight_tolerance_pct: 10.0
+  dimension_tolerance_pct: 10.0
+  primary_voltage_tolerance_kv: 0.001
+  secondary_voltage_tolerance_v: 0.1
+  uk_tolerance_percent: 0.01
+  delivery_date_mode: "iso_calendar_week"
+
+sgb_baseline_clauses:
+  orgalime:
+    - "Orgalime S 2014"
+    - "Orgalim S"
+    - "Orgalime S 2022"
+    - "ALLGEMEINE BEDINGUNGEN FÜR DIE LIEFERUNG VON MECHANISCHEN, ELEKTRISCHEN UND ELEKTRONISCHEN ERZEUGNISSEN"
+  cbam:
+    - "CBAM"
+    - "Carbon Border Adjustment Mechanism"
+    - "CO2-Grenzausgleich"
+  liability_cap:
+    - "Haftungshöchstgrenze"
+    - "Ausschluss indirekter Schäden"
+    - "Folgeschäden"
+  software_clause:
+    - "Softwareklausel"
+    - "Nutzungsrecht an Software"
+
+customer_tc_triggers:
+  - "Allgemeine Einkaufsbedingungen"
+  - "AEB"
+  - "AGB des Bestellers"
+  - "Einkaufsbedingungen"
+  - "Abwehrklausel"
+  - "ZVEI"
+  - "Allgemeinen Lieferbedingungen für Erzeugnisse und Leistungen der deutschen Elektroindustrie"
+
+escalation_categories:
+  MATCH:
+    severity: "GREEN"
+    label_de: "Übereinstimmung"
+    owner: "Keine Aktion"
+  WITHIN_TOLERANCE:
+    severity: "YELLOW"
+    label_de: "Innerhalb technischer Toleranz (±10 %)"
+    owner: "Sachbearbeitung / Technik (Info)"
+  SGB_BASELINE_ALLOWED:
+    severity: "GREEN"
+    label_de: "Zulässige SGB-Standardklausel (Orgalime S / CBAM)"
+    owner: "Keine Aktion"
+  SAP_CORRECTION_REQUIRED:
+    severity: "RED"
+    label_de: "SAP-Korrektur durch Auftragsabwicklung erforderlich"
+    owner: "Auftragsabwicklung (Order Execution)"
+  SALES_CLARIFICATION_REQUIRED:
+    severity: "RED"
+    label_de: "Vertriebsklärung mit Kunden erforderlich"
+    owner: "Vertrieb (Sales)"
+  LEGAL_BATTLE_OF_FORMS:
+    severity: "YELLOW"
+    label_de: "AGB-Kollision (Kunden-AEB/ZVEI vs. SGB Orgalime S)"
+    owner: "Vertrieb / Recht (Hinweis)"
+  CONTAMINATION_QUARANTINED:
+    severity: "RED"
+    label_de: "Fremdbeleg / Ordner-Kontamination isoliert"
+    owner: "Auftragsabwicklung (Ordnerbereinigung)"

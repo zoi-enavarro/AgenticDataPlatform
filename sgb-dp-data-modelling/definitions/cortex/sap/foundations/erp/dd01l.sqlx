@@ -1,0 +1,102 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "dd01l",
+  tags: ["sap", "foundation", "it", "sap_basis", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "as4local",
+  "domname",
+  "as4vers"
+],
+  columns: [
+  "domname",
+  "as4local",
+  "as4vers",
+  "datatype",
+  "leng",
+  "outputlen",
+  "decimals",
+  "lowercase",
+  "signflag",
+  "langflag",
+  "valexi",
+  "entitytab",
+  "convexit",
+  "mask",
+  "masklen",
+  "actflag",
+  "applclass",
+  "authclass",
+  "as4user",
+  "as4date",
+  "as4time",
+  "dommaster",
+  "reservedom",
+  "domglobal",
+  "appendname",
+  "appexist",
+  "proxytype",
+  "outputstyle",
+  "ampmformat",
+  "abap_language_version",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: false,
+  table_description: "Domains",
+  column_descriptions: {
+  "abap_language_version": "Abap Language Version",
+  "actflag": "Activation Flag",
+  "ampmformat": "Am/Pm Time Format Supported",
+  "appendname": "Domain Name",
+  "appexist": "Appendexists",
+  "applclass": "Application Class",
+  "as4date": "Date",
+  "as4local": "Activation Status",
+  "as4time": "Time",
+  "as4user": "Last Changed by",
+  "as4vers": "Version",
+  "authclass": "Activation Type",
+  "convexit": "Conversion Routine",
+  "datatype": "Data Type",
+  "decimals": "Decimal Places",
+  "domglobal": "Object Not Global",
+  "dommaster": "Original Language",
+  "domname": "Domain Name",
+  "entitytab": "Value Table",
+  "is_deleted": "Is Deleted",
+  "langflag": "Lang.-Dependent Values",
+  "leng": "Number of Characters",
+  "lowercase": "Lowercase Letters",
+  "mask": "Template",
+  "masklen": "Template Length",
+  "operation_flag": "Operation Flag",
+  "outputlen": "Output Length",
+  "outputstyle": "Output",
+  "proxytype": "Proxy Usage",
+  "recordstamp": "Recordstamp",
+  "reservedom": "Reserveflag",
+  "signflag": "Sign",
+  "valexi": "Fixed Values Exist"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "dd01l")
+  , labels: {
+  "line_of_business": "it",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_basis"
+}
+})}

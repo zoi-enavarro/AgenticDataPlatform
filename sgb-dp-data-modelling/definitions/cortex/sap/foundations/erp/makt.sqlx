@@ -1,0 +1,57 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "makt",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "mandt",
+  "matnr",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "matnr",
+  "spras",
+  "maktx",
+  "maktg",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Material Descriptions",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "maktg": "Material Description",
+  "maktx": "Material Description",
+  "mandt": "Client (Mandant)",
+  "matnr": "Material",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "makt")
+  , cluster: {
+  "columns": [
+    "spras"
+  ]
+}
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

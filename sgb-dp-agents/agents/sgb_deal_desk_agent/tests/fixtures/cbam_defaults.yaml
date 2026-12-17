@@ -1,0 +1,116 @@
+# Generated from the official Commission files, see source below. Do not edit by hand.
+source:
+  default_values_file: DV correcting act_final update_06.08.xlsx (version 2, 2026-08-06,
+    Implementing Regulation (EU) 2026/1740)
+  benchmarks_file: CBAM Benchmarks_20260206.xlsx (Implementing Regulation (EU) 2025/2620)
+  page: https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-legislation-and-guidance_en
+  as_of: '2026-10-08'
+  note: Last verified fallback, used only when the live read of the Commission files
+    fails. Values are base defaults, the yearly mark-up is applied in code.
+benchmark_by_route_tco2e_per_t:
+  C: 1.779
+  D: 0.635
+  E: 0.109
+countries:
+  Algeria:
+    total_tco2e_per_t: 4.52
+    route: C
+  Annex IV:
+    total_tco2e_per_t: 13.24
+    route: C
+  Argentina:
+    total_tco2e_per_t: 4.36
+    route: C
+  Australia:
+    total_tco2e_per_t: 4.76
+    route: C
+  Azerbaijan:
+    total_tco2e_per_t: 3.71
+    route: E
+  Bosnia and Herzegovina:
+    total_tco2e_per_t: 4.59
+    route: C
+  Brazil:
+    total_tco2e_per_t: 4.76
+    route: C
+  Canada:
+    total_tco2e_per_t: 4.7
+    route: C
+  Chile:
+    total_tco2e_per_t: 3.78
+    route: C
+  China:
+    total_tco2e_per_t: 8.09
+    route: C
+  Colombia:
+    total_tco2e_per_t: 5.3
+    route: C
+  India:
+    total_tco2e_per_t: 8.58
+    route: C
+  Indonesia:
+    total_tco2e_per_t: 13.24
+    route: C
+  Iran, Islamic Republic of:
+    total_tco2e_per_t: 3.98
+    route: C
+  Japan:
+    total_tco2e_per_t: 4.62
+    route: C
+  Kazakhstan:
+    total_tco2e_per_t: 6.78
+    route: C
+  Korea, Republic of (South Korea:
+    total_tco2e_per_t: 5.32
+    route: C
+  Mexico:
+    total_tco2e_per_t: 4.79
+    route: C
+  Myanmar:
+    total_tco2e_per_t: 4.53
+    route: E
+  New Zealand:
+    total_tco2e_per_t: 4.66
+    route: C
+  North Macedonia:
+    total_tco2e_per_t: 4.55
+    route: E
+  Philippines:
+    total_tco2e_per_t: 3.95
+    route: E
+  Russian Federation:
+    total_tco2e_per_t: 4.95
+    route: C
+  Serbia:
+    total_tco2e_per_t: 3.39
+    route: C
+  South Africa:
+    total_tco2e_per_t: 5.34
+    route: C
+  Taiwan:
+    total_tco2e_per_t: 2.83
+    route: C
+  Thailand:
+    total_tco2e_per_t: 4.66
+    route: E
+  Türkiye:
+    total_tco2e_per_t: 8.5
+    route: C
+  Ukraine:
+    total_tco2e_per_t: 4.65
+    route: C
+  United Kingdom:
+    total_tco2e_per_t: 4.74
+    route: C
+  United States:
+    total_tco2e_per_t: 4.73
+    route: C
+  Uzbekistan:
+    total_tco2e_per_t: 4.93
+    route: E
+  Viet Nam:
+    total_tco2e_per_t: 4.6
+    route: C
+  _Other Countries and Territorie:
+    total_tco2e_per_t: 7.1
+    route: C

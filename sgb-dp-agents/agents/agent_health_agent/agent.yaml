@@ -1,0 +1,88 @@
+# Manifest for agent_health_agent. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check. Background: sgb-dp-platform ADR-012.
+schema_version: 2
+template_version: 1.4.0
+name: agent_health_agent
+agent_id: GLB-GRP-IT-HealthMonitor
+display_name: agent-health-agent
+description: "Developer chat over the pseudonymised user feedback and the usage (tokens, turns, users, errors) and cost of the agents, on dev and on prod (pilot)."
+placeholder_text: "Agenten-Telemetrie, Feedback-Quoten und Latenzen abfragen..."
+starter_prompts:
+  - "Zeige mir die aggregierte Feedback-Zusammenfassung und Sentiment-Verteilung aller Agenten der letzten 14 Tage."
+  - "Analysiere die Fehlerraten und das negative Nutzerfeedback für den Contract Review Agenten in der Dev-Umgebung."
+  - "Wie hoch ist das pseudonymisierte Feedback-Aufkommen und die Aktivität der Agenten in den letzten 30 Tagen?"
+owner: "Omar Safi"  # who maintains the agent: a named person or team (any text; no groups)
+business_units: []
+department: "platform"
+
+tools:
+  own:
+    - select_output_language
+    - get_feedback_overview
+    - get_feedback_summary
+    - get_feedback_comments
+    - get_token_usage
+    - get_agent_activity
+    - get_agent_cost
+  mcp: []
+  google: []
+  apis: []
+  agents: []
+
+egress_hostnames: []
+
+storage:
+  bucket: agents-agent_health_agent-output
+
+feedback:
+  dataset: agent_feedback
+
+# Named users who may read this agent's own feedback rows (row access policy on the shared table).
+feedback_readers:
+  - extern.omar.safi@sgb-smit.group
+  - extern.daniel.rauser@sgb-smit.group
+  - rene.kuelheim@sgb-smit.group
+  - extern.philip.beyer@sgb-smit.group
+
+environments:
+  dev:
+    live:
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      listings: [dev]
+      # true = tools may use the connected user's token (ge_authorized_tool) through the platform's one shared
+      # Gemini Enterprise authorization. Leave false for agents that read only public data.
+      user_authorization: true
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+  prod:
+    live:
+      # Empty on purpose: the first pipeline deploy creates the prod engine in ssg-prj-agents-prod and keeps its ID
+      # in gs://ssg-tf-state-agents-prod/agent-engines/agent_health_agent/live.json. Never reuse the dev engine ID.
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      listings: [prod]
+      user_authorization: true
+      listing_users:
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+
+quality:
+  tool_trajectory_avg_score:
+    threshold: 0.9
+    match_type: IN_ORDER
+  rubric_based_final_response_quality_v1:
+    threshold: 0.7
+    rubrics: []
+    judge_model_options:
+      judge_model: gemini-3.8-flash
+      num_samples: 3

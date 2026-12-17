@@ -1,0 +1,52 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - definitions/**
+      - workflow_settings.yaml
+      - .azuredevops/**
+      - .agents/**
+      - src/**
+      - config/**
+      - tests/**
+      - pyproject.toml
+      - uv.lock
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - definitions/**
+      - workflow_settings.yaml
+      - .azuredevops/**
+      - .agents/**
+      - src/**
+      - config/**
+      - tests/**
+      - pyproject.toml
+      - uv.lock
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.4.4
+
+extends:
+  template: pipelines/terraform.yml@templates
+  parameters:
+    appName: 'sgb-dp-data-modelling'
+    devGcpProjectId: 'ssg-prj-data-dev'
+    prodGcpProjectId: 'ssg-prj-data-prod'
+    devGcsBucket: 'ssg-tf-state-data-dev'
+    prodGcsBucket: 'ssg-tf-state-data-prod'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/infra'
+    devVariableGroup: 'vg-gcp-data-dev'
+    prodVariableGroup: 'vg-gcp-data-prod'

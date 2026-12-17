@@ -1,0 +1,61 @@
+# =============================================================================
+# Dataplex AutoDQ - Universal Journal Entry Line Items
+# Table: mart.universal_journal_entry_line_items
+# =============================================================================
+
+scan_id: dq-universal-journal
+display_name: "Universal Journal DQ Scan"
+description: "Dataplex data quality scan for Universal Journal Entry Line Items in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "universal_journal_entry_line_items"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-doc-number"
+    dimension: COMPLETENESS
+    column: "accounting_document_number_belnr"
+    type: non_null
+    description: "Accounting document number (BELNR) must not be null"
+
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_rclnt"
+    type: non_null
+    description: "Ledger client ID (RCLNT) must not be null"
+
+  - name: "non-null-fiscal-year"
+    dimension: COMPLETENESS
+    column: "fiscal_year_gjahr"
+    type: non_null
+    description: "Fiscal year (GJAHR) must not be null"
+
+  - name: "non-null-company-code"
+    dimension: COMPLETENESS
+    column: "company_code_rbukrs"
+    type: non_null
+    description: "Company code (RBUKRS) must not be null"
+
+  - name: "valid-debit-credit"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "debitcredit_indicator_drcrk IN ('S', 'H')"
+    description: "Debit/Credit indicator (DRCRK) must be 'S' (Soll/Debit) or 'H' (Haben/Credit)"
+
+  - name: "valid-fiscal-year"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "SAFE_CAST(fiscal_year_gjahr AS INT64) BETWEEN 1990 AND 2050"
+    description: "Fiscal year must cast to an integer between 1990 and 2050"

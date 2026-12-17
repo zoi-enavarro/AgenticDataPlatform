@@ -1,0 +1,71 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t023",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "matkl",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "matkl",
+  "spart",
+  "lref3",
+  "wwgda",
+  "wwgpa",
+  "abtnr",
+  "begru",
+  "gewei",
+  "j_1bnbm",
+  "bklas",
+  "ekwsl",
+  "anlkl",
+  "def_schdsc",
+  "price_group",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Material Groups",
+  column_descriptions: {
+  "abtnr": "Department",
+  "anlkl": "Asset Class",
+  "begru": "Authorization Group",
+  "bklas": "Valuation Class",
+  "def_schdsc": "Scenario",
+  "ekwsl": "Purchasing Value Key",
+  "gewei": "Default Unit of Wt",
+  "is_deleted": "Is Deleted",
+  "j_1bnbm": "Ncm Code",
+  "lref3": "Logist.Reference",
+  "mandt": "Client (Mandant)",
+  "matkl": "Material Group",
+  "operation_flag": "Operation Flag",
+  "price_group": "Price Level Group",
+  "recordstamp": "Recordstamp",
+  "spart": "Division",
+  "wwgda": "Mg Reference Material",
+  "wwgpa": "Mg Material"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t023")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

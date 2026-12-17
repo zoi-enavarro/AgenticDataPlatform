@@ -1,0 +1,56 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t006a",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "msehi",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "msehi",
+  "mseh3",
+  "mseh6",
+  "mseht",
+  "msehl",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Assign Internal to Language-Dependent Unit",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "mseh3": "Commercial",
+  "mseh6": "Technical",
+  "msehi": "Internal Measure Unit",
+  "msehl": "Unit Text",
+  "mseht": "Measuremt Unit Text",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t006a")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

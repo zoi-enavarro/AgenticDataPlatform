@@ -1,0 +1,222 @@
+# mcp/deploy.yml
+# Deployment job template: build, scan, deploy, verify (/healthz), and register one MCP Cloud Run v2
+# service in Google Cloud Agent Registry.
+#
+# Both repositories are checked out into $(Pipeline.Workspace)/s/<repository name>:
+#   mcpRepo      resource alias of sgb-dp-mcp                 ('self' when run from sgb-dp-mcp)
+#   scriptsRepo  resource alias of sgb-dp-pipeline-templates  ('templates' from sgb-dp-mcp)
+parameters:
+  - name: mcpName
+    type: string
+    default: ''
+  - name: mcpService
+    type: string
+    default: ''
+  - name: environmentName
+    type: string          # dev | prod
+  - name: gcpProjectId
+    type: string
+    default: ''
+  - name: tfStateBucket
+    type: string
+    default: ''
+  - name: region
+    type: string
+    default: 'europe-west1'
+  - name: dockerRepo
+    type: string
+    default: 'mcp-servers'
+  - name: variableGroup
+    type: string          # Library group holding GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT
+  - name: adoEnvironment
+    type: string          # ADO Environment (e.g. dev | prod); manual approval checks attach here
+  - name: mcpRepo
+    type: string
+    default: 'self'
+  - name: scriptsRepo
+    type: string
+    default: 'templates'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: uvVersion
+    type: string
+    default: '0.9.28'
+  - name: dependsOn
+    type: object
+    default: []
+  - name: jobCondition
+    type: string
+    default: ''
+
+jobs:
+  - deployment: deploy_mcp_${{ parameters.environmentName }}
+    displayName: 'Deploy MCP service to ${{ parameters.environmentName }} (Cloud Run v2) & sync Agent Registry'
+    dependsOn: ${{ parameters.dependsOn }}
+    ${{ if ne(parameters.jobCondition, '') }}:
+      condition: ${{ parameters.jobCondition }}
+    environment: ${{ parameters.adoEnvironment }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    variables:
+      - group: ${{ parameters.variableGroup }}
+      - name: mcpRoot
+        value: $(Pipeline.Workspace)/s/sgb-dp-mcp
+      - name: deployScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/mcp/scripts/mcp_deploy.py
+      - name: checkScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/mcp/scripts/mcp_check.py
+      - name: targetProject
+        ${{ if ne(parameters.gcpProjectId, '') }}:
+          value: ${{ parameters.gcpProjectId }}
+        ${{ else }}:
+          value: ssg-prj-agents-${{ parameters.environmentName }}
+      - name: stateBucket
+        ${{ if ne(parameters.tfStateBucket, '') }}:
+          value: ${{ parameters.tfStateBucket }}
+        ${{ else }}:
+          value: ssg-tf-state-agents-${{ parameters.environmentName }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: ${{ parameters.mcpRepo }}
+              fetchDepth: 2
+              displayName: 'Checkout sgb-dp-mcp repository'
+
+            - checkout: ${{ parameters.scriptsRepo }}
+              displayName: 'Checkout sgb-dp-pipeline-templates repository'
+
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '${{ parameters.pythonVersion }}'
+              displayName: 'Use Python ${{ parameters.pythonVersion }}'
+
+            - script: pip install uv==${{ parameters.uvVersion }}
+              displayName: 'Install uv ${{ parameters.uvVersion }}'
+
+            - script: |
+                set -euo pipefail
+                NAME="${{ coalesce(parameters.mcpName, parameters.mcpService) }}"
+                if [ -n "$NAME" ]; then
+                  echo "##vso[task.setvariable variable=MCP_SERVICE]$NAME"
+                  echo "##vso[task.setvariable variable=SKIP_DEPLOY]false"
+                else
+                  python "$(deployScript)" --repo-root "$(mcpRoot)" detect
+                fi
+              displayName: 'Resolve MCP service (explicit mcpName/mcpService or git diff detection)'
+
+            - script: |
+                set -euo pipefail
+                python "$(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py" check-approval --ado-env "${{ parameters.adoEnvironment }}"
+              displayName: 'Verify gatekeeper approval check on ADO environment (${{ parameters.adoEnvironment }})'
+              condition: and(succeeded(), eq('${{ parameters.environmentName }}', 'prod'), ne(variables['SKIP_DEPLOY'], 'true'))
+              env:
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+            - script: |
+                set -euo pipefail
+                python "$(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py" check-pr-freshness
+              displayName: 'Verify Pull Request is still active and at evaluated commit (pre-WIF freshness guard)'
+              condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'), ne(variables['SKIP_DEPLOY'], 'true'))
+              env:
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+            - template: ../gcp/wif-auth.yml
+              parameters:
+                wifProvider: $(GCP_WIF_PROVIDER)
+                serviceAccount: $(GCP_SERVICE_ACCOUNT)
+                skipOnSkipDeploy: true
+
+            - script: |
+                set -euo pipefail
+                python "$(checkScript)" --repo-root "$(mcpRoot)" check "$(MCP_SERVICE)" --no-tests
+                python "$(checkScript)" --repo-root "$(mcpRoot)" check-dockerfile "$(MCP_SERVICE)"
+              displayName: 'Verify MCP security gates & Cloud Run Dockerfile'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                IMAGE_BASE="${{ parameters.region }}-docker.pkg.dev/$(targetProject)/${{ parameters.dockerRepo }}/$(MCP_SERVICE)"
+                BUILD_TAG="$(Build.BuildId)"
+                python "$(deployScript)" --repo-root "$(mcpRoot)" build-image "$(MCP_SERVICE)" \
+                  --env "${{ parameters.environmentName }}" \
+                  --docker-repo "${{ parameters.dockerRepo }}" \
+                  --tag "$IMAGE_BASE:$BUILD_TAG" \
+                  --run
+                docker tag "$IMAGE_BASE:$BUILD_TAG" "$IMAGE_BASE:latest"
+              displayName: 'Build Cloud Run container image'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                IMAGE_REF="${{ parameters.region }}-docker.pkg.dev/$(targetProject)/${{ parameters.dockerRepo }}/$(MCP_SERVICE):$(Build.BuildId)"
+                echo "Scanning container image $IMAGE_REF with Trivy (HIGH,CRITICAL)..."
+                docker run --rm \
+                  -v /var/run/docker.sock:/var/run/docker.sock \
+                  aquasec/trivy:latest image \
+                  --severity HIGH,CRITICAL \
+                  --exit-code 1 \
+                  --ignore-unfixed \
+                  "$IMAGE_REF"
+              displayName: 'Trivy container vulnerability scan (Gate 2)'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                IMAGE_BASE="${{ parameters.region }}-docker.pkg.dev/$(targetProject)/${{ parameters.dockerRepo }}/$(MCP_SERVICE)"
+                gcloud auth configure-docker "${{ parameters.region }}-docker.pkg.dev" --quiet
+                docker push "$IMAGE_BASE:$(Build.BuildId)"
+                docker push "$IMAGE_BASE:latest"
+              displayName: 'Push container image to Artifact Registry ($(targetProject))'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - bash: |
+                set -e
+                TF_VERSION="1.9.5"
+                wget -q https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+                unzip -q terraform_${TF_VERSION}_linux_amd64.zip
+                sudo mv terraform /usr/local/bin/
+                terraform --version
+              displayName: 'Install Terraform'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                cd "$(mcpRoot)"
+                terraform -chdir=infra init \
+                  -backend-config="bucket=$(stateBucket)" \
+                  -backend-config="prefix=sgb-dp-mcp"
+                python "$(deployScript)" --repo-root "$(mcpRoot)" deploy "$(MCP_SERVICE)" \
+                  --env "${{ parameters.environmentName }}" \
+                  --image-tag "$(Build.BuildId)" \
+                  --run 2>&1 | tee "$(Agent.TempDirectory)/mcp-deploy.log"
+              displayName: 'Deploy MCP service to Cloud Run v2 (${{ parameters.environmentName }})'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(mcpRoot)" verify "$(MCP_SERVICE)" \
+                  --env "${{ parameters.environmentName }}" \
+                  | tee "$(Build.ArtifactStagingDirectory)/verify-$(MCP_SERVICE)-${{ parameters.environmentName }}.txt"
+              displayName: 'Validate Cloud Run /healthz readiness probe'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(mcpRoot)" register "$(MCP_SERVICE)" \
+                  --env "${{ parameters.environmentName }}" \
+                  --run \
+                  | tee "$(Build.ArtifactStagingDirectory)/register-$(MCP_SERVICE)-${{ parameters.environmentName }}.txt"
+                python "$(deployScript)" --repo-root "$(mcpRoot)" generate-catalog \
+                  --output "$(Build.ArtifactStagingDirectory)/catalog-$(MCP_SERVICE)-${{ parameters.environmentName }}.md"
+              displayName: 'Synchronize tools to Google Cloud Agent Registry'
+              condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+
+            - task: PublishPipelineArtifact@1
+              condition: and(always(), ne(variables['SKIP_DEPLOY'], 'true'))
+              inputs:
+                targetPath: '$(Build.ArtifactStagingDirectory)'
+                artifact: 'mcp-deploy-${{ parameters.environmentName }}-$(Build.BuildId)'
+                publishLocation: 'pipeline'
+              displayName: 'Publish MCP deployment & verification report'

@@ -1,0 +1,55 @@
+# =============================================================================
+# Dataplex AutoDQ - Customers Master Data
+# Table: mart.customers
+# =============================================================================
+
+scan_id: dq-customers
+display_name: "Customers Master Data Quality Scan"
+description: "Dataplex data quality scan for Customers analytical data product in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "customers"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_mandt"
+    type: non_null
+    description: "SAP Client ID (MANDT) must not be null"
+
+  - name: "non-null-customer-number"
+    dimension: COMPLETENESS
+    column: "customer_number_kunnr"
+    type: non_null
+    description: "Customer number (KUNNR) must not be null"
+
+  - name: "non-null-customer-name"
+    dimension: COMPLETENESS
+    column: "name1_name1"
+    type: non_null
+    description: "Customer primary name (NAME1) must not be null"
+
+  - name: "valid-country-code"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "country_key_land1 IS NOT NULL AND LENGTH(country_key_land1) = 2"
+    description: "Country key (LAND1) must be a 2-character ISO code"
+
+  - name: "unique-customer-key"
+    dimension: UNIQUENESS
+    type: row_condition
+    sql_expression: "customer_number_kunnr IS NOT NULL"
+    description: "Customer primary key uniqueness check"

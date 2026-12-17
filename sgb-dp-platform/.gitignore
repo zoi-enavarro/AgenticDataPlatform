@@ -1,0 +1,28 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.
+.terraform/
+.terraform.lock.hcl
+
+# Environment / Secret Files
+*.tfvars
+!infra/environments/*.tfvars
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+node_modules/
+.env
+.superpowers/
+docs/superpowers/

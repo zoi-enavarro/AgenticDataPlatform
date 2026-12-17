@@ -1,0 +1,49 @@
+# =============================================================================
+# Dataplex AutoDQ - Supplier Spend Analysis
+# Table: mart.supplier_spend_analysis
+# =============================================================================
+
+scan_id: dq-supplier-spend
+display_name: "Supplier Spend Analysis DQ Scan"
+description: "Dataplex data quality scan for Supplier Spend cross-functional product in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "supplier_spend_analysis"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_mandt"
+    type: non_null
+    description: "SAP Client ID (MANDT) must not be null"
+
+  - name: "non-null-supplier"
+    dimension: COMPLETENESS
+    column: "vendor_account_number_lifnr"
+    type: non_null
+    description: "Supplier ID (LIFNR) must not be null"
+
+  - name: "non-null-po-number"
+    dimension: COMPLETENESS
+    column: "purchasing_document_number_ebeln"
+    type: non_null
+    description: "PO number (EBELN) must not be null"
+
+  - name: "positive-spend"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "spend_in_document_currency IS NOT NULL AND spend_in_document_currency >= 0"
+    description: "Spend amount in document currency must be greater than or equal to 0"

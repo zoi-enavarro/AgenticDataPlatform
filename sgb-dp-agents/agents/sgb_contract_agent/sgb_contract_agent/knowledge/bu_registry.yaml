@@ -1,0 +1,35 @@
+# BU Registry
+# checklist: filename under knowledge/checklists/
+# law:       filename under knowledge/law/
+
+active_dt_variant: consolidated
+
+dt_variants:
+  consolidated: [DT]
+
+business_units:
+
+  DT:
+    full_name: "BU Distribution (Distribution Transformers - covers DRY, OIL, and CS)"
+    country: Germany
+    law: DE.md
+    checklist: DT.md
+    language: "English (source is EN-only; DE contracts get English output until a German version exists)"
+    aliases: ["dt", "dt_dist", "dt dist", "division distribution", "distribution", "dt-dry", "dt dry", "dry", "bu dry", "dt-oil", "dt_oil", "dt oil", "oil", "bu dt", "bu dt-oil", "dt-cs", "dt_cs", "dt cs", "dtcs", "contract sales", "angebots checkliste", "vertragscheckliste"]
+
+  LPT:
+    full_name: "LPT (Large Power Transformers)"
+    country: International
+    law: EN.md
+    checklist: LPT.md
+    language: "Default EN — infer from user; DE if user writes German"
+    aliases: ["lpt", "large power", "large power transformers"]
+
+  PT:
+    full_name: "PT (Power Transformers)"
+    country: Germany
+    law: DE.md
+    checklist: PT.md
+    language: "Default EN — infer from user; DE if user writes German"
+    aliases: ["pt", "power transformers", "bu pt"]
+

@@ -1,0 +1,20 @@
+# ISO / norm references for "not acceptable" findings. Only what WELDING_KNOWLEDGE_BASE.md states
+# (Quick Reference Summary, ISO 5817:2023 and ISO 6520-1 sections). Owner: welding / quality owner.
+# Kinds without an entry (hole, gap) get no ISO number: the report names the norm only.
+
+norm: "DIN EN ISO 5817:2023"
+classification: "ISO 6520-1"
+
+defects:
+  crack:
+    name: "Riss"
+    iso_6520_1: "100"
+    admissibility: {B: "nicht zulässig", C: "nicht zulässig", D: "nicht zulässig"}
+  burn_through:
+    name: "Durchbrand"
+    iso_6520_1: "510"
+    admissibility: {B: "nicht zulässig", C: "nicht zulässig", D: "nicht zulässig"}
+  hole: null
+  gap: null
+
+no_match_text: "Für diese Feststellung enthält die Wissensdatenbank keine passende Position (ISO 6520-1 / ISO 5817); es wird keine Nummer genannt."

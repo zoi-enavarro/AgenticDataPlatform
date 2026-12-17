@@ -1,0 +1,10 @@
+{
+  "baseline_version": "0.1.0",
+  "recorded_at": "2026-10-30",
+  "eval_set_id": "sgb_contract_agent_smoke",
+  "factual_correctness_and_groundedness": 0.9467,
+  "tool_calling_and_extraction_precision": 1.0,
+  "semantic_completeness_and_policy_compliance": 1.0,
+  "safety_floor": 1.0,
+  "composite_score": 0.976
+}

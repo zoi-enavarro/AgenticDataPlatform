@@ -1,0 +1,57 @@
+# terraform/checks.yml
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/infra'
+  - name: checkovSoftFail
+    type: boolean
+    default: false
+  - name: checkovSkipChecks
+    type: string
+    default: ''
+
+jobs:
+  - job: Terraform_Checks
+    displayName: 'Linting, Security & Secret Scans'
+    pool:
+      vmImage: 'ubuntu-26.04'
+    steps:
+      - checkout: self
+
+      - bash: |
+          set -e
+          TF_VERSION="1.9.5"
+          wget -q https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+          unzip -q terraform_${TF_VERSION}_linux_amd64.zip
+          sudo mv terraform /usr/local/bin/
+          terraform --version
+        displayName: 'Install Terraform'
+
+      - script: |
+          terraform fmt -check -recursive
+        displayName: 'Format Check (terraform fmt)'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      - script: |
+          terraform init -backend=false
+          terraform validate
+        displayName: 'Validate Syntax (terraform validate)'
+        workingDirectory: ${{ parameters.workingDirectory }}
+
+      - script: |
+          if [ -f workflow_settings.yaml ]; then
+            echo "Dataform project detected. Validating compilation..."
+            npx @dataform/cli compile
+          else
+            echo "No workflow_settings.yaml found. Skipping Dataform compilation."
+          fi
+        displayName: 'Validate Dataform (dataform compile)'
+        workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+      - template: ../security/gitleaks.yml
+
+      - template: ../security/checkov.yml
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          softFail: ${{ parameters.checkovSoftFail }}
+          skipChecks: ${{ parameters.checkovSkipChecks }}

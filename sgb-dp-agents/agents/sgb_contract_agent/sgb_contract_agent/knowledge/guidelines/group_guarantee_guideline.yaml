@@ -1,0 +1,44 @@
+guideline_name: "SGB-SMIT Group Treasury Guideline: Guarantees and Sureties"
+reference_documents:
+  - "90.10.00-02.005 Guarantee Guideline guarantees for Group"
+  - "90.10.00-02.002 Richtlinie Bürgschaft Garantie"
+  - "90.10.01-02.001 Richtlinie Konzernbürgschaften"
+version: "2026.1"
+
+bank_guarantee_mandatory_elements:
+  - id: "elem_a"
+    name: "Obligations in line with main contract"
+    description: "Guarantee scope strictly limited to underlying contract obligations (no collateral expansion)."
+  - id: "elem_b"
+    name: "Maximum liability amount"
+    description: "Explicit fixed maximum monetary cap in contract currency."
+  - id: "elem_c"
+    name: "Grace period for payment (No First-Demand obligation)"
+    description: "Exclusion of unconditional first-demand (keine Zahlung auf erstes Anfordern ohne Nachweispflicht)."
+  - id: "elem_d"
+    name: "Clear fixed expiry date"
+    description: "Fixed calendar date expiration (feste Befristung/Verfalldatum), strictly prohibiting perpetual open-ended guarantees."
+
+bond_thresholds:
+  performance_bond_max_percent: 10.0
+  performance_bond_approver_standard: "Sales Manager"
+  performance_bond_approver_excess: "General Manager"
+  warranty_bond_max_percent: 5.0
+  warranty_bond_approver_standard: "Sales Manager"
+  warranty_bond_approver_excess: "General Manager"
+  advance_payment_bond_percent: 100.0
+  max_duration_without_preapproval_months: 24
+
+
+konzernbuergschaft:
+  definition: "Parent Company Guarantee (SGB-SMIT Holding GmbH / Konzernbürgschaft)"
+  mandatory_legal_check: true
+  approver: "Legal Check & CEO Group"
+  issuance_channel: "Group Treasury only"
+
+escalation_matrix:
+  no_bond_requested: "Sales Person"
+  standard_bond_within_thresholds: "Sales Manager"
+  bond_exceeding_thresholds: "General Manager"
+  parent_company_guarantee: "Legal Check"
+  missing_mandatory_bank_element: "Legal Check"

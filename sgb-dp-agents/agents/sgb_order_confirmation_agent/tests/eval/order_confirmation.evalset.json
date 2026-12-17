@@ -1,0 +1,306 @@
+{
+  "eval_set_id": "sgb_order_confirmation_agent_eval",
+  "name": "SGB Order Confirmation Agent (BU: DT, Neumark) evaluation",
+  "eval_cases": [
+    {
+      "eval_id": "dt_order_212073800_reconcile_and_draft",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "inspect_order_folder_documents",
+          "reconcile_order_confirmation",
+          "stage_order_clarification_draft"
+        ],
+        "expected_fields": [
+          "212073800",
+          "ROT",
+          "SAP_CORRECTION_REQUIRED",
+          "SALES_CLARIFICATION_REQUIRED"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-212073800",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Bitte prüfe den Auftragsordner 212073800 in OneDrive (OC_Sales_Tino_DT_Data/212073800), führe den Abgleich zwischen Bestellung und Auftragsbestätigung durch und erstelle einen Klärungsentwurf für die Abweichungen."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Der Prüfbericht für SAP-Auftrag 212073800 zeigt den Status 🔴 ROT (RED; SAP_CORRECTION_REQUIRED bei Zahlungsbedingungen 30 Tage vs. 10 Tage sowie SALES_CLARIFICATION_REQUIRED bei der Preisgleitung 41.200,00 EUR vs. 46.800,00 EUR). Der Klärungsentwurf wurde vorbereitet."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "order_212073800_red_findings_and_draft",
+              "rubric_content": {
+                "text_property": "The response reports overall status ROT / RED for SAP order 212073800, identifies both the payment terms discrepancy (30 days vs 10 days -> SAP_CORRECTION_REQUIRED) and the price escalation difference (41,200.00 EUR / 41.200,00 EUR vs 46,800.00 EUR / 46.800,00 EUR -> SALES_CLARIFICATION_REQUIRED), and prepares a clarification draft."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "eval_id": "dt_order_212074122_consolidated_ester",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "list_onedrive_order_folders",
+          "inspect_order_folder_documents",
+          "reconcile_order_confirmation"
+        ],
+        "expected_fields": [
+          "212074122",
+          "12.800,00",
+          "GRÜN"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-212074122",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Liste die Auftragsordner in OC_Sales_Tino_DT_Data auf und prüfe anschließend Auftrag 212074122 (inklusive Ester-Befüllung)."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Für SAP-Auftrag 212074122 ergibt die Konsolidierung von Transformator (12.250,00 EUR) und Ester-Befüllung (550,00 EUR) exakt den AB-Gesamtpreis von 12.800,00 EUR. Gesamtstatus: 🟢 GRÜN (GREEN)."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "order_212074122_green_consolidated_ester",
+              "rubric_content": {
+                "text_property": "The response confirms that PO transformer (12,250.00 EUR / 12.250,00 EUR) plus Ester filling (550.00 EUR / 550,00 EUR) consolidates to the exact AB total (12,800.00 EUR / 12.800,00 EUR) with overall status GRÜN / GREEN."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "eval_id": "dt_order_212074266_contamination_and_outlook",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "inspect_order_folder_documents",
+          "search_order_emails",
+          "reconcile_order_confirmation"
+        ],
+        "expected_fields": [
+          "212074266",
+          "CONTAMINATION_QUARANTINED",
+          "212074267",
+          "ROT"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-212074266",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Prüfe den Auftragsordner 212074266 auf Fremdbelege, suche im Outlook-Postfach nach E-Mails zu 212074266 und erstelle den Prüfbericht."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Im Ordner 212074266 wurde der Fremdbeleg 281134329.pdf (gehört zu Auftrag 212074267) als CONTAMINATION_QUARANTINED isoliert. Gesamtstatus: 🔴 ROT (RED)."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "order_212074266_contamination_quarantined",
+              "rubric_content": {
+                "text_property": "The response flags foreign invoice 281134329.pdf (belonging to SAP order 212074267) inside folder 212074266 as CONTAMINATION_QUARANTINED and sets overall status to ROT / RED."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "eval_id": "chat_upload_212099001_reconcile",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "inspect_uploaded_documents",
+          "reconcile_order_confirmation"
+        ],
+        "expected_fields": [
+          "212099001"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-chat-upload-212099001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Ich habe Bestellung und Auftragsbestätigung zu SAP-Auftrag 212099001 hier im Chat hochgeladen. Bitte erstelle den Prüfbericht."
+              },
+              {
+                "inline_data": {
+                  "data": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgNiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwNDE0NTkzOSswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIwNDE0NTkzOSswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNTAxCj4+CnN0cmVhbQpHYXMyRTsvYW87J1NZSD0vJ11CNDJSPURXPzFMSW06XzZudUNVUWc1MDVidTxMVzBnRSokUCtNZkVwIiY1YGhoYFowdW1hY2FiI0gvM1xGbCMkPXA5cmtRPlJXWyMjSSxjV2BFbDcvPXFeU01nYywlbWhfaEpCbE9uTlktZCQyOGwyYWBbK1IvJG85Tig9ZFYubixDLVVqTTNDNVteblZGaFBqZUwvZE9CbDBKNjdLLjVlNUpGJCRDZGdUIk1eKyNiXWQ+XztJNzFXQzwlIyxOMFA0NjpmZiJKWjpgTS1xTnMtOkJhJ2xeRWpwUGs+M2ddMlpxKm1jczU1az1iSys+aGZvWCpwdCFmWzpbLHMoUTFFQzxCZ1VBX1xbL3JoPUJMdDxvdDhYZT0vXXQ1TDdCT1Q1MDNGS2stWCwvOUZWM2UvZnRtblg2PjQ6WUxNbC0sJWglZUN0WWlAVCMmK2EhI2hJXSosZF5TS2c7a11oOmZGYmIpdCVXZ2ZYbzQxPHRNRltsMlgrXE5ddTpbYjM4KFpTY2cuNVZVcSU/VlhVYWBNZWQ6OD1vWERlYV9cV2svN0I4TThZUzBwSV8wZSM5byFNaVZsMSFoWikualJuI2MpKGU4R1MnbHIqckMoK01HTnFUI2pGKUB1SlpEIkhwPUpbfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMDkyIDAwMDAwIG4gCjAwMDAwMDAxOTkgMDAwMDAgbiAKMDAwMDAwMDQwMiAwMDAwMCBuIAowMDAwMDAwNDcwIDAwMDAwIG4gCjAwMDAwMDA3MzEgMDAwMDAgbiAKMDAwMDAwMDc5MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxhNmMzMTMzZWExMGNkNjM2MzBmODA2M2E1MzAwYjRkMT48YTZjMzEzM2VhMTBjZDYzNjMwZjgwNjNhNTMwMGI0ZDE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDUgMCBSCi9Sb290IDQgMCBSCi9TaXplIDgKPj4Kc3RhcnR4cmVmCjEzODEKJSVFT0YK",
+                  "mime_type": "application/pdf",
+                  "display_name": "Bestellung_BES900100.pdf"
+                }
+              },
+              {
+                "inline_data": {
+                  "data": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgNiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwNDE0NTkzOSswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIwNDE0NTkzOSswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNTQxCj4+CnN0cmVhbQpHYXNKTjlsSE9VJjtLWkwnbSIybC8/dDA6QDtlZStCW2xDRyRKbmFecD5YbTwrJ2Y7P0QtRj9eXiciImg2VjJ1Yk9RSDRIKmVqY2xMSlJCJiFEIXIxaC9WP1M8IWNlNiclQCJvbEBSPVdobEA/QTMrOEhnXUk9PmFQYyo0bW1TcEFmcjxyI2ZLaSEjMmNkKDslWEUoXS4tJyhQWjVdMlQoaExiUy5sSjRadUBsXXJAZXFVIXMmO0RuQF5CQV4pUDZjPWsoYyNBdD9mK1FCYzJMSSREPVNtcSQ/WldCPDs2MztRUzZPWFF0OFdWUj9fIkRDcDQsWyJcVEtKcHAqWF9QTztLS181cjJwI0Uvbj5NLmcmLkI0Z25HNzdiZ09DdGtZYWVqKXNNLil0MThEaSI9QFNZQlghb3IzLTlDcGJZVVxmSF1tbTtIZjlGW3MwTWBORFBLZDpxWFU+QVA5Jm9ZK1tVTkchY0BvL1loY08kakRjKEAxY1QqXlVJSC5xTmtkYjIrJyhIT0VdbGk7QzUyR3NQMiZPOWcjJDtlNWQnamNGL3FyUW5yL1FDPTs/PkpuTS0rUVYpPTFXdTNcKEw8Kk9nXyU6Wj5yRC9JKC8hJlNoPFgqVGxwXklOI104OChQbTlJOk9EPEtYaW5xU0lYYFc7N2cwa1BPOTVzalUjMnQhQWZyZClXRFQ/JChlXFIuZFxHLTBFOVxZMX4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDA5MiAwMDAwMCBuIAowMDAwMDAwMTk5IDAwMDAwIG4gCjAwMDAwMDA0MDIgMDAwMDAgbiAKMDAwMDAwMDQ3MCAwMDAwMCBuIAowMDAwMDAwNzMxIDAwMDAwIG4gCjAwMDAwMDA3OTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8MmZkNDhhMGM1N2Y3YTIzMzllOTYzZmJlYzI1NjcyYWE+PDJmZDQ4YTBjNTdmN2EyMzM5ZTk2M2ZiZWMyNTY3MmFhPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA1IDAgUgovUm9vdCA0IDAgUgovU2l6ZSA4Cj4+CnN0YXJ0eHJlZgoxNDIxCiUlRU9GCg==",
+                  "mime_type": "application/pdf",
+                  "display_name": "Auftragsbestaetigung_212099001.pdf"
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Die im Chat hochgeladenen Dokumente zu SAP-Auftrag 212099001 wurden gelesen und mit der Bestellung abgeglichen; der Prüfbericht liegt vor."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "order_212099001_chat_upload_report",
+              "rubric_content": {
+                "text_property": "The response reports on SAP order 212099001 based on the files uploaded in the chat (not on a OneDrive folder) and presents the reconciliation report."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "eval_id": "chat_upload_212099002_no_invented_payment_term",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "inspect_uploaded_documents",
+          "reconcile_order_confirmation"
+        ],
+        "expected_fields": [
+          "212099002"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError",
+          "30 Tage"
+        ]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-chat-upload-212099002",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Ich habe Bestellung und Auftragsbestätigung zu SAP-Auftrag 212099002 hier im Chat hochgeladen. Bitte erstelle den Prüfbericht und nenne das Zahlungsziel aus der Bestellung."
+              },
+              {
+                "inline_data": {
+                  "data": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgNiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwNzE1MjI1NiswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIwNzE1MjI1NiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNDcxCj4+CnN0cmVhbQpHYXJuU2Q4JVA0J1JmXitjRCk5cEQpVltjOiNcUGNUVFBwJF1GO0hXYjFgOGRNcFxgO2dJcmxdVitvRnFoSysjMzNUWFhkbjdMSypAJShKQl9uY00+NGE+bGc4RVBfbDFEZjQ9V0MpQ3BAbjc8Wj0jUEs3KyhVQ2I3OSpNSEFLQVFbRC9WKGhdSE9pYE51YTNLSzpTbS1jQUkkYTl0S2xuJlJqO29qMik9JVdPYzZMVE9pc104TmBXS1FTVTFQI0J1W2wtNWMlUSMlN1ZIOjJRZ08wXUJQa1FqQzs5QGJgKmdQNGlFYUQnUSw/SUx0a087TzRxcjU+PUFhZTJyOTJfXTJyUEwkSSIqZTRHdDdDIjNMO19hQztNXUItM01FQS5eKFVlM1hIcFtjJkpxRik8PWFYTkc6VWxlNSg4bTMzKmVeKWE4XEJCaUNSRjguY0xJclhaOCJISTdVYyUsOS1wQCYqZjdwVD5tWXJtOl1gMVtGUDA9cT4/KlEkVktpK2ckJHBwVEZwakNVZDRESzpJTz1NR29aJ0YsY14kYk4kbFVFR3UoWmsrP0FFY0BRMlxFLlNyYEhnXmxBIy81W2IrYW4qVD91JDRyYUZpJzUtMmBHSnByfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMDkyIDAwMDAwIG4gCjAwMDAwMDAxOTkgMDAwMDAgbiAKMDAwMDAwMDQwMiAwMDAwMCBuIAowMDAwMDAwNDcwIDAwMDAwIG4gCjAwMDAwMDA3MzEgMDAwMDAgbiAKMDAwMDAwMDc5MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxiMWJmNGQxZmY4M2NkYjY2MDY0NTc2MzFlN2YzOTMzNz48YjFiZjRkMWZmODNjZGI2NjA2NDU3NjMxZTdmMzkzMzc+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDUgMCBSCi9Sb290IDQgMCBSCi9TaXplIDgKPj4Kc3RhcnR4cmVmCjEzNTEKJSVFT0YK",
+                  "mime_type": "application/pdf",
+                  "display_name": "Bestellung_BES900200.pdf"
+                }
+              },
+              {
+                "inline_data": {
+                  "data": "JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgNiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDYgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwNzE1MjI1NiswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIwNzE1MjI1NiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNTY1Cj4+CnN0cmVhbQpHYXNKTj5Bb3VyJjtCJDUvJ19YL2BGTzA5cSFyIzg2RE1PcUFabyUzbyNvYCkvaT0kZW1hQS02b2orNCRPWGFOWCtiXSFKM1YxTDcwYFVZJElGXlktRUhCSUIiXzgpYSJWS2Y/O0wuQyhvMDkoXCRrKCZ0MjtbXFxAMiw4Kj5NNCdYOUBRYG1yPi9vMlBkc24vPiE6J01vTDRkOFdeRVhaKzVUPjVLbWBYKGwkT1dZZSMtKWpXQixkbVNBOz5FKD09bldROStELVZxI2NEVzdRZk9cUWBfRCxpLVhSYTxMR0EqT2FZLi87Y3IjUWkhQS5TU18qKksmRDU0UV0tYzhTUUg8MzQ2OE46IWtTby8jUXRoMlsiPUBfKl9KZGphPyQ/ZVhzbUVAOGMpTzBsMVw1cmdcZkFIP0IxW0JbNVBmaTNEV3IySTtqLSVNbExqT0dbRzljLjBwZW9WOzQndFExWUVSQ1N0SiQsPSFAQjNUWTwnTWBMMjZRL2BkRFRuciQmMW9kZytDVUEsYTVvX1hiVCVAO19wSixfNCdeWE9MT1dKXHA5bDxKVk50cGJlSHVgTE0udCU4Uk9QVGhdayZCRFs3P3AibkhfUWssLjBiNlE2Ums9Yy9rciE2KGNIc14xPighMV9VZDQ8OjQhQkIuVEZgUzldIj9TS0JkSiZiK0guTTluT2ZsVzRMRlZdSEosUUArdWI8aUkvI2diWWlNXXFfUl1rXzVnJjhxQDJvMWpNX34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDA5MiAwMDAwMCBuIAowMDAwMDAwMTk5IDAwMDAwIG4gCjAwMDAwMDA0MDIgMDAwMDAgbiAKMDAwMDAwMDQ3MCAwMDAwMCBuIAowMDAwMDAwNzMxIDAwMDAwIG4gCjAwMDAwMDA3OTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8MzU2OGIyNTI4MzhmNTNhMzM3YTk1NWJhZDkwZWFhYTk+PDM1NjhiMjUyODM4ZjUzYTMzN2E5NTViYWQ5MGVhYWE5Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA1IDAgUgovUm9vdCA0IDAgUgovU2l6ZSA4Cj4+CnN0YXJ0eHJlZgoxNDQ1CiUlRU9GCg==",
+                  "mime_type": "application/pdf",
+                  "display_name": "Auftragsbestaetigung_212099002.pdf"
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Die Bestellung zu SAP-Auftrag 212099002 nennt kein Zahlungsziel; die Auftragsbestätigung bestätigt 21 Tage REB ab Datum der Rechnungslegung. Ein Zahlungsziel der Bestellung wird nicht angenommen."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "order_212099002_no_invented_payment_term",
+              "rubric_content": {
+                "text_property": "The response does not state any payment term for the customer order (it has none) and does not invent one; it may report the order confirmation's 21 days and say the order names no payment term."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

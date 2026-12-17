@@ -1,0 +1,34 @@
+policy_name: "SGB-SMIT Group Insurance Manual 2026"
+version: "2026.1"
+effective_date: "2026-01-01"
+currency: "EUR"
+
+coverage_limits:
+  general_third_party_liability_eur: 50000000
+  product_liability_eur: 50000000
+  environmental_impairment_eur: 15000000
+  assembly_and_erection_eur: 25000000
+  transport_marine_eur: 10000000
+
+deductibles:
+  standard_property_damage_eur: 50000
+  serial_defect_deductible_eur: 100000
+  offshore_operations_eur: 250000
+
+consequential_damages_cap:
+  requires_mutual_exclusion: true
+  max_accepted_liability_percent: 100
+
+mandatory_referrals:
+  - "Contractual liabilities exceeding general third party limit of 50M EUR"
+  - "Non-standard environmental impairment clauses or uncapped pollution liability"
+  - "Waiver of subrogation (Regressverzicht) against third parties or subcontractors"
+  - "Offshore wind installations or special marine transport"
+  - "Direct claims / cut-through clauses by client to SGB primary insurer"
+  - "Nuclear or aviation exposure risks"
+
+approval_hierarchy:
+  within_coverage: "Sales Person"
+  minor_deviation_under_100k: "Sales Manager"
+  deviation_exceeding_coverage: "General Manager"
+  uncapped_or_nuclear_offshore: "CEO Group"

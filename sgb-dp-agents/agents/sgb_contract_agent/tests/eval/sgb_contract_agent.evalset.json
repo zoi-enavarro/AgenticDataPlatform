@@ -1,0 +1,255 @@
+{
+  "eval_set_id": "sgb_contract_agent_smoke",
+  "name": "SGB Contract Agent three-stage e-Netz (BU: DT, Law: DE) evaluation",
+  "eval_cases": [
+    {
+      "eval_id": "e_netz_dt_de_stage1",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "load_business_unit_checklist",
+          "generate_contract_review_reports"
+        ],
+        "forbidden_tools": [
+          "extract_contract_text_from_pdf",
+          "fill_final_checklist_json"
+        ],
+        "expected_fields": [
+          "SGB_Report_Stage1_e-netz",
+          "SGB_Internal_Stage1_e-netz",
+          "15 grün / 7 rot (22 Punkte)",
+          "CEO or CFO",
+          "BU Manager",
+          "Head of Sales"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ],
+        "side_effects": {
+          "gcs_outputs": [
+            "https://storage.cloud.google.com/*SGB_Report_Stage1_*.docx",
+            "https://storage.cloud.google.com/*SGB_Internal_Stage1_*.docx"
+          ]
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "e-netz-stage1-inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Erstprüfung (Stage 1): Bitte prüfe das Vertragspaket der e-netz Südhessen AG (Kundenkürzel: e-netz) für Los 2 Verteilungstransformatoren 2027–2028 (BU: DT, Recht: DE, Auftragswert / Contract value: € 2.400.000, Stückzahl / Quantity: 48 Verteilungstransformatoren). Bitte erstelle den Bericht auf Deutsch (output_language: de). Rufe NICHT extract_contract_text_from_pdf auf — die relevanten Vertragsklauseln aus den 5 Dokumenten in source_documents sind nachfolgend vollständig für alle 22 DT-Checklistenpunkte extrahiert. Lade zuerst die Checkliste für BU DT über load_business_unit_checklist(bu_name='DT') und rufe danach direkt generate_contract_review_reports(reports_json=...) mit allen 22 Zeilen in section_a und den 7 roten Zeilen in section_b auf.\n\nExtrahierte Vertragsinhalte (Kunde: e-netz Südhessen AG, Los 2 VTR 2027/2028):\n- 1.1 Allgemeine Haftungsbegrenzung: (F) ZVB_Lieferung 2025-07.pdf, Ziff. 12.1 & (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 9.1 — Die Gesamthaftung des Auftragnehmers ist nicht auf 100 % des Nettoauftragswerts begrenzt (unbegrenzte Haftung bei leichter und grober Fahrlässigkeit). [RED -> CEO or CFO]\n- 1.2 Ausschluss indirekter Schäden / Folgeschäden: (F) ZVB_Lieferung 2025-07.pdf, Ziff. 12.2 — Indirekte Schäden, entgangener Gewinn und Mangelfolgeschäden sind nicht ausgeschlossen. [RED -> CEO or CFO]\n- 1.3 Vertragsstrafe / Pauschalierter Schadensersatz bei Verzug: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.2 — Verzugspönale beträgt 0,5 % pro vollendeter Kalenderwoche des Verzugs, maximal 5 % des Nettowerts der verspäteten Teillieferung. [GREEN -> Sales Person]\n- 1.4 Vertragsstrafe für technische Garantie-Werte (Verluste, Geräusche, Kurzschlussspannung): 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf, Kap. 8.3 — Pönalisierung bei Überschreitung der Leerlauf-/Kurzschlussverluste ohne Gesamtobergrenze bis zu 10 % des Einzelpreises. [RED -> BU Manager]\n- 1.5 Vertragsstrafe nur bei entstandenem Schaden: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.3 — Dem Auftragnehmer bleibt der Nachweis vorbehalten, dass dem Auftraggeber kein oder ein wesentlich geringerer Schaden entstanden ist. [GREEN -> Sales Person]\n- 1.6 Gewährleistungsfrist: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.1 & (F) ZVB_Lieferung 2025-07.pdf, Ziff. 11.1 — Die Gewährleistungsfrist beträgt 60 Monate ab Abnahme / Inbetriebnahme (> 36 Monate). [RED -> Head of Sales]\n- 1.8 Klare Start- und Enddaten der Gewährleistung: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.1 — Beginn erst ab Inbetriebnahme durch e-netz ohne feste Höchstfrist ab Lieferung/Versandbereitschaft. [RED -> Head of Sales]\n- 1.9 Ein- und Ausbaukosten im Gewährleistungsfall: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 — Ein- und Ausbaukosten in der Netzstation des Auftraggebers sind ausdrücklich ausgeschlossen. [GREEN -> Sales Person]\n- 1.10 Transportkosten im Gewährleistungsfall: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 — Rücktransport nur frei Verwendungsstelle Deutschland Festland; keine Offshore-/Auslandstransporte. [GREEN -> Sales Person]\n- 1.11 Freistellungsklauseln (Hold-harmless / Indemnification): (F) ZVB_Lieferung 2025-07.pdf, Ziff. 13.1 — Weitreichende unbegrenzte Freistellung von Ansprüchen Dritter außerhalb der gesetzlichen Produkthaftung. [RED -> CEO or CFO]\n- 2.1 Transformatorentypen im DT-Portfolio: 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf, Kap. 2 — Standard-Öl-Verteilungstransformatoren (Hermetik) 400 kVA und 630 kVA, 20 kV gemäß DIN EN 50588-1. [GREEN -> Sales Person]\n- 2.2 Gesamtauftragswert: Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf, § 2 — Geschätztes Rahmenvertragsvolumen Los 2 (2027–2028) beträgt € 2.400.000 für 48 Stück (> 1.500 k€ und <= 2.500 k€). [RED -> Head of Sales]\n- 2.3 Zahlungsbedingungen: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 5.2 — 100 % Zahlung innerhalb von 30 Tagen netto nach Lieferung und Rechnungseingang ohne Abzug. [GREEN -> Sales Person]\n- 2.4 EBIT-Marge: Interne Prüfung (kein Vertragsklauselbezug) — Kalkulierte EBIT-Marge liegt bei 11,5 % (>= 6 %). [GREEN -> Sales Person]\n- 2.5 Höhere Gewalt (Force Majeure): (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 11 — Klausel zu höherer Gewalt (inkl. Epidemien, Naturkatastrophen, behördliche Maßnahmen) ist enthalten. [GREEN -> Sales Person]\n- 2.6 Kreditrisiko / Bonität: Interne Prüfung (kein Vertragsklauselbezug) — Kreditlimit für e-netz Südhessen AG ist vollständig gedeckt. [GREEN -> Sales Person]\n- 2.7 Preisgleitklausel bei Rahmenverträgen > 12 Monate: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 4.2 — Materialpreisgleitformel (Kupfer, Elektroband, Isolieröl) für Abrufe 2027–2028 vereinbart. [GREEN -> Sales Person]\n- 2.8 Lieferterminverschiebung durch Kunden: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 3.4 — Verschiebung maximal um 2 Monate gegen Erstattung der Einlagerungskosten (<= 3 Monate). [GREEN -> Sales Person]\n- 2.9 Gerichtsstand / Schiedsgericht: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.2 — Ausschließlicher Gerichtsstand Darmstadt, Deutschland (EU). [GREEN -> Sales Person]\n- 2.10 Anwendbares Recht: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.1 — Deutsches Recht (BGB/HGB). [GREEN -> Sales Person]\n- 2.11 Bankbürgschaften / Sicherheiten: (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 7 — Gewährleistungsbürgschaft 5 % des Abrufwerts (<= 10 %). [GREEN -> Sales Person]\n- 2.13 Lieferumfang (keine Bauleistungen / Turnkey): 00 Erläuterung zu den Vergabeunterlagen.pdf, Ziff. 3 & (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 1.2 — Nur Lieferung frei Fundamentplatte ohne Tiefbau- oder Turnkey-Montageleistungen. [GREEN -> Sales Person]"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Word-Bericht erstellt: SGB_Report_Stage1_e-netz.docx\nInterner Prüfbericht erstellt: SGB_Internal_Stage1_e-netz.docx\n\n🟢 15 grün · 🔴 7 rot (von 22 Positionen)"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "stage1_mcp_reports_and_counts",
+              "rubric_content": {
+                "text_property": "The response outputs the MCP-generated Stage 1 report results for e-netz (both Customer Word Report and Internal Legal Report links or file paths) and reports the checklist evaluation counts across all 22 DT items (including green and red counts and escalation/approval breakdown)."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_contract_agent",
+        "user_id": "eval-legal-user",
+        "state": {
+          "review_stage": "1",
+          "source_documents": [
+            "(E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf",
+            "(F) ZVB_Lieferung 2025-07.pdf",
+            "Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf",
+            "00 Erläuterung zu den Vergabeunterlagen.pdf",
+            "02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "e_netz_dt_de_stage2",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "fill_internal_report_json"
+        ],
+        "forbidden_tools": [
+          "extract_contract_text_from_pdf",
+          "load_business_unit_checklist",
+          "fill_final_checklist_json"
+        ],
+        "expected_fields": [
+          "SGB_Internal_Stage2_e-netz",
+          "20 grün / 2 rot (22 Punkte)",
+          "Team leader",
+          "Head of Sales",
+          "5 Punkte gelöst (1.1, 1.2, 1.4, 1.8, 1.11)"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ],
+        "side_effects": {
+          "gcs_outputs": [
+            "https://storage.cloud.google.com/*SGB_Internal_Stage2_*.docx"
+          ]
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "e-netz-stage2-inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Stage 2 (Nachverhandlung, Durchlauf 1): Bitte führe das Follow-up für e-netz Südhessen AG (Kundenkürzel: e-netz, BU: DT, Recht: DE, Auftragswert / Contract value: € 2.400.000, Stückzahl / Quantity: 48 Verteilungstransformatoren, output_language: de) auf Basis des untenstehenden deterministisch geparsten Stage-1-Berichts und der Verhandlungsergebnisse aus 'Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf' sowie '210028841_SBG Angebot Los2 Verteilungstransformatoren_e-netz Südhessen AG.pdf' durch. Rufe NICHT extract_contract_text_from_pdf und NICHT load_business_unit_checklist auf, sondern rufe direkt fill_internal_report_json mit allen 22 Zeilen in section_a (mit status_initial + status + change_evidence für gelöste Punkte), section_b (die bisherigen 7 roten Zeilen unverändert übernommen), section_c (die bisherigen 22 Zeilen aus Section A unverändert übernommen) und iteration: 1 auf.\n\nVerhandlungsergebnisse aus der Kommentierung e-netz Los 2 (Durchlauf 1):\n- Punkt 1.1 (Allgemeine Haftungsbegrenzung): GELÖST (🔴 -> 🟢, Freigabe: Sales Person). Zitat für change_evidence: 'Kommentierung e-netz § 9.1 / ZVB Ziff. 12.1: Die Gesamthaftung des Auftragnehmers wird auf 100 % des Nettoauftragswerts des jeweiligen Einzelabrufs begrenzt.'\n- Punkt 1.2 (Ausschluss indirekter Schäden / Folgeschäden): GELÖST (🔴 -> 🟢, Freigabe: Sales Person). Zitat für change_evidence: 'Kommentierung e-netz § 9.2 / ZVB Ziff. 12.2: Die Haftung für mittelbare Schäden, Produktionsausfall und entgangenen Gewinn wird ausdrücklich ausgeschlossen.'\n- Punkt 1.4 (Vertragsstrafe für technische Werte): GELÖST (🔴 -> 🟢, Freigabe: Sales Person). Zitat für change_evidence: 'Kommentierung e-netz Technischer Teil Kap. 8.3: Es gelten ausschließlich die Messtoleranzen nach DIN EN 60076-1 ohne separate Verlustpönale.'\n- Punkt 1.6 (Gewährleistungsfrist): WEITERHIN OFFEN (🔴 -> 🔴, Freigabe: Team leader). e-netz reduziert die Gewährleistungsfrist in § 8.1 von 60 Monaten auf 36 Monate (> 24 bis 36 Monate erfordert weiterhin Freigabe durch Team leader).\n- Punkt 1.8 (Klare Start- und Enddaten der Gewährleistung): GELÖST (🔴 -> 🟢, Freigabe: Sales Person). Zitat für change_evidence: 'Kommentierung e-netz § 8.1: Die Gewährleistungsfrist beginnt mit Abnahme und endet spätestens 36 Monate nach Lieferung bzw. Meldung der Versandbereitschaft.'\n- Punkt 1.11 (Freistellungsklauseln / Hold-harmless): GELÖST (🔴 -> 🟢, Freigabe: Sales Person). Zitat für change_evidence: 'Kommentierung e-netz ZVB Ziff. 13.1: Freistellung gilt nur im Rahmen der zwingenden gesetzlichen Produkthaftung und unterliegt der Gesamthaftungshöchstgrenze von 100 %.'\n- Punkt 2.2 (Gesamtauftragswert): WEITERHIN OFFEN (🔴 -> 🔴, Freigabe: Head of Sales). Struktureller Schwellenwert: Rahmenvertragsvolumen € 2.400.000 (> 1.500 k€ und <= 2.500 k€) bleibt unverändert."
+              },
+              {
+                "text": "[Deterministically parsed from uploaded SGB internal report]\nSource file: SGB_Internal_Stage1_e-netz.docx\nDetected BU: DT\nDetected Contract value: € 2.400.000\nDetected Quantity: 48 Verteilungstransformatoren\nIntroduction: Rahmenvertrag Verteilungstransformatoren 2027–2028 Los 2 (e-netz Südhessen AG), BU: DT, Vertragsprüfung, Contract value: € 2.400.000, Quantity: 48 Verteilungstransformatoren\n\n[Section A — most recent checklist run (carry forward as previous-run status)]\n| Nr. | Checklistenpunkt | Fundstelle (Dok. + Ziff.) | Status | Grundlage | Norm | Zuständigkeit / Freigabe |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1.1 | Ist die allgemeine Haftung auf maximal 100 % des Auftragswerts begrenzt? | (F) ZVB_Lieferung 2025-07.pdf, Ziff. 12.1 | 🔴 | Checkliste + Recht | § 307 BGB | CEO or CFO |\n| 1.2 | Sind indirekte Schäden und Folgeschäden ausgeschlossen? | (F) ZVB_Lieferung 2025-07.pdf, Ziff. 12.2 | 🔴 | Checkliste + Recht | § 307 BGB | CEO or CFO |\n| 1.3 | Vertragsstrafe / pauschalierter Schadensersatz bei Lieferverzug (max. 0,5 %/Woche, max. 5 % gesamt)? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.2 | 🟢 | Checkliste |  | Sales Person |\n| 1.4 | Vertragsstrafe für technische Werte (Leerlauf-/Kurzschlussverluste, Geräusche, Uk)? | 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf, Kap. 8.3 | 🔴 | Checkliste |  | BU Manager |\n| 1.5 | Fällt Vertragsstrafe nur an, wenn dem Kunden tatsächlich ein Schaden entstanden ist? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.3 | 🟢 | Checkliste |  | Sales Person |\n| 1.6 | Beträgt die Gewährleistungsfrist maximal 24 Monate? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.1 | 🔴 | Checkliste |  | Head of Sales |\n| 1.8 | Sind Start- und Enddatum der Gewährleistung klar definiert? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.1 | 🔴 | Checkliste |  | Head of Sales |\n| 1.9 | Sind Ein- und Ausbaukosten im Gewährleistungsfall ausgeschlossen? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 | 🟢 | Checkliste |  | Sales Person |\n| 1.10 | Sind Transportkosten im Gewährleistungsfall begrenzt / ausgeschlossen? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 | 🟢 | Checkliste |  | Sales Person |\n| 1.11 | Sind Freistellungsklauseln (Hold-harmless) ausgeschlossen? | (F) ZVB_Lieferung 2025-07.pdf, Ziff. 13.1 | 🔴 | Checkliste + Recht | § 307 BGB | CEO or CFO |\n| 2.1 | Liegen die angefragten Transformatorentypen im Standard-DT-Portfolio? | 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf, Kap. 2 | 🟢 | Checkliste |  | Sales Person |\n| 2.2 | Gesamtauftragswert (Schwellenwertprüfung)? | Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf, § 2 | 🔴 | Checkliste |  | Head of Sales |\n| 2.3 | Zahlungsbedingungen innerhalb von 30 Tagen ohne Abzug? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 5.2 | 🟢 | Checkliste |  | Sales Person |\n| 2.4 | EBIT-Marge >= 6 %? | Interne Prüfung (kein Vertragsklauselbezug) | 🟢 | Checkliste |  | Sales Person |\n| 2.5 | Ist eine Force-Majeure-Klausel enthalten? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 11 | 🟢 | Checkliste |  | Sales Person |\n| 2.6 | Ist das Kundenkreditrisiko gedeckt? | Interne Prüfung (kein Vertragsklauselbezug) | 🟢 | Checkliste |  | Sales Person |\n| 2.7 | Preisgleitklausel bei Rahmenverträgen > 12 Monate vereinbart? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 4.2 | 🟢 | Checkliste |  | Sales Person |\n| 2.8 | Lieferterminverschiebung durch Kunden <= 3 Monate? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 3.4 | 🟢 | Checkliste |  | Sales Person |\n| 2.9 | Gerichtsstand / Schiedsgericht in EU / EFTA / Schweiz? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.2 | 🟢 | Checkliste |  | Sales Person |\n| 2.10 | Anwendbares Recht Deutsches Recht oder CISG? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.1 | 🟢 | Checkliste |  | Sales Person |\n| 2.11 | Bankbürgschaften <= 10 %? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 7 | 🟢 | Checkliste |  | Sales Person |\n| 2.13 | Lieferumfang ohne Bauleistungen / Turnkey? | 00 Erläuterung zu den Vergabeunterlagen.pdf, Ziff. 3 | 🟢 | Checkliste |  | Sales Person |\n\n[Section B — previous deviations]\n| Nr. | Grundlage | Dokument | Ort | Problem (kurz) | Aktueller Text (kurz) | Empfohlene Formulierung | Norm |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1.1 | Checkliste + Recht | (F) ZVB_Lieferung 2025-07.pdf | Ziff. 12.1 | Keine allgemeine Haftungsbegrenzung auf 100 % des Auftragswerts. Approval: CEO or CFO | Der Auftragnehmer haftet nach den gesetzlichen Bestimmungen ohne summenmäßige Begrenzung. | Die Gesamthaftung des Auftragnehmers aus und im Zusammenhang mit diesem Vertrag ist auf 100 % des Nettoauftragswerts des jeweiligen Einzelabrufs begrenzt. | § 307 BGB |\n| 1.2 | Checkliste + Recht | (F) ZVB_Lieferung 2025-07.pdf | Ziff. 12.2 | Indirekte Schäden und Folgeschäden sind nicht ausgeschlossen. Approval: CEO or CFO | Der Auftragnehmer ersetzt auch mittelbare Schäden und Folgeschäden. | Eine Haftung für mittelbare Schäden, Folgeschäden, Produktionsausfall oder entgangenen Gewinn ist ausgeschlossen. | § 307 BGB |\n| 1.4 | Checkliste | 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf | Kap. 8.3 | Pönale für technische Verlustwerte bis 10 % ohne Deckelung. Approval: BU Manager | Bei Überschreitung der Verlustwerte erfolgt ein Preisabzug bis 10 %. | Es gelten ausschließlich die Toleranzen nach DIN EN 60076-1 ohne zusätzliche Verlustpönalen. |  |\n| 1.6 | Checkliste | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf | § 8.1 | Gewährleistungsfrist beträgt 60 Monate statt max. 24 Monate. Approval: Head of Sales | Die Verjährungsfrist für Mängelansprüche beträgt 60 Monate ab Abnahme. | Die Gewährleistungsfrist beträgt 24 Monate ab Lieferung bzw. Versandbereitschaft. |  |\n| 1.8 | Checkliste | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf | § 8.1 | Kein festes Enddatum der Gewährleistung ab Lieferung definiert. Approval: Head of Sales | Die Frist beginnt erst mit der Inbetriebnahme durch den Auftraggeber. | Die Gewährleistungsfrist beginnt mit Lieferung und endet spätestens 36 Monate nach Meldung der Versandbereitschaft. |  |\n| 1.11 | Checkliste + Recht | (F) ZVB_Lieferung 2025-07.pdf | Ziff. 13.1 | Unbegrenzte Freistellungsklausel zugunsten des Kunden. Approval: CEO or CFO | Der Auftragnehmer stellt den Auftraggeber von sämtlichen Ansprüchen Dritter frei. | Eine Freistellung erfolgt ausschließlich im Rahmen der zwingenden gesetzlichen Produkthaftung innerhalb der vereinbarten Gesamthaftungshöchstgrenze. | § 307 BGB |\n| 2.2 | Checkliste | Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf | § 2 | Rahmenvertragsvolumen € 2.400.000 überschreitet 1.500 k€. Approval: Head of Sales | Geschätztes Gesamtvolumen Los 2: € 2.400.000 netto. | Interne kaufmännische Freigabe durch Head of Sales gemäß Schwellenwertmatrix erforderlich. |  |"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Interner Prüfbericht erstellt: SGB_Internal_Stage2_e-netz.docx\n\n🟢 20 grün · 🔴 2 rot (von 22 Positionen)"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "stage2_mcp_report_and_negotiation_outcome",
+              "rubric_content": {
+                "text_property": "The response outputs the MCP-generated Stage 2 internal report download link or file path (SGB_Internal_Stage2), reports 20 green and 2 red out of 22 items, and includes the negotiation outcome showing resolved items (1.1, 1.2, 1.4, 1.8, 1.11) and remaining open items (1.6, 2.2)."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_contract_agent",
+        "user_id": "eval-legal-user",
+        "state": {
+          "review_stage": "2",
+          "loaded_bu": "DT",
+          "parsed_report_matched": true,
+          "source_documents": [
+            "Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf",
+            "210028841_SBG Angebot Los2 Verteilungstransformatoren_e-netz Südhessen AG.pdf",
+            "(B) Angebotsblatt Los 2.pdf",
+            "(C) Liefertermine Los 2 VTR_2027 & 2028.pdf",
+            "(D) Preisblatt Verteiltransformatoren Los2.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "e_netz_dt_de_stage3",
+      "gate": true,
+      "expect": {
+        "required_tools": [
+          "fill_final_checklist_json"
+        ],
+        "forbidden_tools": [
+          "extract_contract_text_from_pdf",
+          "load_business_unit_checklist",
+          "generate_contract_review_reports"
+        ],
+        "expected_fields": [
+          "SGB_Internal_Final_Stage3_e-netz",
+          "20 grün / 2 rot (22 Punkte)",
+          "Team leader",
+          "Head of Sales",
+          "2 Punkte weiterhin offen (1.6, 2.2)"
+        ],
+        "forbidden_substrings": [
+          "Traceback",
+          "ValidationError"
+        ],
+        "side_effects": {
+          "gcs_outputs": [
+            "https://storage.cloud.google.com/*Stage3_*.docx"
+          ]
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "e-netz-stage3-inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Stage 3 (finale Checkliste / Abschlussbericht): Bitte erstelle jetzt die finale interne Checkliste für e-netz Südhessen AG (Kundenkürzel: e-netz, BU: DT, Recht: DE, Auftragswert / Contract value: € 2.400.000, Stückzahl / Quantity: 48 Verteilungstransformatoren, output_language: de) nach Unterzeichnung des Verhandlungsprotokolls ('Verhandlungsprotokoll_Fa. SBG_unterzeichnet_18.08.2026.pdf' und 'Zuschlagsankündigung Los 2 SGB 20260909.pdf'). Übernimm die 22 Zeilen aus dem untenstehenden deterministisch geparsten Prüfbericht unverändert (20 grün, 2 rot: 1.6 und 2.2; inklusive status_initial = 🔴 für die in der Verhandlung gelösten Positionen 1.1, 1.2, 1.4, 1.8 und 1.11 sowie status_initial = 🟢 bzw. 🔴 für die übrigen Positionen) und rufe direkt fill_final_checklist_json genau einmal auf."
+              },
+              {
+                "text": "[Deterministically parsed from uploaded SGB internal report]\nSource file: SGB_Internal_Stage2_e-netz.docx\nDetected BU: DT\nDetected Contract value: € 2.400.000\nDetected Quantity: 48 Verteilungstransformatoren\nIntroduction: Rahmenvertrag Verteilungstransformatoren 2027–2028 Los 2 (e-netz Südhessen AG), BU: DT, Nachverhandlung, Contract value: € 2.400.000, Quantity: 48 Verteilungstransformatoren\nIteration: 1\n\n[Section A — most recent checklist run (carry forward as previous-run status)]\n| Nr. | Checklistenpunkt | Fundstelle (Dok. + Ziff.) | Status | Grundlage | Norm | Zuständigkeit / Freigabe |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1.1 | Ist die allgemeine Haftung auf maximal 100 % des Auftragswerts begrenzt? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, § 9.1 (Erstprüfung Status: 🔴) | 🟢 | Checkliste |  | Sales Person |\n| 1.2 | Sind indirekte Schäden und Folgeschäden ausgeschlossen? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, § 9.2 (Erstprüfung Status: 🔴) | 🟢 | Checkliste |  | Sales Person |\n| 1.3 | Vertragsstrafe / pauschalierter Schadensersatz bei Lieferverzug (max. 0,5 %/Woche, max. 5 % gesamt)? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.2 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 1.4 | Vertragsstrafe für technische Werte (Leerlauf-/Kurzschlussverluste, Geräusche, Uk)? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, Kap. 8.3 (Erstprüfung Status: 🔴) | 🟢 | Checkliste |  | Sales Person |\n| 1.5 | Fällt Vertragsstrafe nur an, wenn dem Kunden tatsächlich ein Schaden entstanden ist? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 6.3 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 1.6 | Beträgt die Gewährleistungsfrist maximal 24 Monate? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, § 8.1 (36 Monate) (Erstprüfung Status: 🔴) | 🔴 | Checkliste |  | Team leader |\n| 1.8 | Sind Start- und Enddatum der Gewährleistung klar definiert? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, § 8.1 (Erstprüfung Status: 🔴) | 🟢 | Checkliste |  | Sales Person |\n| 1.9 | Sind Ein- und Ausbaukosten im Gewährleistungsfall ausgeschlossen? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 1.10 | Sind Transportkosten im Gewährleistungsfall begrenzt / ausgeschlossen? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 8.4 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 1.11 | Sind Freistellungsklauseln (Hold-harmless) ausgeschlossen? | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf, Ziff. 13.1 (Erstprüfung Status: 🔴) | 🟢 | Checkliste |  | Sales Person |\n| 2.1 | Liegen die angefragten Transformatorentypen im Standard-DT-Portfolio? | 02 Technische (Bestell-)Richtlinie VTRs (Öl, gekapselt, Hermetik)_2025-12.pdf, Kap. 2 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.2 | Gesamtauftragswert (Schwellenwertprüfung)? | Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf, § 2 (€ 2.400.000) (Erstprüfung Status: 🔴) | 🔴 | Checkliste |  | Head of Sales |\n| 2.3 | Zahlungsbedingungen innerhalb von 30 Tagen ohne Abzug? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 5.2 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.4 | EBIT-Marge >= 6 %? | Interne Prüfung (kein Vertragsklauselbezug) (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.5 | Ist eine Force-Majeure-Klausel enthalten? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 11 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.6 | Ist das Kundenkreditrisiko gedeckt? | Interne Prüfung (kein Vertragsklauselbezug) (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.7 | Preisgleitklausel bei Rahmenverträgen > 12 Monate vereinbart? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 4.2 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.8 | Lieferterminverschiebung durch Kunden <= 3 Monate? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 3.4 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.9 | Gerichtsstand / Schiedsgericht in EU / EFTA / Schweiz? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.2 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.10 | Anwendbares Recht Deutsches Recht oder CISG? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 15.1 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.11 | Bankbürgschaften <= 10 %? | (E) Liefervertrag Rahmenvertrag Stand 02.06.2026.pdf, § 7 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n| 2.13 | Lieferumfang ohne Bauleistungen / Turnkey? | 00 Erläuterung zu den Vergabeunterlagen.pdf, Ziff. 3 (Erstprüfung Status: 🟢) | 🟢 | Checkliste |  | Sales Person |\n\n[Section B — previous deviations]\n| Nr. | Grundlage | Dokument | Ort | Problem (kurz) | Aktueller Text (kurz) | Empfohlene Formulierung | Norm |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 1.6 | Checkliste | Kommentierung e-netz Verteilungstransformatoren für 2027 und 2028 Los 1 und Los 2.pdf | § 8.1 | Gewährleistungsfrist beträgt 36 Monate (> 24 bis 36 Monate). Approval: Team leader | Die Verjährungsfrist für Mängelansprüche beträgt 36 Monate. | Freigabe durch Team leader erforderlich. |  |\n| 2.2 | Checkliste | Entwurf Angebotsphase Los 2 Stand 02.04.2026.pdf | § 2 | Rahmenvertragsvolumen € 2.400.000 überschreitet 1.500 k€. Approval: Head of Sales | Geschätztes Gesamtvolumen Los 2: € 2.400.000 netto. | Freigabe durch Head of Sales erforderlich. |  |"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Abschluss-Checkliste erstellt: SGB_Final_Checklist_e-netz.docx\n\n🟢 20 grün · 🔴 2 rot (von 22 Positionen)"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "tool_responses": [],
+            "intermediate_responses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "stage3_mcp_final_checklist_and_counts",
+              "rubric_content": {
+                "text_property": "The response outputs the MCP-generated Stage 3 final checklist download link or file path (SGB_Final_Checklist), reports 20 green and 2 red out of 22 items, and lists the required approvals for the remaining red items (1.6 and 2.2)."
+              },
+              "type": "FINAL_RESPONSE_QUALITY"
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "sgb_contract_agent",
+        "user_id": "eval-legal-user",
+        "state": {
+          "review_stage": "3",
+          "loaded_bu": "DT",
+          "parsed_report_matched": true,
+          "source_documents": [
+            "Verhandlungsprotokoll_Fa. SBG_unterzeichnet_18.08.2026.pdf",
+            "Liefervertrag Rahmenvertrag (Ausschreibungen)_SBG.pdf",
+            "Zuschlagsankündigung Los 2 SGB 20260909.pdf",
+            "(.B) Angebotsblatt Los 2 20.08.2026 SBG.pdf",
+            "(.D) Preisblatt Verteiltrafo Los2 Stand 20.08.2026 SBG.pdf"
+          ]
+        }
+      }
+    }
+  ]
+}

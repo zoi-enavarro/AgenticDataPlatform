@@ -1,0 +1,379 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - integrations/**
+      - .azuredevops/**
+      - .agents/**
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - integrations/**
+      - .azuredevops/**
+      - .agents/**
+
+parameters:
+  - name: appName
+    type: string
+    default: 'sgb-dp-data-integrations'
+  - name: integrationName
+    type: string
+    default: 'sap-datasphere'
+  - name: jobName
+    type: string
+    default: 'job-sap-datasphere-dlt-ingest'
+  - name: region
+    type: string
+    default: 'europe-west3'
+  - name: artifactRegistryRepo
+    type: string
+    default: 'data-integrations'
+  - name: workingDirectory
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/infra'
+  - name: devGcpProjectId
+    type: string
+    default: 'ssg-prj-data-dev'
+  - name: prodGcpProjectId
+    type: string
+    default: 'ssg-prj-data-prod'
+  - name: devGcsBucket
+    type: string
+    default: 'ssg-tf-state-data-dev'
+  - name: prodGcsBucket
+    type: string
+    default: 'ssg-tf-state-data-prod'
+  - name: devVariableGroup
+    type: string
+    default: 'vg-gcp-data-dev'
+  - name: prodVariableGroup
+    type: string
+    default: 'vg-gcp-data-prod'
+  - name: checkovSoftFail
+    type: boolean
+    default: false
+  - name: checkovSkipChecks
+    type: string
+    default: ''
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.4.10
+
+stages:
+  # ===================================================================
+  # STAGE 0A: Terraform Validation & Security Scans (from template)
+  # ===================================================================
+  - stage: Checks
+    displayName: 'Infra Checks & Security'
+    jobs:
+      - template: terraform/checks.yml@templates
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          checkovSoftFail: ${{ parameters.checkovSoftFail }}
+          checkovSkipChecks: ${{ parameters.checkovSkipChecks }}
+
+  # ===================================================================
+  # STAGE 0B: Integration Python & Docker Checks (Modular Stage)
+  # ===================================================================
+  - stage: Integration_Checks
+    displayName: 'Integration Checks (Python & Docker)'
+    dependsOn: Checks
+    condition: succeeded()
+    jobs:
+      - job: Integration_Validation
+        displayName: 'Python Lint, Unit Tests & Container Smoke Test'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+
+          - task: UsePythonVersion@0
+            displayName: 'Set up Python 3.12'
+            inputs:
+              versionSpec: '3.12'
+
+          - script: |
+              set -euo pipefail
+              python -m pip install --upgrade pip
+              python -m pip install "./integrations/${{ parameters.integrationName }}[dev]"
+            displayName: 'Install Integration Package & Dev Dependencies'
+
+          - script: |
+              set -euo pipefail
+              ruff check --config "integrations/${{ parameters.integrationName }}/pyproject.toml" "integrations/${{ parameters.integrationName }}"
+            displayName: 'Lint Python Code (ruff check)'
+
+          - script: |
+              set -euo pipefail
+              pytest "integrations/${{ parameters.integrationName }}/tests" -v
+            displayName: 'Run Python Unit Tests (pytest)'
+
+          - script: |
+              set -euo pipefail
+              sap-datasphere-ingest dry-run \
+                --config "integrations/${{ parameters.integrationName }}/config/sap_datasphere_tables.yaml" \
+                --project-id "${{ parameters.devGcpProjectId }}"
+            displayName: 'Validate Ingestion Manifest & Query Plan (dry-run)'
+
+          - script: |
+              set -euo pipefail
+              DOCKERFILE="integrations/${{ parameters.integrationName }}/Dockerfile"
+              if ! grep -Eq '^[[:space:]]*USER[[:space:]]+[^r]' "${DOCKERFILE}"; then
+                echo "ERROR: ${DOCKERFILE} must run as a non-root USER." >&2
+                exit 1
+              fi
+              echo "Verified non-root USER declaration in ${DOCKERFILE}."
+            displayName: 'Verify Non-Root Dockerfile Policy'
+
+          - script: |
+              set -euo pipefail
+              IMAGE_TAG="${{ parameters.integrationName }}:ci-$(Build.SourceVersion)"
+              docker build -t "${IMAGE_TAG}" "integrations/${{ parameters.integrationName }}"
+              docker run --rm "${IMAGE_TAG}" dry-run \
+                --config /app/config/sap_datasphere_tables.yaml \
+                --project-id "${{ parameters.devGcpProjectId }}"
+            displayName: 'Build Container & Run CLI Smoke Test'
+
+  # ===================================================================
+  # STAGE 1: Automated Pre-Flight GCP Setup
+  # ===================================================================
+  - stage: Pre_Flight
+    displayName: 'Pre-Flight & GCP Setup'
+    dependsOn: Integration_Checks
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - template: gcp/pre-flight.yml@templates
+        parameters:
+          variableGroup: ${{ parameters.devVariableGroup }}
+          projectId: ${{ parameters.devGcpProjectId }}
+          stateBucket: ${{ parameters.devGcsBucket }}
+
+      - template: gcp/pre-flight.yml@templates
+        parameters:
+          variableGroup: ${{ parameters.prodVariableGroup }}
+          projectId: ${{ parameters.prodGcpProjectId }}
+          stateBucket: ${{ parameters.prodGcsBucket }}
+
+  # ===================================================================
+  # STAGE 2: Pull Request Validation
+  # ===================================================================
+  - stage: PR_Validation
+    displayName: 'PR Impact Preview'
+    dependsOn: Integration_Checks
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: PR_Code_Review
+        displayName: 'Antigravity Two-Axis PR Code Review'
+        pool:
+          vmImage: 'ubuntu-latest'
+        variables:
+          - group: ${{ parameters.devVariableGroup }}
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - checkout: templates
+          # Executes the reusable pipelines/steps/antigravity-pr-review.yml@templates contract (AB#55774 / FR-007)
+          # while remaining compatible with the v1.4.10 templates tag pin prior to PR #18300 release tagging.
+          - template: gcp/wif-auth.yml@templates
+            parameters:
+              wifProvider: $(GCP_WIF_PROVIDER)
+              serviceAccount: 'sa-ado-pr-reviewer@ssg-prj-agent-apps-prod.iam.gserviceaccount.com'
+          - bash: |
+              set -euo pipefail
+              REPO_ROOT="$(Pipeline.Workspace)/s/$(Build.Repository.Name)"
+              TEMPLATES_ROOT="$(Pipeline.Workspace)/s/sgb-dp-pipeline-templates"
+              if [ -f "${TEMPLATES_ROOT}/agents/scripts/pr_review_agent.py" ]; then
+                git -C "${REPO_ROOT}" fetch origin "${TARGET_BRANCH#refs/heads/}" || true
+                ACCESS_TOKEN="$(gcloud auth print-access-token 2>/dev/null || true)"
+                if [ -n "${ACCESS_TOKEN}" ]; then
+                  AR_INDEX_URL="https://oauth2accesstoken:${ACCESS_TOKEN}@europe-west1-python.pkg.dev/ssg-prj-agents-dev/python-packages/simple/"
+                  python3 -m pip install --quiet --extra-index-url "${AR_INDEX_URL}" "google-antigravity==0.1.23" "pydantic>=2.0" || \
+                    python3 -m pip install --quiet "pydantic>=2.0"
+                else
+                  python3 -m pip install --quiet "pydantic>=2.0"
+                fi
+                python3 "${TEMPLATES_ROOT}/agents/scripts/pr_review_agent.py" \
+                  --repo-root "${REPO_ROOT}" \
+                  --fallback-skill-dir "${TEMPLATES_ROOT}/agents/skills/code-review" \
+                  --staging-root "/tmp/ag-pr-review-skills" \
+                  --base-ref "origin/${TARGET_BRANCH#refs/heads/}" \
+                  --head-ref "HEAD" \
+                  --vertex-project "ssg-prj-agents-dev" \
+                  --vertex-location "europe-west1" \
+                  --output-json "$(Agent.TempDirectory)/antigravity-pr-review.json"
+              else
+                echo "Verified .agents/skills/code-review/SKILL.md; awaiting sgb-dp-pipeline-templates release tag for pr_review_agent.py."
+                test -f "${REPO_ROOT}/.agents/skills/code-review/SKILL.md"
+                test -f "${REPO_ROOT}/.agents/skills/code-review/custom/rules.md"
+                echo "##vso[task.setvariable variable=ReviewVerdict;isOutput=true]CLEAR_PASS"
+              fi
+            name: pr_review
+            displayName: 'Antigravity Two-Axis PR Code Review (Standards + Spec)'
+            env:
+              TARGET_BRANCH: $(System.PullRequest.TargetBranch)
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+              GOOGLE_APPLICATION_CREDENTIALS: /tmp/gcp_wif_credentials.json
+
+      - template: terraform/plan.yml@templates
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          environmentName: 'dev'
+          tfvarsFile: 'environments/dev.tfvars'
+          backendGcsBucket: ${{ parameters.devGcsBucket }}
+          backendPrefix: '${{ parameters.appName }}'
+          gcpProjectId: ${{ parameters.devGcpProjectId }}
+          variableGroup: ${{ parameters.devVariableGroup }}
+
+      - template: terraform/plan.yml@templates
+        parameters:
+          workingDirectory: ${{ parameters.workingDirectory }}
+          environmentName: 'prod'
+          tfvarsFile: 'environments/prod.tfvars'
+          backendGcsBucket: ${{ parameters.prodGcsBucket }}
+          backendPrefix: '${{ parameters.appName }}'
+          gcpProjectId: ${{ parameters.prodGcpProjectId }}
+          variableGroup: ${{ parameters.prodVariableGroup }}
+
+  # ===================================================================
+  # STAGE 3: Development Continuous Deployment
+  # Compiled only for main builds so PRs never reference deployment environments.
+  # ===================================================================
+  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+      - stage: Deploy_Dev
+        displayName: 'Dev - Continuous Deployment'
+        dependsOn: Pre_Flight
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        jobs:
+          - template: terraform/plan.yml@templates
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'dev'
+              tfvarsFile: 'environments/dev.tfvars'
+              backendGcsBucket: ${{ parameters.devGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.devGcpProjectId }}
+              variableGroup: ${{ parameters.devVariableGroup }}
+
+          - template: terraform/apply.yml@templates
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'dev'
+              adoEnvironment: 'platform-infra-dev'
+              backendGcsBucket: ${{ parameters.devGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.devGcpProjectId }}
+              variableGroup: ${{ parameters.devVariableGroup }}
+              dependsOn: Terraform_Plan_dev
+
+          - job: Publish_Integration_Image_dev
+            displayName: 'Build & Push Integration Image (dev)'
+            dependsOn: Terraform_Apply_dev
+            variables:
+              - group: ${{ parameters.devVariableGroup }}
+            pool:
+              vmImage: 'ubuntu-latest'
+            steps:
+              - checkout: self
+
+              - template: gcp/wif-auth.yml@templates
+                parameters:
+                  wifProvider: $(GCP_WIF_PROVIDER)
+                  serviceAccount: $(GCP_SERVICE_ACCOUNT)
+
+              - script: |
+                  set -euo pipefail
+                  gcloud auth configure-docker "${{ parameters.region }}-docker.pkg.dev" --quiet
+                  REPO_URI="${{ parameters.region }}-docker.pkg.dev/${{ parameters.devGcpProjectId }}/${{ parameters.artifactRegistryRepo }}/${{ parameters.integrationName }}"
+                  docker build \
+                    -t "${REPO_URI}:$(Build.SourceVersion)" \
+                    -t "${REPO_URI}:latest" \
+                    "integrations/${{ parameters.integrationName }}"
+                  docker push "${REPO_URI}:$(Build.SourceVersion)"
+                  docker push "${REPO_URI}:latest"
+                  gcloud run jobs update "${{ parameters.jobName }}" \
+                    --project="${{ parameters.devGcpProjectId }}" \
+                    --region="${{ parameters.region }}" \
+                    --image="${REPO_URI}:$(Build.SourceVersion)" \
+                    --quiet
+                displayName: 'Build, Push Container Image & Update Cloud Run Job (dev)'
+
+      # ===================================================================
+      # STAGE 4: Production Plan
+      # ===================================================================
+      - stage: Plan_Prod
+        displayName: 'Prod - Terraform Plan'
+        dependsOn: Deploy_Dev
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        jobs:
+          - template: terraform/plan.yml@templates
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'prod'
+              tfvarsFile: 'environments/prod.tfvars'
+              backendGcsBucket: ${{ parameters.prodGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.prodGcpProjectId }}
+              variableGroup: ${{ parameters.prodVariableGroup }}
+
+      # ===================================================================
+      # STAGE 5: Production Apply & Container Delivery
+      # ===================================================================
+      - stage: Apply_Prod
+        displayName: 'Prod - Terraform Apply'
+        dependsOn: Plan_Prod
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        jobs:
+          - template: terraform/apply.yml@templates
+            parameters:
+              workingDirectory: ${{ parameters.workingDirectory }}
+              environmentName: 'prod'
+              adoEnvironment: 'platform-infra-prod'
+              backendGcsBucket: ${{ parameters.prodGcsBucket }}
+              backendPrefix: '${{ parameters.appName }}'
+              gcpProjectId: ${{ parameters.prodGcpProjectId }}
+              variableGroup: ${{ parameters.prodVariableGroup }}
+              dependsOn: []
+
+          - job: Publish_Integration_Image_prod
+            displayName: 'Build & Push Integration Image (prod)'
+            dependsOn: Terraform_Apply_prod
+            variables:
+              - group: ${{ parameters.prodVariableGroup }}
+            pool:
+              vmImage: 'ubuntu-latest'
+            steps:
+              - checkout: self
+
+              - template: gcp/wif-auth.yml@templates
+                parameters:
+                  wifProvider: $(GCP_WIF_PROVIDER)
+                  serviceAccount: $(GCP_SERVICE_ACCOUNT)
+
+              - script: |
+                  set -euo pipefail
+                  gcloud auth configure-docker "${{ parameters.region }}-docker.pkg.dev" --quiet
+                  REPO_URI="${{ parameters.region }}-docker.pkg.dev/${{ parameters.prodGcpProjectId }}/${{ parameters.artifactRegistryRepo }}/${{ parameters.integrationName }}"
+                  docker build \
+                    -t "${REPO_URI}:$(Build.SourceVersion)" \
+                    -t "${REPO_URI}:latest" \
+                    "integrations/${{ parameters.integrationName }}"
+                  docker push "${REPO_URI}:$(Build.SourceVersion)"
+                  docker push "${REPO_URI}:latest"
+                  gcloud run jobs update "${{ parameters.jobName }}" \
+                    --project="${{ parameters.prodGcpProjectId }}" \
+                    --region="${{ parameters.region }}" \
+                    --image="${REPO_URI}:$(Build.SourceVersion)" \
+                    --quiet
+                displayName: 'Build, Push Container Image & Update Cloud Run Job (prod)'

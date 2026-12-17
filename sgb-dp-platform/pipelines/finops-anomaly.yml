@@ -1,0 +1,63 @@
+# sgb-dp-finops-anomaly: daily FinOps cost & spending anomaly check over certified BigQuery serving views (AB#56678).
+#
+# Queries `<billingProjectId>.serving.finops_daily_costs` (`EU`) as read-only `sa-ado-finops-probe` (zero corporate
+# billing-account IAM required) and posts `[DEV]` / `[PROD]` alerts to Google Chat (`GCHAT_WEBHOOK_PLATFORM_ALERTS`)
+# when both `daily_cost_eur >= rolling_7d_avg * 1.50` and `delta_eur >= EUR 20.00` breach.
+#
+# The ADO pipeline must be named `sgb-dp-finops-anomaly`: that name is what lets it sign in as sa-ado-finops-probe.
+trigger: none
+
+schedules:
+  - cron: '0 9 * * *'
+    displayName: 'Daily 09:00 UTC FinOps cost anomaly evaluation (after 09:15 CET Dataform refresh)'
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: environmentName
+    displayName: 'Target FinOps serving view environment (prod covers org billing export; dev for threshold tests)'
+    type: string
+    default: 'prod'
+    values:
+      - dev
+      - prod
+  - name: targetDate
+    displayName: 'Optional target YYYY-MM-DD override (leave empty for UTC yesterday)'
+    type: string
+    default: ''
+  - name: pctThreshold
+    displayName: 'Relative spike threshold above 7-day rolling average (0.50 = +50%)'
+    type: string
+    default: '0.50'
+  - name: minDeltaEur
+    displayName: 'Minimum absolute daily EUR delta required to alert (suppresses low-spend noise)'
+    type: string
+    default: '20.0'
+  - name: notify
+    displayName: 'Google Chat notification mode (auto = anomalies only; always = summary too; never = dry run)'
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.11.0
+
+extends:
+  template: pipelines/finops-anomaly.yml@templates
+  parameters:
+    environmentName: ${{ parameters.environmentName }}
+    targetDate: ${{ parameters.targetDate }}
+    pctThreshold: ${{ parameters.pctThreshold }}
+    minDeltaEur: ${{ parameters.minDeltaEur }}
+    notify: ${{ parameters.notify }}
+    variableGroup: vg-gcp-platform-prod
+    chatWebhookVariable: GCHAT_WEBHOOK_PLATFORM_ALERTS

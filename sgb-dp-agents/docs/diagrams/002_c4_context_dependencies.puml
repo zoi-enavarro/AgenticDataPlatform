@@ -1,0 +1,27 @@
+@startuml c4_context_dependencies
+!include <C4/C4_Context>
+
+' Zoi Brand Styling Customizations
+AddElementTag("system", $bgColor="#0A324E", $fontColor="#FFFFFF", $borderColor="#26B2BE")
+AddElementTag("mcp", $bgColor="#00A4B3", $fontColor="#FFFFFF", $borderColor="#C7D42E")
+AddElementTag("person", $bgColor="#004772", $fontColor="#FFFFFF", $borderColor="#00A4B3")
+AddElementTag("external", $bgColor="#F0F4F8", $fontColor="#0A324E", $borderColor="#004772")
+
+AddRelTag("signed_url", $textColor="#0A324E", $lineColor="#C7D42E")
+
+title System Context Diagram with Dependencies - SGB Contract Agent
+
+Person(user, "Agent User", "Legal reviewer or contract manager interacting via Chat / Web UI.", $tags="person")
+
+System(legal_agent, "SGB Contract Agent", "Contract Review Agent (ADK on Vertex AI Agent Engine) executing Stage 1-3 review workflows.", $tags="system")
+
+System_Ext(vertex_gemini, "Vertex AI / Gemini", "Google Cloud LLM service (Gemini 3.8 Flash, EU region / europe-west3) for contract parsing, BU checklist evaluation, and stage detection.", $tags="external")
+System_Ext(docx_mcp, "Docx Templater MCP", "MCP server compiling customer and internal Word (.docx) review reports.", $tags="mcp")
+System_Ext(gcs_bucket, "Cloud Storage Bucket", "Google Cloud Storage bucket storing output files and issuing signed download URLs.", $tags="external")
+
+Rel(user, legal_agent, "Submits contracts & review requests", "Chat / HTTPS")
+Rel(legal_agent, vertex_gemini, "Sends contract text & prompts for clause evaluation", "Vertex AI API (EU region)")
+Rel(legal_agent, docx_mcp, "Triggers report generation with JSON payloads", "MCP / stdio / HTTP")
+Rel(docx_mcp, gcs_bucket, "Uploads generated .docx reports & generates signed URLs", "Google Cloud Storage SDK", $tags="signed_url")
+
+@enduml

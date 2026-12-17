@@ -1,0 +1,97 @@
+# agents/rollback.yml
+# Deployment job: point an agent's Gemini Enterprise listing back at an earlier, healthy engine, record that engine
+# as the slot's engine (GCS state), then verify and smoke-test it.
+#
+# Deploys update the slot's engine in place, so a bad deploy of the same engine is undone by running the pipeline
+# again on the last good commit. This job is for the other case: a previous engine still exists (an earlier engine
+# of the slot, or the canary) and the listing should serve it again. The engine ID is required.
+parameters:
+  - name: agentName
+    type: string
+  - name: environmentName
+    type: string          # dev | prod
+  - name: slot
+    type: string
+    default: 'live'
+  - name: rollbackEngine
+    type: string
+    default: 'none'
+  - name: variableGroup
+    type: string          # Library group holding GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT
+  - name: adoEnvironment
+    type: string          # Existing ADO Environment (dev | prod); approval checks attach here
+  - name: agentsRepo
+    type: string
+    default: 'agents'
+  - name: scriptsRepo
+    type: string
+    default: 'self'
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+  - name: uvVersion
+    type: string
+    default: '0.9.28'
+
+jobs:
+  # Runs before the deployment job, so a missing engine ID fails the run at once instead of after the approval.
+  - job: check_rollback_params
+    displayName: 'Check rollback parameters'
+    pool:
+      vmImage: 'ubuntu-26.04'
+    steps:
+      - checkout: none
+      - script: |
+          set -euo pipefail
+          if [ -z "${{ parameters.agentName }}" ] || [ -z "${{ parameters.rollbackEngine }}" ] || [ "${{ parameters.rollbackEngine }}" = "none" ]; then
+            echo "##vso[task.logissue type=error]A rollback needs agentName and rollbackEngine (the engine ID to serve again). To undo a bad deploy of the current engine, run the pipeline on the last good commit instead."
+            exit 1
+          fi
+        displayName: 'Check rollback parameters'
+
+  - deployment: rollback_${{ parameters.environmentName }}
+    displayName: 'Roll back ${{ parameters.agentName }} on ${{ parameters.environmentName }} to engine ${{ parameters.rollbackEngine }}'
+    dependsOn: check_rollback_params
+    environment: ${{ parameters.adoEnvironment }}
+    pool:
+      vmImage: 'ubuntu-26.04'
+    variables:
+      - group: ${{ parameters.variableGroup }}
+      - name: agentsRoot
+        value: $(Pipeline.Workspace)/s/sgb-dp-agents
+      - name: deployScript
+        value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates/agents/scripts/agent_deploy.py
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: ${{ parameters.agentsRepo }}
+              displayName: 'Checkout agents repository (the agent)'
+            - checkout: ${{ parameters.scriptsRepo }}
+              displayName: 'Checkout pipeline templates repository (the deploy script)'
+            - task: UsePythonVersion@0
+              inputs:
+                versionSpec: '${{ parameters.pythonVersion }}'
+              displayName: 'Use Python ${{ parameters.pythonVersion }}'
+            - script: pip install uv==${{ parameters.uvVersion }}
+              displayName: 'Install uv (the deploy script runs the pinned agents-cli through uvx)'
+            - script: |
+                set -euo pipefail
+                if [ -z "${{ parameters.agentName }}" ] || [ -z "${{ parameters.rollbackEngine }}" ] || [ "${{ parameters.rollbackEngine }}" = "none" ]; then
+                  echo "##vso[task.logissue type=error]A rollback needs agentName and rollbackEngine (the engine ID to serve again). To undo a bad deploy of the current engine, run the pipeline on the last good commit instead."
+                  exit 1
+                fi
+              displayName: 'Check rollback parameters'
+            - template: ../gcp/wif-auth.yml
+              parameters:
+                wifProvider: $(GCP_WIF_PROVIDER)
+                serviceAccount: $(GCP_SERVICE_ACCOUNT)
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" rollback ${{ parameters.agentName }} --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }} --to-engine "${{ parameters.rollbackEngine }}" --run
+              displayName: 'Point the ${{ parameters.environmentName }} listing at engine ${{ parameters.rollbackEngine }}'
+            - script: |
+                set -euo pipefail
+                python "$(deployScript)" --repo-root "$(agentsRoot)" verify ${{ parameters.agentName }} --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }}
+                python "$(deployScript)" --repo-root "$(agentsRoot)" smoke ${{ parameters.agentName }} --env ${{ parameters.environmentName }} --slot ${{ parameters.slot }}
+              displayName: 'Verify and smoke-test the restored engine'

@@ -1,0 +1,166 @@
+# Manifest for sgb_contract_agent. The platform, the infra repo and CI read this file.
+# Field rules: tasks.py check.
+schema_version: 2
+template_version: 1.4.0
+name: sgb_contract_agent
+agent_id: GLB-GRP-LEGAL-ContractReview
+display_name: sgb-contract-agent
+description: "Multi-BU contract review agent for SGB-SMIT in three stages: Stage 1 initial review, Stage 2 follow-up / Nachverhandlung, Stage 3 final checklist."
+placeholder_text: "Vertrag oder Klauseln zur Prüfung einfügen (FIDIC, VOB/B, Haftung, Pönale)..."
+starter_prompts:
+  - "Prüfe diesen Transformatoren-Liefervertrag auf Haftungsbeschränkungen und Vertragsstrafen (Pönale-Cap max. 5%)."
+  - "Führe ein Stage-1 Initial Review für dieses FIDIC Yellow Book Angebot der BU Large Power Transformers (LPT) durch."
+  - "Gleiche die Gewährleistungsfristen und Nachverhandlungspunkte aus dem vorherigen Stage-2 Report ab."
+owner: "Bernhard Kühn"  # Legal Team lead; individual name (no groups)
+business_units:
+  - dt
+  - pt
+  - lpt
+department: legal
+
+tools:
+  own:
+    - load_business_unit_checklist
+    - extract_contract_text_from_pdf
+    - extract_previous_report_from_docx
+    - generate_contract_review_reports
+    - validate_contract_review_data
+  mcp:
+    - name: sgb-docx-templater-mcp
+      version: 0.1.0
+      env_var: DOCX_MCP_URL
+      fqdn: sgb-docx-templater-mcp-wwivbulcca-ew.a.run.app
+  google: []
+  apis: []
+  agents: []
+
+egress_hostnames:
+  - aiplatform.mtls.googleapis.com
+  - europe-west1-aiplatform.mtls.googleapis.com
+  - aiplatform.googleapis.com
+  - europe-west1-aiplatform.googleapis.com
+  - aiplatform.eu.rep.mtls.googleapis.com
+  - aiplatform.eu.rep.googleapis.com
+  - eu-aiplatform.googleapis.com
+  - eu-aiplatform.mtls.googleapis.com
+  - cloudresourcemanager.googleapis.com
+  - cloudresourcemanager.mtls.googleapis.com
+  - cloudtrace.mtls.googleapis.com
+  - logging.googleapis.com
+  - logging.mtls.googleapis.com
+  - telemetry.googleapis.com
+  - telemetry.mtls.googleapis.com
+  - monitoring.googleapis.com
+  - storage.googleapis.com
+  - iamcredentials.googleapis.com
+  - iamcredentials.mtls.googleapis.com
+  - oauth2.googleapis.com
+  - sts.googleapis.com
+  - sts.mtls.googleapis.com
+  - www.googleapis.com
+
+storage:
+  bucket: agents-sgb-contract-agent-output
+
+feedback:
+  dataset: agent_feedback
+
+# Named users who may read this agent's feedback rows (row access policy on the shared table).
+feedback_readers:
+  - extern.omar.safi@sgb-smit.group
+  - extern.daniel.rauser@sgb-smit.group
+  - rene.kuelheim@sgb-smit.group
+  - extern.philip.beyer@sgb-smit.group
+
+# Engines (all in ssg-prj-agents-dev until a prod-project engine exists):
+# - 1601597015530143744 "legal-agent": Walter's live-tested engine. Not managed here, never deployed by the pipeline.
+# - 6784369373424386048: serves the PROD Gemini Enterprise listing ("SGB Contract Review Agent"). Protected, so dev
+#   deploys can no longer overwrite it (they did after e39d321 unprotected it). Kept as dev.canary only to record it.
+# - 6302809668737564672: the pipeline's dev engine (dev.live), listed in the DEV app.
+# gateway_attached is false in dev until the Agent Gateway can carry this agent: ssg-agent-gateway-dev rejects model
+# calls over ~64 KiB (413) and has no VPC egress to internal-ingress MCP services (AB#54694). Flip it back to true then.
+environments:
+  dev:
+    live:
+      engine: "6302809668737564672"
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      user_authorization: true
+      listings:
+        - dev
+      listing_users:
+        - ana.rojas@sgb-smit.group
+        - ananya.devanirarichtmann@sgb-smit.group
+        - walter.ciobanu@sgb-smit.group
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+        - extern.nithinkumara.narayanaswamyteekaramanaa@sgb-smit.group
+        - extern.emerson.navarro@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+    canary:
+      engine: "6784369373424386048"
+      region: europe-west1
+      protected: true
+      gateway_attached: true
+      user_authorization: true
+      listings:
+        - dev
+      listing_users:
+        - ana.rojas@sgb-smit.group
+        - ananya.devanirarichtmann@sgb-smit.group
+        - walter.ciobanu@sgb-smit.group
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.philip.beyer@sgb-smit.group
+        - extern.nithinkumara.narayanaswamyteekaramanaa@sgb-smit.group
+        - extern.emerson.navarro@sgb-smit.group
+  prod:
+    live:
+      # Dedicated Reasoning Engine deployed to ssg-prj-agents-prod via pipelines/agent.yml
+      # (Separate from dev engine 6784369373424386048 on ssg-prj-agents-dev)
+      engine: ""
+      region: europe-west1
+      protected: false
+      gateway_attached: false
+      user_authorization: true
+      listings:
+        - prod
+      listing_users:
+        - ana.rojas@sgb-smit.group
+        - ananya.devanirarichtmann@sgb-smit.group
+        - walter.ciobanu@sgb-smit.group
+        - bernhard.kuehn@sgb-smit.group
+        - diana.zaruba@sgb-smit.group
+        - extern.nithinkumara.narayanaswamyteekaramanaa@sgb-smit.group
+        - extern.daniel.rauser@sgb-smit.group
+        - extern.omar.safi@sgb-smit.group
+        - extern.emerson.navarro@sgb-smit.group
+        - rene.kuelheim@sgb-smit.group
+
+quality:
+  tool_trajectory_avg_score:
+    threshold: 0.9
+    match_type: IN_ORDER
+  rubric_based_final_response_quality_v1:
+    threshold: 0.7
+    rubrics: []
+    judge_model_options:
+      judge_model: gemini-3.8-flash
+      num_samples: 3
+
+eval:
+  ignore_tools:
+    # PDF extraction runs only when raw binary PDF attachments are uploaded; eval cases pass pre-extracted contract text.
+    - extract_contract_text_from_pdf
+    # DOCX parsing runs automatically in before_model_callback when an internal report is attached; eval cases pass parsed markdown.
+    - extract_previous_report_from_docx
+    # Internal helper invoked inside generate_contract_review_reports rather than as a standalone LLM tool call.
+    - validate_contract_review_data
+  floors:
+    factual_correctness_and_groundedness: 0.90
+    tool_calling_and_extraction_precision: 0.95
+    semantic_completeness_and_policy_compliance: 0.90
+    safety_floor: 1.00
+    composite_score: 0.90

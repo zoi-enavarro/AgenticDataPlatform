@@ -1,0 +1,6 @@
+google-adk>=1.0
+mcp>=1.0.0
+pyyaml>=6.0
+pypdf>=5.0
+openpyxl>=3.1.0
+# Word reports: docx-templater-mcp (MCP only) — pip install -e docx-templater-mcp

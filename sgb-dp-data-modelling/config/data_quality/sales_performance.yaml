@@ -1,0 +1,61 @@
+# =============================================================================
+# Dataplex AutoDQ - Sales Performance
+# Table: mart.sales_performance
+# =============================================================================
+
+scan_id: dq-sales-performance
+display_name: "Sales Performance DQ Scan"
+description: "Dataplex data quality scan for Sales Performance analytical data product in mart"
+
+target:
+  project_id: "${project_id}"
+  dataset_id: "mart"
+  table_id: "sales_performance"
+
+execution:
+  trigger: "on_demand"
+
+catalog_publishing_enabled: false
+
+labels:
+  environment: "${environment}"
+  team: "data-platform"
+  service: "dataplex-dq"
+  repository: "sgb-dp-data-modelling"
+
+rules:
+  - name: "non-null-sales-doc"
+    dimension: COMPLETENESS
+    column: "sales_document_number_vbeln"
+    type: non_null
+    description: "Sales document number (VBELN) must not be null"
+
+  - name: "non-null-sales-item"
+    dimension: COMPLETENESS
+    column: "sales_document_item_number_posnr"
+    type: non_null
+    description: "Sales document item number (POSNR) must not be null"
+
+  - name: "non-null-client"
+    dimension: COMPLETENESS
+    column: "client_mandt"
+    type: non_null
+    description: "SAP Client ID (MANDT) must not be null"
+
+  - name: "non-null-sales-org"
+    dimension: COMPLETENESS
+    column: "sales_organization_vkorg"
+    type: non_null
+    description: "Sales organization (VKORG) must not be null"
+
+  - name: "non-null-customer"
+    dimension: COMPLETENESS
+    column: "sold_to_party_kunnr"
+    type: non_null
+    description: "Sold-to party customer ID (KUNNR) must not be null"
+
+  - name: "valid-currency"
+    dimension: VALIDITY
+    type: row_condition
+    sql_expression: "document_currency_waerk IS NOT NULL AND LENGTH(document_currency_waerk) > 0"
+    description: "Document currency (WAERK) must be a non-empty string"

@@ -1,0 +1,60 @@
+%%{init: {
+  "flowchart": {
+    "curve": "basis",
+    "wrappingWidth": 260,
+    "nodeSpacing": 60,
+    "rankSpacing": 75,
+    "padding": 16
+  }
+}}%%
+flowchart TD
+    classDef zoiPerson fill:#004772,stroke:#00A4B3,stroke-width:2px,color:#FFFFFF,font-family:Montserrat;
+    classDef zoiContainer fill:#0A324E,stroke:#00A4B3,stroke-width:2px,color:#FFFFFF,font-family:Montserrat;
+    classDef zoiDb fill:#0A324E,stroke:#26B2BE,stroke-width:2px,color:#FFFFFF,font-family:Montserrat;
+    classDef zoiExternal fill:#F0F4F8,stroke:#004772,stroke-width:2px,color:#0A324E,font-family:Montserrat;
+
+    engineer(["<b>SGB Platform & Data Engineers</b><br/>[Person]<br/>Manage infrastructure & workloads<br/>via Git PRs and Google Groups"]):::zoiPerson
+    ado["<b>Azure DevOps Pipelines</b><br/>[External System]<br/>Runs Terraform & delivery pipelines<br/>using short-lived OIDC tokens"]:::zoiExternal
+
+    subgraph gcp_estate ["Google Cloud Platform — SGB-SMIT Folder 1055853551523 (EU)"]
+        subgraph identity_tier ["Identity, CI/CD & Workplace Tier (europe-west1)"]
+            shared_svc["<b>Shared Services (ssg-prj-shared-services)</b><br/>[Container: Cloud IAM WIF & Compute Engine]<br/>Central WIF pool (ado-pool), deployer SAs<br/>(sa-ado-*), and self-hosted runner VM"]:::zoiContainer
+            agent_apps["<b>Workplace AI Host (ssg-prj-agent-apps-prod)</b><br/>[Container: Gemini Enterprise & GCS State]<br/>Gemini Enterprise workplace apps & platform<br/>Terraform state bucket (ssg-tf-state-platform-prod)"]:::zoiContainer
+        end
+
+        subgraph agents_tier ["AI Agent & MCP Tier (europe-west1)"]
+            agents_dev["<b>Agent Platform Dev (ssg-prj-agents-dev)</b><br/>[Container: Vertex AI & Cloud Run v2]<br/>Dev ADK reasoning engines, FastMCP tool<br/>services, and dev Agent Registry"]:::zoiContainer
+            agents_prod["<b>Agent Platform Prod (ssg-prj-agents-prod)</b><br/>[Container: Vertex AI, Cloud Run v2, SWG]<br/>Prod ADK reasoning engines, FastMCP tool<br/>services, Agent Gateway, and prod Registry"]:::zoiContainer
+        end
+
+        subgraph data_tier ["Data Platform Tier (EU & europe-west1/west3)"]
+            data_dev[("<b>Data Platform Dev (ssg-prj-data-dev)</b><br/>[Container: BigQuery, Cloud Run, GCS, Dataplex]<br/>Dev BigQuery datasets, dlt SAP ingestion jobs,<br/>and federated SAP Datasphere connection")]:::zoiDb
+            data_prod[("<b>Data Platform Prod (ssg-prj-data-prod)</b><br/>[Container: BigQuery, Dataform, Dataplex, FinOps]<br/>Prod BigQuery lakehouse, governed data marts,<br/>and daily Billing export (gcp_billing_export)")]:::zoiDb
+        end
+
+        subgraph network_tier ["Central Network Hub Tier (europe-west1 & europe-west4)"]
+            net_hub["<b>Network Hub (ssg-prj-networking-hub)</b><br/>[Container: VPC, Cloud Router, Cloud NAT, PSC]<br/>Central transit VPC (europe-west1) & static NAT<br/>(34.34.91.81) + PSC attachment (europe-west4)"]:::zoiContainer
+        end
+    end
+
+    sap["<b>SAP Datasphere & SAP ECC</b><br/>[External System]<br/>Enterprise ERP & SAP HANA Cloud<br/>analytical views (LPT_DM)"]:::zoiExternal
+
+    style gcp_estate fill:#F8FAFC,stroke:#004772,stroke-width:2px,stroke-dasharray:6 4,color:#0A324E
+    style identity_tier fill:#FFFFFF,stroke:#26B2BE,stroke-width:1.5px,color:#0A324E
+    style agents_tier fill:#FFFFFF,stroke:#0A324E,stroke-width:1.5px,color:#0A324E
+    style data_tier fill:#FFFFFF,stroke:#00A4B3,stroke-width:1.5px,color:#0A324E
+    style network_tier fill:#FFFFFF,stroke:#26B2BE,stroke-width:1.5px,color:#0A324E
+
+    engineer -->|"Opens PRs & approves [HTTPS]"| ado
+    ado -->|"Exchanges OIDC JWT [WIF ado-pool]"| shared_svc
+    shared_svc -->|"Locks Terraform state [GCS Backend]"| agent_apps
+    shared_svc -->|"Deploys dev AI [sa-ado-agents/mcp-dev]"| agents_dev
+    shared_svc -->|"Deploys prod AI [sa-ado-agents/mcp-prod]"| agents_prod
+    agent_apps -->|"Delegates user OAuth [HTTPS]"| agents_prod
+    shared_svc -->|"Deploys dev data [sa-ado-data-dev]"| data_dev
+    shared_svc -->|"Deploys prod data [sa-ado-data-prod]"| data_prod
+    agents_prod -->|"Queries governed marts [BigQuery API]"| data_prod
+    shared_svc -->|"Provisions VPC & NAT [sa-ado-platform-prod]"| net_hub
+    data_dev -->|"PSC SAP egress [na-hub-sap-ew4]"| net_hub
+    data_prod -->|"PSC SAP egress [na-hub-sap-ew4]"| net_hub
+    net_hub -->|"Allowlisted static IP [34.34.91.81 / TCP 443]"| sap

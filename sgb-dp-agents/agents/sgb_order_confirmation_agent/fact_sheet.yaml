@@ -1,0 +1,129 @@
+schema_version: 1.0.0
+agent_name: sgb_order_confirmation_agent
+corporate_id: DE-SGB-SALES-OrderReconciliation
+display_name: SGB Order Confirmation Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Automated Reconciliation of Customer POs, SGB Order Confirmations, Correspondence & Control Sheets
+  version: 2.2.0
+  last_updated: "2026-12-07"
+  classification: Confidential
+
+section_1_executive_summary:
+  problem_statement: >
+    In Distribution Transformers (DT) sales, customer purchase orders (PO), SAP order confirmations (AB),
+    correspondence, and control sheets are compared manually across folders and mailboxes. Missed price
+    escalations, wrong payment terms, shifted calendar weeks (KW), or technical deviations cause costly rework.
+  business_solution: >
+    The agent reads chat uploads or searches OneDrive, SharePoint, and Outlook via delegated M365 auth.
+    Precedence, tolerances, and traffic lights run in deterministic code (fail-closed RED if neither the PO nor
+    the AB yields a readable position), outputting a 4h V4 signed PDF Prüfbericht link via oc-report-signer and optional Outlook drafts.
+  value_kpis:
+    - metric: "80% Reduction"
+      label: "Order Cycle Time (Target)"
+      description: "Target: 80% less time for PO vs. order confirmation reconciliation (Baseline: Sales pilot)."
+    - metric: "100% Parameter"
+      label: "Parameter Coverage (Target)"
+      description: "Target: All commercial and technical specs from PO and AB are captured and verified."
+    - metric: "No Silent GREEN"
+      label: "Honest Traffic-Light Status"
+      description: "Fail-closed RED if neither PO nor AB yields a readable position; a single missing document is a YELLOW finding. Unreadable files are always named with reason."
+
+section_2_capabilities:
+  target_personas:
+    - Distribution Transformer (DT) Sales Engineers
+    - Order Processing & Commercial Clerks
+    - Technical Design & BOM Engineers
+  scenarios:
+    - stage: "Stage 1: Ingestion (Chat Upload or M365)"
+      trigger: "Files uploaded in Gemini Enterprise chat, or SAP order ID / folder name for delegated OneDrive, SharePoint, and Outlook search"
+      outcome: "Text extraction across PDF, DOCX, ODT, MSG, XLSX (vision OCR for scans, 120 s timeout with retry on capacity errors); title-based classification; unreadable files listed with reason"
+    - stage: "Stage 2: Deterministic Reconciliation"
+      trigger: "Customer PO (incl. amendments) and SGB AB (incl. AB amendments/STORNO) or offer dossier available"
+      outcome: "Traffic-light audit (RED/YELLOW/GREEN) across positions, prices, payment terms, KW, Incoterms, and electrical specs; RED if nothing was compared; a payment term not readable in any document is YELLOW \"nicht lesbar\", never a SAP correction"
+    - stage: "Stage 3: Prüfbericht & Clarification"
+      trigger: "Reconciliation complete or discrepancy / missing evidence detected"
+      outcome: "SGB-branded PDF Prüfbericht (4h V4 signed link via oc-report-signer), optional OneDrive upload, and Outlook clarification draft"
+  input_artifacts:
+    - "Customer Purchase Orders (PO via chat upload / OneDrive / SharePoint / Outlook: PDF, DOCX, ODT, MSG)"
+    - "Technical Control Sheets (TCS / Datenblatt / Kontrollblatt specs)"
+    - "Order Confirmations (OC / AB) & SAP ERP Sales Order Master Records"
+    - "Customer Correspondence Emails & M365 Attachments (.msg / .eml)"
+  output_deliverables:
+    - "SGB-SMIT Branded PDF Prüfbericht (4-hour V4 signed GCS link via oc-report-signer or console URL fallback per ADR-014 §2.1-2.2, optional OneDrive upload)"
+    - "Traffic-Light Parameter Discrepancy Matrix (MVA, kV, Uk%, KW, Incoterms)"
+    - "Staged Customer Clarification Email Draft (saved to Outlook Drafts)"
+    - "Immutable Audit & Feedback Telemetry in BigQuery (sgb_agent_monitoring)"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "M365 Connection & Invocation"
+      actor: "Sales User"
+      action: "First use: open a new Gemini Enterprise chat, connect Microsoft 365 in the chat when asked, then invoke the agent “SGB Order Confirmation Agent” in Gemini Enterprise. Without auth, the M365 search returns nothing; chat uploads still work."
+    - step: 2
+      title: "Provide Order Documents"
+      actor: "Sales User"
+      action: "Upload PO and AB in chat OR provide the SAP order ID / folder name for M365 search."
+    - step: 3
+      title: "Read, Classify & Reconcile"
+      actor: "Order Confirmation Agent"
+      action: "Reads chat uploads first, else M365 folders/mails; classifies by title, handles amendments/STORNO, computes deterministic traffic lights (RED if neither PO nor AB positions were read), and creates the PDF (4h link via oc-report-signer). Gemini 429/503 errors are retried; if the model stays busy, the agent answers with a short busy notice."
+    - step: 4
+      title: "Review Findings & Clarify"
+      actor: "Sales Engineer"
+      action: "Reviews findings, updates SAP or clarifies with the customer, optionally stages PDF to OneDrive, and approves the Outlook draft."
+  human_in_the_loop_guarantee: >
+    MANDATORY HUMAN CONTROL: The Agent never modifies SAP records or sends emails autonomously.
+    If neither the PO nor the AB yields a readable position, status is fail-closed RED; a single missing document is a YELLOW finding, never GREEN. Every finding, PDF report,
+    and Outlook draft requires explicit release by an authorized SGB sales engineer.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100% EU Data Residency"
+    detail: "BigQuery EU, Vertex AI, and Agent Runtime in europe-west1 (Belgium), including chat uploads. Zero data transit to US."
+  zero_training:
+    title: "Zero Model Training Guarantee"
+    detail: "Enterprise agreements guarantee order documents, drawings, and commercial terms are never used for model training."
+  access_control:
+    title: "Entra ID SSO & Delegated Auth"
+    detail: "Corporate SSO; M365 auth in a new chat uses personal rights. PDF links have 4h TTL via oc-report-signer (ADR-014)."
+  audit_trail:
+    title: "Immutable BigQuery Telemetry"
+    detail: "Logged via sgb_agent_monitoring to agent_feedback.sgb_agent_feedback (row-level security via feedback_readers)."
+  context_caching:
+    title: "Context Caching & Connector Configuration"
+    detail: "ADK ContextCacheConfig is enabled to optimize token usage on large document contexts. Gemini Enterprise M365 connectors are centrally configured with dynamic environment overrides."
+  fail_closed:
+    title: "Fail-Closed Review Status"
+    detail: "A review in which neither the purchase order nor the order confirmation yielded a position is RED, never GREEN. The report never states that files were read when none or only garbled text was read. Without a readable customer PO the report shows one YELLOW \"Kundenbestellung (PO)\" finding naming the unrecognised file, not every AB item as additional."
+  header_fallback:
+    title: "Header Fallback"
+    detail: "Header fields the model leaves empty (payment terms, order date, delivery address and postal code, offer reference) are filled from the document text; values the model supplies are never overwritten."
+
+  payment_terms:
+    title: "Payment Term Reconciliation"
+    detail: "A payment term whose day count appears in no readable document of its side (PO or order confirmation) is not compared and never turned into a SAP correction. The term from the document text is used when present; otherwise the finding is YELLOW \"nicht lesbar\" and the term is clarified with the customer."
+  vision_ocr_resilience:
+    title: "Vision OCR Timeout and Retry"
+    detail: "Scanned or unreadable PDFs are read by multimodal vision OCR with a 120 s timeout (previously 25 s). Capacity errors (HTTP 429 and 503) are retried before the document is reported as unreadable."
+  model_busy_handling:
+    title: "Model Capacity Retry and Busy Reply"
+    detail: "Gemini calls that fail with HTTP 429 or 503 are retried with backoff. If the model is still busy, the agent tells the user to retry shortly instead of ending the turn without a message."
+
+  document_classification:
+    title: "Title-Based Document Classification"
+    detail: "Files are excluded as invoice, delivery note, test protocol, drawing or shop order only by their title, never by a mention in the text. A PO or AB filename wins over an out-of-scope content hit, so uploaded orders and confirmations are never dropped silently."
+
+section_5_governance:
+  business_owner:
+    name: "Tino Schwartz"
+    title: "Head of Sales DT (Neumark)"
+    email: "tino.schwartz@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "Gemini Enterprise, agent “SGB Order Confirmation Agent”"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

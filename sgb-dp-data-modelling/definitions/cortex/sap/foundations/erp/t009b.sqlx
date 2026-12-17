@@ -1,0 +1,58 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t009b",
+  tags: ["sap", "foundation", "finance", "sap_fi", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "periv",
+  "bumon",
+  "butag",
+  "bdatj",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "periv",
+  "bdatj",
+  "bumon",
+  "butag",
+  "poper",
+  "reljr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Fiscal Year Variant Periods",
+  column_descriptions: {
+  "bdatj": "Year",
+  "bumon": "Calendar Month",
+  "butag": "Calendar Day",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "periv": "Fiscal Year Variant",
+  "poper": "Posting Period",
+  "recordstamp": "Recordstamp",
+  "reljr": "Year Shift"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t009b")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

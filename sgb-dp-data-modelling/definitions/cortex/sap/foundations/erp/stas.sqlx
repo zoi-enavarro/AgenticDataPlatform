@@ -1,0 +1,86 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "stas",
+  tags: ["sap", "foundation", "manufacturing", "sap_pp", "monthly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "stlty",
+  "stlal",
+  "stlnr",
+  "stlkn",
+  "stasz",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "stlty",
+  "stlnr",
+  "stlal",
+  "stlkn",
+  "stasz",
+  "datuv",
+  "techv",
+  "aennr",
+  "lkenz",
+  "andat",
+  "annam",
+  "aedat",
+  "aenam",
+  "dvdat",
+  "dvnam",
+  "aehlp",
+  "stvkn",
+  "idpos",
+  "idvar",
+  "lpsrt",
+  "bom_versn",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Boms - Item Selection",
+  column_descriptions: {
+  "aedat": "Changed on",
+  "aehlp": "Work Field",
+  "aenam": "Changed by",
+  "aennr": "Change Number",
+  "andat": "Created on",
+  "annam": "Created by",
+  "bom_versn": "Bom Version",
+  "datuv": "Valid From",
+  "dvdat": "Scheduled on",
+  "dvnam": "Date Shifted by",
+  "idpos": "Item Group",
+  "idvar": "Component Variant",
+  "lkenz": "Deletion Indicator",
+  "lpsrt": "Lpsrt",
+  "mandt": "Client (Mandant)",
+  "stasz": "Counter",
+  "stlal": "Alternative Bom",
+  "stlkn": "Item Node",
+  "stlnr": "Bill of Material",
+  "stlty": "Bom Category",
+  "stvkn": "Item Node",
+  "techv": "Tech Status From"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "stas")
+  , labels: {
+  "line_of_business": "manufacturing",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_pp"
+}
+})}

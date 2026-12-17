@@ -1,0 +1,19 @@
+[project]
+name = "sgb-mcp-core"
+version = "0.1.0"
+description = "Core shared authentication, rate limiting, registry client, and telemetry sink for SGB MCP services"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "google-auth>=2.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

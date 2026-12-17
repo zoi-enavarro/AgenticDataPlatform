@@ -1,0 +1,27 @@
+{
+  "eval_set_id": "{{name}}_smoke",
+  "name": "{{name}} smoke",
+  "eval_cases": [
+    {
+      "eval_id": "answers_in_german",
+      "gate": true,
+      "expect": {
+        "required_tools": ["select_output_language"],
+        "forbidden_substrings": ["Traceback"]
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {"role": "user", "parts": [{"text": "Bitte antworte auf Deutsch: Was kannst du?"}]},
+          "final_response": {"role": "model", "parts": [{"text": "Ich bin der {{title}} und helfe SGB-SMIT-Mitarbeitenden."}]},
+          "intermediate_data": {
+            "tool_uses": [{"name": "select_output_language", "args": {"requested_language": "de"}}],
+            "tool_responses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {"app_name": "{{name}}", "user_id": "eval-user", "state": {}}
+    }
+  ]
+}

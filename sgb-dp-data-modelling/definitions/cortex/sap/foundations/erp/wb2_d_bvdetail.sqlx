@@ -1,0 +1,100 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "wb2_d_bvdetail",
+  tags: ["sap", "foundation", "sales", "sap_sd", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "doc_type",
+  "wbeln",
+  "num",
+  "doc_id3",
+  "doc_item",
+  "doc_id2",
+  "doc_id",
+  "posnr",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "num",
+  "wbeln",
+  "posnr",
+  "doc_type",
+  "doc_id",
+  "doc_id2",
+  "doc_id3",
+  "doc_item",
+  "bv_date",
+  "menge",
+  "meina",
+  "waers",
+  "ntgew",
+  "brgew",
+  "gewei",
+  "volum",
+  "voleh",
+  "anzpu",
+  "punei",
+  "settl_doc_type",
+  "busvol_1",
+  "busvol_2",
+  "busvol_3",
+  "busvol_4",
+  "dummy1",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Ccs: Detailed Statement for Settlement",
+  column_descriptions: {
+  "anzpu": "Points",
+  "brgew": "Gross Weight",
+  "busvol_1": "Business Volume 1",
+  "busvol_2": "Business Volume 2",
+  "busvol_3": "Business Volume 3",
+  "busvol_4": "Business Volume 4",
+  "bv_date": "Date for Settlement",
+  "doc_id": "Document Id Business Volume",
+  "doc_id2": "Document Id Business Volume 2",
+  "doc_id3": "Document Id Business Volume 3",
+  "doc_item": "Document Item Business Volume",
+  "doc_type": "Document Type Business Volume",
+  "dummy1": "Dummy Function in Length 1",
+  "gewei": "Weight Unit",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client",
+  "meina": "Unit of Measure",
+  "menge": "Quantity",
+  "ntgew": "Net Weight",
+  "num": "Condition Contract",
+  "operation_flag": "Operation Flag",
+  "posnr": "Document Item",
+  "punei": "Points Unit",
+  "recordstamp": "Recordstamp",
+  "settl_doc_type": "Settlement Document Type",
+  "voleh": "Volume Unit",
+  "volum": "Volume",
+  "waers": "Currency",
+  "wbeln": "Document"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "wb2_d_bvdetail")
+  , labels: {
+  "line_of_business": "sales",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_sd"
+}
+})}

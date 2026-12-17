@@ -1,0 +1,59 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t024",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ekgrp",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "ekgrp",
+  "eknam",
+  "ektel",
+  "ldest",
+  "telfx",
+  "tel_number",
+  "tel_extens",
+  "smtp_addr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Purchasing Groups",
+  column_descriptions: {
+  "ekgrp": "Purchasing Group",
+  "eknam": "Description P Group",
+  "ektel": "Tel.Number Purchasing Group",
+  "is_deleted": "Is Deleted",
+  "ldest": "Output Device",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "smtp_addr": "E-Mail Address",
+  "tel_extens": "Extension",
+  "tel_number": "Telephone",
+  "telfx": "Fax Number"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t024")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

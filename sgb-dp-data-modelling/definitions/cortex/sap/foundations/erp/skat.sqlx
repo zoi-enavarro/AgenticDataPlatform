@@ -1,0 +1,59 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "skat",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ktopl",
+  "saknr",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "ktopl",
+  "saknr",
+  "txt20",
+  "txt50",
+  "mcod1",
+  "last_changed_ts",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "G/L Account Master Record (Chart of Accounts: Description)",
+  column_descriptions: {
+  "is_deleted": "Is Deleted",
+  "ktopl": "Chart of Accounts",
+  "last_changed_ts": "Last Changed Ts",
+  "mandt": "Client (Mandant)",
+  "mcod1": "G/L Long Text",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "saknr": "G/L Account",
+  "spras": "Language Key",
+  "txt20": "Short Text",
+  "txt50": "G/L Account Long Text"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "skat")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

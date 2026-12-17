@@ -1,0 +1,83 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "cskb",
+  tags: ["sap", "foundation", "finance", "sap_co", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "kokrs",
+  "kstar",
+  "datbi",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "kokrs",
+  "kstar",
+  "datbi",
+  "datab",
+  "katyp",
+  "ersda",
+  "usnam",
+  "eigen",
+  "plazu",
+  "plaor",
+  "plaus",
+  "kostl",
+  "aufnr",
+  "mgefl",
+  "msehi",
+  "deakt",
+  "loevm",
+  "last_changed_ts",
+  "recid",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Cost Elements (Controlling Area-Dependent Data)",
+  column_descriptions: {
+  "aufnr": "Order",
+  "datab": "Valid From",
+  "datbi": "Valid to",
+  "deakt": "Deactivation Indicator",
+  "eigen": "Attribute Mix",
+  "ersda": "Entered on",
+  "is_deleted": "Is Deleted",
+  "katyp": "Cost Element Category",
+  "kokrs": "Controlling Area",
+  "kostl": "Cost Center",
+  "kstar": "Cost Element",
+  "last_changed_ts": "Last Changed Timestamp",
+  "loevm": "Deletion Flag",
+  "mandt": "Client",
+  "mgefl": "Record Quantity",
+  "msehi": "Internal Unit of Measure",
+  "operation_flag": "Operation Flag",
+  "plaor": "Planning Location",
+  "plaus": "Planning User",
+  "plazu": "Planning Access",
+  "recid": "Recovery Indicator",
+  "recordstamp": "Recordstamp",
+  "usnam": "Created by"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "cskb")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

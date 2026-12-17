@@ -1,0 +1,3 @@
+# Read by agent_health_agent/rules/output_language.py. Change values here, not in code.
+default: en
+supported: [de, en]

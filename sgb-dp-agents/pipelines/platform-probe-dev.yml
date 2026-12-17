@@ -1,0 +1,46 @@
+# sgb-dp-agents-probe-dev: scheduled read-only check of the dev agents and MCP servers -> Google Chat (AB#56677).
+#
+# Dedicated dev entry file and Azure DevOps pipeline definition (`sgb-dp-agents-probe-dev`) so cron schedules pass
+# `environmentName: dev` without affecting prod (`sgb-dp-agents-probe`) and `previous_scheduled_run_failed` tracks
+# dev and prod recovery state under separate `SYSTEM_DEFINITIONID` values.
+#
+# Each dev agent gets one message without a user token and must answer "Authorization required" (the sign-in gate);
+# each dev MCP server must be Ready, have its kill switch off and list its tools. No tool is called, nothing is deployed.
+# Chat: `[DEV]` message on failure (no `@all` ping), on recovery, and one `[DEV]` summary at 08:00 Europe/Berlin.
+trigger: none
+
+schedules:
+  - cron: '0 * * * *'
+    displayName: 'Hourly dev agent and MCP check'
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: notify
+    displayName: 'Google Chat: auto = failures, recoveries and the 08:00 summary; always = this run too; never'
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.12.0
+    - repository: mcp
+      type: git
+      name: 'sgb-dp-mcp'
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/platform-probe.yml@templates
+  parameters:
+    environmentName: dev
+    notify: ${{ parameters.notify }}
+    mcpRepository: mcp

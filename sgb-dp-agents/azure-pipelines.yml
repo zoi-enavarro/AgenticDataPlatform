@@ -1,0 +1,62 @@
+# Repo-wide checks for sgb-dp-agents.
+# Pull Request validation on main is triggered via Azure DevOps Build Validation branch policies
+# (Repos > Branches > main > Branch policies) — Azure Repos ignores YAML `pr:` blocks.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-26.04'
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+    displayName: Use Python 3.12
+
+  - script: pip install uv==0.9.28
+    displayName: Install uv
+
+  - script: uv run tasks.py check-skills
+    displayName: Check .agents/skills definitions and the .claude/skills symlink
+
+  # Checks every agent whose agent.yaml has a template_version, split into discrete steps for pipeline visibility.
+  - script: uv run tasks.py check --all --only layout --junit-xml "$(Agent.TempDirectory)/junit-check-layout.xml"
+    displayName: Check agent layout & placeholders
+
+  - script: uv run tasks.py check --all --only manifest --junit-xml "$(Agent.TempDirectory)/junit-check-manifest.xml"
+    displayName: Check agent.yaml manifest & quality thresholds (ADR-014 / ADR-017)
+
+  - script: uv run tasks.py check --all --only isolation --junit-xml "$(Agent.TempDirectory)/junit-check-isolation.xml"
+    displayName: Check environment isolation & Terraform validate
+
+  - script: uv run tasks.py check --all --only evals --junit-xml "$(Agent.TempDirectory)/junit-check-evals.xml"
+    displayName: Check evaluation sets, tool coverage & ADR-017 gate rules
+
+  - script: uv run tasks.py check --all --only governance --junit-xml "$(Agent.TempDirectory)/junit-check-governance.xml"
+    displayName: Check feedback telemetry (ADR-011), tool guardrails & OAuth user authorization (ADR-016)
+
+  - script: uv run tasks.py check --all --only tests --junit-xml "$(Agent.TempDirectory)/junit-check-tests.xml"
+    displayName: Run per-agent unit tests & import check
+
+  # The factory's own tests: tasks.py (check, eval, deploy, publish, gates), the pipelines and the scripts.
+  - script: uv run --with pytest --with pyyaml python -m pytest -q tests --junitxml="$(Agent.TempDirectory)/junit-factory-tests.xml"
+    displayName: Factory unit tests
+
+  - script: |
+      set -e
+      for lib in libs/sgb_agent_auth libs/sgb_agent_monitoring libs/sgb_ge_connectors; do
+        (cd "$lib" && uv run pytest -q)
+      done
+    displayName: Library unit tests
+
+  - task: PublishTestResults@2
+    displayName: Publish check & unit test results to Tests tab
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: "$(Agent.TempDirectory)/junit-*.xml"
+      mergeTestResults: true
+      testRunTitle: Agent Quality Gates & Unit Tests

@@ -1,0 +1,62 @@
+# Values for rules/verdict.py, rules/material.py and rules/naming.py.
+# Source: Gemini Enterprise skill weld-seam-inspection v3.1e. Owner: welding / quality owner (see docs/spec.md).
+
+# Finding kinds the model may report. Any of these makes the photo "not acceptable", painted or not.
+blocking_kinds:
+  hole: "Loch / Durchbruch"
+  gap: "Spalt / dunkle Linie entlang der Naht"
+  crack: "Riss"
+  burn_through: "Durchbrand"
+
+surfaces:
+  painted:
+    title: "Bewertung der Oberflächenbeschichtung"
+  bare:
+    title: "Bewertung der Schweißnahtqualität"
+
+verdicts:
+  acceptable: "✅ Akzeptabel"
+  not_acceptable: "❌ Nicht akzeptabel"
+  human_review: "🔎 Menschliche Begutachtung erforderlich"
+
+# Single word shown in the "Bewertung" column of the feature table.
+ratings:
+  ok: "Zulässig"
+  not_ok: "Nicht zulässig"
+  not_assessable: "Nicht beurteilbar"
+
+# Labels that count as a material number on a datasheet. Anything else is not.
+material_number_labels:
+  - "materialnummer"
+  - "material-nr."
+  - "material-nr"
+  - "mat.-nr."
+  - "mat.-nr"
+  - "artikelnummer"
+  - "material"
+# Used only when no label above is present. Accepted by Omar Safi 2026-11-16: the drawing number then counts.
+material_number_fallback_labels:
+  - "zeich.-nr"
+  - "zeichnungsnummer"
+  - "zeichnungs-nr"
+# Labels that must never be taken as material number.
+not_material_number_labels:
+  - "werkstoffnummer"
+  - "werkstoff-nr."
+  - "bestellnummer"
+  - "bestell-nr."
+
+report:
+  timezone: "Europe/Berlin"
+  pdf_prefix: "Pruefbericht_Schweissnaht"
+  batch_name: "Batch"
+
+onedrive:
+  folder: "Welding_Evaluation_Reports"
+  max_upload_bytes: 1000000
+  # Photo is shrunk (longest edge, JPEG quality steps) until it fits max_upload_bytes.
+  image_edges: [2400, 1800, 1400, 1000, 700]
+  # Photo size inside the PDF (longest edge in pixels).
+  pdf_image_edge: 1400
+  # Tried in order until the whole PDF fits max_upload_bytes.
+  pdf_image_edges: [1400, 1000, 700, 500, 350]

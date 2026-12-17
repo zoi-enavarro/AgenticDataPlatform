@@ -1,0 +1,50 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "fincs_ref_vers_r",
+  tags: ["sap", "foundation", "finance", "sap_fi", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "versionelement",
+  "version",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "version",
+  "versionelement",
+  "group_curr",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Reference Version Relation",
+  column_descriptions: {
+  "group_curr": "Group Currency of Consolidation Version",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "version": "Reference Version",
+  "versionelement": "Consolidation Version Element"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "fincs_ref_vers_r")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

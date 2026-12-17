@@ -1,0 +1,58 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "ankt",
+  tags: ["sap", "foundation", "finance", "sap_fi", "hourly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "anlkl",
+  "mandt",
+  "spras"
+],
+  columns: [
+  "mandt",
+  "spras",
+  "anlkl",
+  "txk20",
+  "txk50",
+  "txt50",
+  "txa50",
+  "xltxid",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Asset Classes: Description",
+  column_descriptions: {
+  "anlkl": "Asset Class",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client (Mandant)",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "spras": "Language Key",
+  "txa50": "Description",
+  "txk20": "Short Text",
+  "txk50": "Description",
+  "txt50": "Description",
+  "xltxid": "Long Text Exists"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "ankt")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

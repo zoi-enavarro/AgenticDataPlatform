@@ -1,0 +1,97 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "bpja",
+  tags: ["sap", "foundation", "finance", "sap_co", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "objnr",
+  "trgkz",
+  "wrttp",
+  "versn",
+  "vorga",
+  "lednr",
+  "subvo",
+  "posit",
+  "geber",
+  "farea",
+  "twaer",
+  "gjahr",
+  "gnjhr",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "lednr",
+  "objnr",
+  "posit",
+  "trgkz",
+  "wrttp",
+  "gjahr",
+  "geber",
+  "versn",
+  "vorga",
+  "twaer",
+  "subvo",
+  "gnjhr",
+  "farea",
+  "wtjhr",
+  "wljhr",
+  "wtjhv",
+  "wljhv",
+  "kalnr",
+  "klvar",
+  "spred",
+  "beltp",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Budget Values (Annual)",
+  column_descriptions: {
+  "beltp": "Debit Type",
+  "farea": "Functional Area",
+  "geber": "Fund",
+  "gjahr": "Fiscal Year",
+  "gnjhr": "Year of Cash Effectivity",
+  "is_deleted": "Is Deleted",
+  "kalnr": "Cost Estimate Number",
+  "klvar": "Costing Variant",
+  "lednr": "Ledger",
+  "mandt": "Client",
+  "objnr": "Object Number",
+  "operation_flag": "Operation Flag",
+  "posit": "Internal Commitment Item (8)",
+  "recordstamp": "Recordstamp",
+  "spred": "Distribution Key",
+  "subvo": "Budget Subtype",
+  "trgkz": "Object Indicator",
+  "twaer": "Transaction Currency",
+  "versn": "Version",
+  "vorga": "Budget Type",
+  "wljhr": "Annual Value",
+  "wljhv": "Distributed Annual Value",
+  "wrttp": "Value Type",
+  "wtjhr": "Annual Value",
+  "wtjhv": "Distributed Annual Value"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "bpja")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

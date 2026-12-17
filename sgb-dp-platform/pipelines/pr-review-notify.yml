@@ -1,0 +1,58 @@
+# sgb-dp-pr-review-notify: weekday Pull Request review reminder for the dedicated PR Review Tracking Chat space (AB#56076 US5).
+#
+# Queries active, non-draft Pull Requests awaiting human peer review across the 6 SGB platform repositories using
+# $(System.AccessToken) ($0 cloud/WIF cost) and posts exclusively to GCHAT_WEBHOOK_PR_REVIEWS.
+trigger: none
+
+schedules:
+  - cron: '0 8 * * 1-5'
+    displayName: 'Weekday 08:00 UTC Pull Request review reminder'
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: notify
+    displayName: 'Google Chat notification mode (auto = when >=1 PR awaits review; always; never)'
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 'sgb-dp-pipeline-templates'
+      ref: refs/tags/v1.11.0
+    - repository: data_integrations
+      type: git
+      name: 'sgb-dp-data-integrations'
+      ref: refs/heads/main
+    - repository: data_modelling
+      type: git
+      name: 'sgb-dp-data-modelling'
+      ref: refs/heads/main
+    - repository: agents
+      type: git
+      name: 'sgb-dp-agents'
+      ref: refs/heads/main
+    - repository: mcp
+      type: git
+      name: 'sgb-dp-mcp'
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/pr-review-notify.yml@templates
+  parameters:
+    notify: ${{ parameters.notify }}
+    variableGroup: vg-gcp-platform-prod
+    chatWebhookVariable: GCHAT_WEBHOOK_PR_REVIEWS
+    repositoryResources:
+      - data_integrations
+      - data_modelling
+      - agents
+      - mcp

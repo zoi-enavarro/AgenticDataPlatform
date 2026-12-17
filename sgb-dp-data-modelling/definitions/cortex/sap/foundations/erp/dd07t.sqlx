@@ -1,0 +1,62 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "dd07t",
+  tags: ["sap", "foundation", "it", "sap_basis", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "as4local",
+  "domname",
+  "ddlanguage",
+  "valpos",
+  "as4vers"
+],
+  columns: [
+  "domname",
+  "ddlanguage",
+  "as4local",
+  "valpos",
+  "as4vers",
+  "ddtext",
+  "domval_ld",
+  "domval_hd",
+  "domvalue_l",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: false,
+  table_description: "Dd: Texts for Domain Fixed Values (Language-Dependent)",
+  column_descriptions: {
+  "as4local": "Activation Status",
+  "as4vers": "Version",
+  "ddlanguage": "Lang",
+  "ddtext": "Short Description",
+  "domname": "Domain Name",
+  "domval_hd": "Upper Limit",
+  "domval_ld": "Lower Limit",
+  "domvalue_l": "Dom Lower Value",
+  "is_deleted": "Is Deleted",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "valpos": "Value Key"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "dd07t")
+  , labels: {
+  "line_of_business": "it",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_basis"
+}
+})}

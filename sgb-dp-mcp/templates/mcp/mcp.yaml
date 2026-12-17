@@ -1,0 +1,40 @@
+schema_version: 1
+name: {{name}}
+display_name: "{{display_name}}"
+description: "{{description}}"
+owner: {{owner}}
+category: internal
+leanix_app_id: "LX-SGB-{{name_upper}}-001"
+status: active
+
+runtime:
+  service_name: {{service_name}}
+  region: europe-west1
+  cpu: "1"
+  memory: "1Gi"
+  min_instances: 0
+  max_instances: 5
+
+data_product:
+  name: "{{data_product_name}}"
+  source_system: "rest_api"
+  dataplex_policy_tag: "projects/ssg-prj-data-dev/locations/europe-west1/taxonomies/sgb_governance/policyTags/internal"
+
+rate_limiting:
+  max_requests_per_minute: 60
+  burst_capacity: 10
+
+entitlements:
+  visibility:
+    audiences: ["gemini_enterprise_internal", "pro_code_agents"]
+    allowed_users: ["<first.last>@sgb-smit.group"]
+  execution:
+    allowed_invoker_service_accounts:
+      - "sa-agent-legal-dev@ssg-prj-agents-dev.iam.gserviceaccount.com"
+
+tools:
+  - name: sample_tool
+    version: "1.0.0"
+    description: "Sample tool demonstrating governed MCP execution with clear intent and return payload"
+    access_level: read
+    risk_tier: tier1_read

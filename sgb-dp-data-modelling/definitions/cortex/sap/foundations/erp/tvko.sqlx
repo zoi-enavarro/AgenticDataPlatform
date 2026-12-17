@@ -1,0 +1,95 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "tvko",
+  tags: ["sap", "foundation", "sales", "sap_sd", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "vkorg",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "vkorg",
+  "waers",
+  "bukrs",
+  "adrnr",
+  "txnam_adr",
+  "txnam_kop",
+  "txnam_fus",
+  "txnam_gru",
+  "vkoau",
+  "kunnr",
+  "boavo",
+  "vkokl",
+  "ekorg",
+  "ekgrp",
+  "lifnr",
+  "werks",
+  "bsart",
+  "bstyp",
+  "bwart",
+  "lgort",
+  "txnam_sdb",
+  "mwskz",
+  "xstceg",
+  "j_1anutime",
+  "maxbi",
+  "hide",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Organizational Unit: Sales Organizations",
+  column_descriptions: {
+  "adrnr": "Address",
+  "boavo": "Rebate Procedure.Active",
+  "bsart": "Order Type",
+  "bstyp": "Purchasing Document Category",
+  "bukrs": "Company Code",
+  "bwart": "Movement Type",
+  "ekgrp": "Purchasing Group",
+  "ekorg": "Purchasing Organization",
+  "hide": "Hide Value in Input Help",
+  "is_deleted": "Is Deleted",
+  "j_1anutime": "Numbering Time",
+  "kunnr": "Cust.Inter-Controlling.Bill",
+  "lgort": "Storage Location",
+  "lifnr": "Vendor",
+  "mandt": "Client (Mandant)",
+  "maxbi": "Max Number Bill Items",
+  "mwskz": "Tax Code for SD Document",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "txnam_adr": "Address Text Name",
+  "txnam_fus": "Footer Lines Text",
+  "txnam_gru": "Greeting Text Name",
+  "txnam_kop": "Letter Header Text",
+  "txnam_sdb": "Text Sds Sender",
+  "vkoau": "Refsorg.Salesdoctype",
+  "vkokl": "Sales Organizational.Calendar",
+  "vkorg": "Sales Organization",
+  "waers": "Statistics Currency",
+  "werks": "Plant",
+  "xstceg": "Tax Number"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "tvko")
+  , labels: {
+  "line_of_business": "sales",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_sd"
+}
+})}

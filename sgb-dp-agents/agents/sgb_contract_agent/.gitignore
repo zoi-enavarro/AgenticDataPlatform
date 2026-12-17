@@ -1,0 +1,15 @@
+# Local virtualenv — contains symlinks outside this directory, and agents-cli's
+# deploy packaging step walks this whole directory when no .gitignore/.gcloudignore
+# exists, so this also fixes a real ValueError on deploy (symlink outside project dir).
+.venv/
+
+# Local gcloud credential cache copied here during troubleshooting — contains live
+# OAuth tokens (access_tokens.db, credentials.db, application_default_credentials.json).
+# Must never be committed, and must never be packaged into a deploy source archive.
+.gcloud_config/
+
+# Python build/test artifacts
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/

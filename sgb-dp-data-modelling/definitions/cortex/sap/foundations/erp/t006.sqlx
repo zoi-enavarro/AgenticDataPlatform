@@ -1,0 +1,87 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "t006",
+  tags: ["sap", "foundation", "supply_chain", "sap_mm", "yearly"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "msehi",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "msehi",
+  "kzex3",
+  "kzex6",
+  "andec",
+  "kzkeh",
+  "kzwob",
+  "kz1eh",
+  "kz2eh",
+  "dimid",
+  "zaehl",
+  "nennr",
+  "exp10",
+  "addko",
+  "expon",
+  "decan",
+  "isocode",
+  "primary",
+  "temp_value",
+  "temp_unit",
+  "famunit",
+  "press_val",
+  "press_unit",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Units of Measurement",
+  column_descriptions: {
+  "addko": "Additive Constant",
+  "andec": "Decimal Rounding",
+  "decan": "Decimal Places",
+  "dimid": "Dimension",
+  "exp10": "Exponent",
+  "expon": "Exp 10 Floating Pt",
+  "famunit": "Unit of Measure.Family",
+  "is_deleted": "Is Deleted",
+  "isocode": "Iso Code",
+  "kz1eh": "(1) Unit",
+  "kz2eh": "(2) Unit",
+  "kzex3": "3-Characteristic External Unit",
+  "kzex6": "6-Characteristic.External Unit",
+  "kzkeh": "Commercial Measure.Unit",
+  "kzwob": "Value-Based Commt",
+  "mandt": "Client (Mandant)",
+  "msehi": "Internal Measure Unit",
+  "nennr": "Denominator",
+  "operation_flag": "Operation Flag",
+  "press_unit": "Unit of Pressure",
+  "press_val": "Pressure Value",
+  "primary": "Primary Code",
+  "recordstamp": "Recordstamp",
+  "temp_unit": "Temperature Unit",
+  "temp_value": "Temperature",
+  "zaehl": "Numerator"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "t006")
+  , labels: {
+  "line_of_business": "supply_chain",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_mm"
+}
+})}

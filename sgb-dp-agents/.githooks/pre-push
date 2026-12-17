@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# 1. Verify corporate git author email
+USER_EMAIL="$(git config user.email || true)"
+USER_EMAIL_LOWER="$(printf '%s' "$USER_EMAIL" | tr '[:upper:]' '[:lower:]')"
+case "$USER_EMAIL_LOWER" in
+  *@sgb-trafo.de|*@sgb-smit.group)
+    ;;
+  *)
+    echo "pre-push FAIL: git config user.email ('$USER_EMAIL') must end with @sgb-trafo.de or @sgb-smit.group" >&2
+    exit 1
+    ;;
+esac
+
+# 2. Scan pushed diff added lines for forbidden domain, client, or reference-repo tokens
+ZERO_SHA="0000000000000000000000000000000000000000"
+FORBIDDEN_REGEX='@zoi[.]tech|k[aä]rcher|oneview[_-]agent|dpt[-_]ge[-_]agent[-_]factory|zoi[-_]ge[-_]agent[-_]platform[-_]core'
+
+scan_range() {
+  local range="$1"
+  local hits
+  hits="$(git diff -U0 "$range" -- . ':(exclude).githooks/pre-push' | grep -E '^\+[^+]' | grep -niE "$FORBIDDEN_REGEX" || true)"
+  if [ -n "$hits" ]; then
+    echo "pre-push FAIL: forbidden token(s) found in pushed diff ($range):" >&2
+    printf '%s\n' "$hits" >&2
+    exit 1
+  fi
+}
+
+SAW_REF=0
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ -z "${local_sha:-}" ] && continue
+  SAW_REF=1
+  if [ "$local_sha" = "$ZERO_SHA" ]; then
+    continue
+  fi
+  if [ "$remote_sha" = "$ZERO_SHA" ]; then
+    if git rev-parse --verify --quiet origin/main >/dev/null; then
+      scan_range "origin/main..$local_sha"
+    else
+      scan_range "$local_sha"
+    fi
+  else
+    scan_range "$remote_sha..$local_sha"
+  fi
+done
+
+if [ "$SAW_REF" -eq 0 ] && git rev-parse --verify --quiet origin/main >/dev/null; then
+  scan_range "origin/main..HEAD"
+fi
+
+# 3. Validate skill layout and symlink
+python3 -B tasks.py check-skills
+
+# 4. Enforce corporate agent_id naming convention when test suite is present
+if [ -f tests/test_agent_id_convention.py ]; then
+  python3 -B -m unittest tests/test_agent_id_convention.py
+fi

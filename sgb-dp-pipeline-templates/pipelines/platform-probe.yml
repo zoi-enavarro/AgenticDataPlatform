@@ -1,0 +1,94 @@
+# Scheduled check of the deployed agents and MCP servers of one environment (AB#55099).
+#
+# Consumer: sgb-dp-agents `pipelines/platform-probe.yml` (or a dedicated dev entry pipeline extending this template). The entry
+# file declares the `templates` and `mcp` repository resources; this template only reads them.
+#
+# Runs as the read-only `${{ parameters.probeServiceAccount }}` (`sgb-dp-platform/infra/locals.tf`, `probe_dev` / `probe_prod`),
+# never as a person and never as a deployer. What it checks and when it posts to Google Chat: `monitor/scripts/platform_probe.py`.
+#
+# Plain job, no ADO environment: a scheduled run must not wait for an environment approval gate. It deploys nothing.
+# The Chat webhook URL is a secret variable in `vg-gcp-agents-${{ parameters.environmentName }}` (default
+# `GCHAT_WEBHOOK_AGENTS_${{ upper(parameters.environmentName) }}`), mapped into the step's env; it is never printed.
+parameters:
+  - name: environmentName
+    type: string
+    default: 'prod'
+    values:
+      - dev
+      - prod
+  - name: notify
+    type: string
+    default: 'auto'   # auto: failures, recoveries and one summary at 08:00 Europe/Berlin; always: every run; never
+    values:
+      - auto
+      - always
+      - never
+  - name: mcpRepository
+    type: string
+    default: 'mcp'    # repository alias of sgb-dp-mcp in the entry file
+  - name: probeServiceAccount
+    type: string
+    default: ''       # empty = sa-ado-probe-<environmentName>@ssg-prj-shared-services.iam.gserviceaccount.com
+  - name: chatWebhookVariable
+    type: string
+    default: ''       # empty = GCHAT_WEBHOOK_AGENTS_<ENVIRONMENTNAME>
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+
+stages:
+  - stage: Probe
+    displayName: 'Check ${{ parameters.environmentName }} agents and MCP servers'
+    jobs:
+      - job: probe
+        displayName: 'Query agents without a user token, MCP Ready and tools/list, post to Google Chat'
+        timeoutInMinutes: 20
+        pool:
+          vmImage: 'ubuntu-26.04'
+        variables:
+          - group: 'vg-gcp-agents-${{ parameters.environmentName }}'
+          - name: agentsRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-agents
+          - name: templatesRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+          - name: mcpRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-mcp
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            displayName: 'Checkout agents repository (agent.yaml ${{ parameters.environmentName }} slots)'
+          - checkout: templates
+            fetchDepth: 1
+            displayName: 'Checkout pipeline templates repository (the probe script)'
+          - checkout: ${{ parameters.mcpRepository }}
+            fetchDepth: 1
+            displayName: 'Checkout MCP repository (${{ parameters.environmentName }} tfvars, mcp.yaml tools)'
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '${{ parameters.pythonVersion }}'
+            displayName: 'Use Python ${{ parameters.pythonVersion }}'
+          - script: python -m pip install --quiet --disable-pip-version-check 'pyyaml==6.0.2'
+            displayName: 'Install PyYAML'
+          - template: ../gcp/wif-auth.yml
+            parameters:
+              wifProvider: $(GCP_WIF_PROVIDER)
+              serviceAccount: ${{ coalesce(parameters.probeServiceAccount, format('sa-ado-probe-{0}@ssg-prj-shared-services.iam.gserviceaccount.com', parameters.environmentName)) }}
+          - script: |
+              set -euo pipefail
+              python "$(templatesRoot)/monitor/scripts/platform_probe.py" \
+                --env "${{ parameters.environmentName }}" \
+                --agents-root "$(agentsRoot)" \
+                --mcp-root "$(mcpRoot)" \
+                --notify "${{ parameters.notify }}" \
+                --report "$(Build.ArtifactStagingDirectory)/probe-${{ parameters.environmentName }}.json"
+            displayName: 'Check agents and MCP servers, post to Google Chat'
+            env:
+              GCHAT_WEBHOOK_URL: $(${{ coalesce(parameters.chatWebhookVariable, format('GCHAT_WEBHOOK_AGENTS_{0}', upper(parameters.environmentName))) }})
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/probe-${{ parameters.environmentName }}.json'
+              artifact: 'probe-$(System.JobAttempt)'
+            displayName: 'Publish probe results (no answer text)'
+            continueOnError: true

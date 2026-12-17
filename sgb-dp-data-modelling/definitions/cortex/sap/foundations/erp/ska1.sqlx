@@ -1,0 +1,86 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "ska1",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ktopl",
+  "saknr",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "ktopl",
+  "saknr",
+  "xbilk",
+  "sakan",
+  "bilkt",
+  "erdat",
+  "ernam",
+  "gvtyp",
+  "ktoks",
+  "mustr",
+  "vbund",
+  "xloev",
+  "xspea",
+  "xspeb",
+  "xspep",
+  "mcod1",
+  "func_area",
+  "glaccount_type",
+  "glaccount_subtype",
+  "main_saknr",
+  "last_changed_ts",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "G/L Account Master (Chart of Accounts)",
+  column_descriptions: {
+  "bilkt": "Group Account Number",
+  "erdat": "Created on",
+  "ernam": "Created by",
+  "func_area": "Functional Area",
+  "glaccount_subtype": "Glaccount Subtype",
+  "glaccount_type": "Glaccount Type",
+  "gvtyp": "P\u0026L Statmt Account Type",
+  "is_deleted": "Is Deleted",
+  "ktoks": "Account Group",
+  "ktopl": "Chart of Accounts",
+  "last_changed_ts": "Last Changed Ts",
+  "main_saknr": "Main Saknr",
+  "mandt": "Client (Mandant)",
+  "mcod1": "Search Term",
+  "mustr": "Sample Account",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "sakan": "G/L Account",
+  "saknr": "G/L Account",
+  "vbund": "Trading Partner",
+  "xbilk": "Balance Sheet Account",
+  "xloev": "Mark for Deletion",
+  "xspea": "Blocked for Creation",
+  "xspeb": "Blocked for Posting",
+  "xspep": "Blocked for Planning"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "ska1")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

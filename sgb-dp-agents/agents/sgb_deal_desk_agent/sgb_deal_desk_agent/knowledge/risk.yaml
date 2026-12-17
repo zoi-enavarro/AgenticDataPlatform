@@ -1,0 +1,18 @@
+# Read by rules/risk.py and the risk sub-agent. Change values here, not in code.
+# Owner of these values: TBD.
+lookback_days: 30
+min_items_medium: 2     # at least this many relevant items -> medium
+min_items_high: 4       # at least this many relevant items -> high
+# An item counts as high on its own if its topic is one of these.
+high_impact_topics: [sanctions, export_ban, supply_disruption, trade_tariff]
+topics: [sanctions, export_ban, supply_disruption, trade_tariff, energy_cost, cbam_policy, demand_shift, logistics]
+# A news item counts only if its link was issued by the search service (it cannot be made up) or is in the
+# search metadata. Links the model writes itself, such as bare domains, are dropped and reported.
+trusted_link_prefixes: ["https://vertexaisearch.cloud.google.com/grounding-api-redirect/"]
+
+# What the news search looks for besides GOES itself (business request: the cores market and HS codes).
+# 8504 90 (parts of transformers, which includes cores) is a proposal: customs / trade compliance has not confirmed it.
+hs_codes:
+  - "7225 11 (GOES, width 600 mm or more)"
+  - "7226 11 (GOES, width under 600 mm)"
+  - "8504 90 (parts of electrical transformers, including cores) - to be confirmed"

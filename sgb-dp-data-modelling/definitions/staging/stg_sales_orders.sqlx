@@ -1,0 +1,66 @@
+config {
+  type: "view",
+  schema: "staging",
+  name: "stg_sales_orders",
+  description: "Cleansed and typed SAP sales orders at item grain, stripped of CDC metadata",
+  assertions: {
+    uniqueKey: ["sales_order_id", "item_id"],
+    nonNull: ["sales_order_id", "item_id", "customer_id", "net_amount"]
+  },
+  tags: ["staging", "sap", "sales"]
+}
+
+WITH vbak_latest AS (
+  SELECT
+    vbeln,
+    kunnr,
+    erdat,
+    ernam,
+    auart,
+    vkorg,
+    vtweg,
+    spart
+  FROM
+    ${ref("landing_sap", "vbak")}
+  WHERE
+    is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY vbeln ORDER BY recordstamp DESC) = 1
+),
+vbap_latest AS (
+  SELECT
+    vbeln,
+    posnr,
+    matnr,
+    matkl,
+    kwmeng,
+    vrkme,
+    netwr,
+    waerk
+  FROM
+    ${ref("landing_sap", "vbap")}
+  WHERE
+    is_deleted = FALSE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY vbeln, posnr ORDER BY recordstamp DESC) = 1
+)
+SELECT
+  hdr.vbeln AS sales_order_id,
+  itm.posnr AS item_id,
+  hdr.kunnr AS customer_id,
+  itm.matnr AS material_id,
+  itm.matkl AS material_group,
+  COALESCE(SAFE_CAST(hdr.erdat AS DATE), SAFE.PARSE_DATE('%Y%m%d', CAST(hdr.erdat AS STRING))) AS order_date,
+  hdr.ernam AS created_by,
+  hdr.auart AS order_type,
+  hdr.vkorg AS sales_org,
+  hdr.vtweg AS distribution_channel,
+  hdr.spart AS division,
+  CAST(itm.kwmeng AS NUMERIC) AS order_quantity,
+  itm.vrkme AS order_unit,
+  CAST(itm.netwr AS NUMERIC) AS net_amount,
+  itm.waerk AS currency
+FROM
+  vbak_latest AS hdr
+INNER JOIN
+  vbap_latest AS itm
+  ON hdr.vbeln = itm.vbeln
+

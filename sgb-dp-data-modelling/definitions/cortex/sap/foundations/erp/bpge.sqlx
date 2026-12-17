@@ -1,0 +1,89 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "bpge",
+  tags: ["sap", "foundation", "finance", "sap_co", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "objnr",
+  "trgkz",
+  "wrttp",
+  "versn",
+  "vorga",
+  "lednr",
+  "subvo",
+  "posit",
+  "geber",
+  "farea",
+  "twaer",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "lednr",
+  "objnr",
+  "posit",
+  "trgkz",
+  "wrttp",
+  "geber",
+  "versn",
+  "vorga",
+  "twaer",
+  "subvo",
+  "farea",
+  "wtges",
+  "wlges",
+  "wtgev",
+  "wlgev",
+  "kalnr",
+  "klvar",
+  "beltp",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Budget Values (Overall)",
+  column_descriptions: {
+  "beltp": "Debit Type",
+  "farea": "Functional Area",
+  "geber": "Fund",
+  "is_deleted": "Is Deleted",
+  "kalnr": "Cost Estimate Number",
+  "klvar": "Costing Variant",
+  "lednr": "Ledger",
+  "mandt": "Client",
+  "objnr": "Object Number",
+  "operation_flag": "Operation Flag",
+  "posit": "Internal Commitment Item (8)",
+  "recordstamp": "Recordstamp",
+  "subvo": "Budget Subtype",
+  "trgkz": "Object Indicator",
+  "twaer": "Transaction Currency",
+  "versn": "Version",
+  "vorga": "Budget Type",
+  "wlges": "Total Value",
+  "wlgev": "Total Distributed Value",
+  "wrttp": "Value Type",
+  "wtges": "Total Value",
+  "wtgev": "Total Distributed Value"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "bpge")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_co"
+}
+})}

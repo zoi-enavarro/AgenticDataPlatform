@@ -1,0 +1,117 @@
+# Scheduled daily SAP Datasphere & Dataform health probe posting to Google Chat webhooks (AB#57302).
+#
+# Consumer: sgb-dp-platform `pipelines/data-probe.yml` (`sgb-dp-data-probe`).
+# Runs as the read-only `sa-ado-data-probe@ssg-prj-shared-services.iam.gserviceaccount.com`
+# (`roles/bigquery.jobUser`, `roles/dataform.viewer`, `roles/run.viewer`, `prelanding_sap` dataViewer,
+# and `google-chat-alerts-webhook-url` secretAccessor), never requiring write or deploy permissions.
+parameters:
+  - name: environmentName
+    type: string
+    default: 'prod'
+    values:
+      - dev
+      - prod
+  - name: dataProjectId
+    type: string
+    default: ''       # empty = ssg-prj-data-<environmentName>
+  - name: region
+    type: string
+    default: 'europe-west3'
+  - name: sapJobName
+    type: string
+    default: 'job-sap-datasphere-dlt-ingest'
+  - name: prelandingDataset
+    type: string
+    default: 'prelanding_sap'
+  - name: dataformRepo
+    type: string
+    default: 'sgb-data-model'
+  - name: staleHours
+    type: number
+    default: 26
+  - name: webhookSecretId
+    type: string
+    default: 'google-chat-alerts-webhook-url'
+  - name: notify
+    type: string
+    default: 'auto'
+    values:
+      - auto
+      - always
+      - never
+  - name: variableGroup
+    type: string
+    default: 'vg-gcp-platform-prod'
+  - name: serviceAccount
+    type: string
+    default: 'sa-ado-data-probe@ssg-prj-shared-services.iam.gserviceaccount.com'
+  - name: chatWebhookVariable
+    type: string
+    default: ''       # optional ADO secret variable override; defaults to reading webhookSecretId from Secret Manager
+  - name: pythonVersion
+    type: string
+    default: '3.12'
+
+stages:
+  - stage: DataPipelineProbe
+    displayName: 'Check ${{ parameters.environmentName }} SAP Datasphere and Dataform pipelines'
+    jobs:
+      - job: data_probe
+        displayName: 'Inspect SAP Cloud Run job, _table_refresh_status, and Dataform invocations'
+        timeoutInMinutes: 15
+        pool:
+          vmImage: 'ubuntu-26.04'
+        variables:
+          - group: '${{ parameters.variableGroup }}'
+          - name: templatesRoot
+            value: $(Pipeline.Workspace)/s/sgb-dp-pipeline-templates
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            displayName: 'Checkout consumer repository'
+          - checkout: templates
+            fetchDepth: 1
+            displayName: 'Checkout pipeline templates repository'
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '${{ parameters.pythonVersion }}'
+            displayName: 'Use Python ${{ parameters.pythonVersion }}'
+          - template: ../gcp/wif-auth.yml
+            parameters:
+              wifProvider: $(GCP_WIF_PROVIDER)
+              serviceAccount: '${{ parameters.serviceAccount }}'
+          - script: |
+              set -euo pipefail
+              python "$TEMPLATES_ROOT/monitor/scripts/data_pipeline_probe.py" \
+                --env "$DATA_PROBE_ENV" \
+                --data-project "$DATA_PROBE_PROJECT" \
+                --region "$DATA_PROBE_REGION" \
+                --sap-job-name "$DATA_PROBE_SAP_JOB" \
+                --prelanding-dataset "$DATA_PROBE_PRELANDING_DATASET" \
+                --dataform-repo "$DATA_PROBE_DATAFORM_REPO" \
+                --stale-hours "$DATA_PROBE_STALE_HOURS" \
+                --webhook-secret-id "$DATA_PROBE_WEBHOOK_SECRET_ID" \
+                --notify "$DATA_PROBE_NOTIFY" \
+                --report "$DATA_PROBE_REPORT_PATH"
+            displayName: 'Evaluate SAP Datasphere & Dataform health and post Chat alerts'
+            env:
+              TEMPLATES_ROOT: $(templatesRoot)
+              DATA_PROBE_ENV: '${{ parameters.environmentName }}'
+              DATA_PROBE_PROJECT: '${{ coalesce(parameters.dataProjectId, format(''ssg-prj-data-{0}'', parameters.environmentName)) }}'
+              DATA_PROBE_REGION: '${{ parameters.region }}'
+              DATA_PROBE_SAP_JOB: '${{ parameters.sapJobName }}'
+              DATA_PROBE_PRELANDING_DATASET: '${{ parameters.prelandingDataset }}'
+              DATA_PROBE_DATAFORM_REPO: '${{ parameters.dataformRepo }}'
+              DATA_PROBE_STALE_HOURS: '${{ parameters.staleHours }}'
+              DATA_PROBE_WEBHOOK_SECRET_ID: '${{ parameters.webhookSecretId }}'
+              DATA_PROBE_NOTIFY: '${{ parameters.notify }}'
+              DATA_PROBE_REPORT_PATH: '$(Build.ArtifactStagingDirectory)/data-probe-${{ parameters.environmentName }}.json'
+              ${{ if ne(parameters.chatWebhookVariable, '') }}:
+                GCHAT_WEBHOOK_URL: $(${{ parameters.chatWebhookVariable }})
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/data-probe-${{ parameters.environmentName }}.json'
+              artifact: 'data-probe-$(System.JobAttempt)'
+            displayName: 'Publish data pipeline probe summary'
+            continueOnError: true

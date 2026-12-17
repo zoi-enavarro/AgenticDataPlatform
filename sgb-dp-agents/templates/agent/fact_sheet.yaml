@@ -1,0 +1,68 @@
+schema_version: 1.0.0
+agent_name: placeholder_agent
+corporate_id: GLB-GRP-DEPT-Function
+display_name: Placeholder Agent
+readiness_status: Pilot
+
+header:
+  subtitle: Autonomous Agent Description
+  version: 1.0.0
+  last_updated: "2026-03-15"
+  classification: Internal
+
+section_1_executive_summary:
+  problem_statement: >
+    Describe the business problem this agent solves.
+  business_solution: >
+    Describe how the agent solves the problem and what it does.
+  value_kpis:
+    - metric: "0%"
+      label: "Metric Label"
+      description: "Description of the metric."
+
+section_2_capabilities:
+  target_personas:
+    - Business Persona 1
+  scenarios:
+    - stage: "Stage 1: Process"
+      trigger: "Trigger condition"
+      outcome: "Outcome of the stage"
+  input_artifacts:
+    - "Input artifacts"
+  output_deliverables:
+    - "Output deliverables"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Step 1"
+      actor: "Actor"
+      action: "Action performed"
+  human_in_the_loop_guarantee: >
+    MANDATORY HUMAN CONTROL: The Agent functions strictly as an analytical co-pilot.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100% EU Data Residency"
+    detail: "BigQuery multi-region EU and Cloud Run / Reasoning Engine in europe-west1 (Belgium). Zero data transit to US."
+  zero_training:
+    title: "Zero Model Training Guarantee"
+    detail: "Commercial enterprise agreement guarantees customer contracts, queries, and outputs are never retained for model training."
+  access_control:
+    title: "Entra ID Role-Based Access"
+    detail: "Authenticated via corporate SSO."
+  audit_trail:
+    title: "Immutable BigQuery Telemetry"
+    detail: "All transactions, prompt metadata, tool calls, and user ratings logged."
+
+section_5_governance:
+  business_owner:
+    name: "Owner Name"
+    title: "Owner Title"
+    email: "owner@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "https://gemini.google.com/enterprise/sgb-smit/agents/placeholder"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

@@ -1,0 +1,95 @@
+schema_version: 1
+name: sgb-docx-templater-mcp
+display_name: "Legal Contract DOCX Templater"
+description: "Generates branded DOCX contract review reports and stores them in Cloud Storage"
+owner: sgb-legal-team
+category: internal
+leanix_app_id: "LX-SGB-DOCX-001"
+status: active
+
+runtime:
+  service_name: sgb-docx-templater-mcp
+  region: europe-west1
+  cpu: "1"
+  memory: "1Gi"
+  min_instances: 0
+  max_instances: 5
+
+data_product:
+  name: "legal_review_artifacts"
+  source_system: "cloud_storage"
+  dataplex_policy_tag: "projects/ssg-prj-data-dev/locations/europe-west1/taxonomies/sgb_governance/policyTags/confidential"
+
+rate_limiting:
+  max_requests_per_minute: 60
+  burst_capacity: 10
+
+entitlements:
+  visibility:
+    audiences: ["gemini_enterprise_internal", "pro_code_agents"]
+    allowed_users: ["extern.omar.safi@sgb-smit.group", "extern.daniel.rauser@sgb-smit.group"]
+  execution:
+    allowed_invoker_service_accounts:
+      - "sa-agent-legal-dev@ssg-prj-agents-dev.iam.gserviceaccount.com"
+
+tools:
+  - name: generate_contract_review_reports_json
+    version: "1.0.0"
+    description: "Stage 1 primary entrypoint: generates both customer-facing and internal legal review Word documents in one atomic call from structured review JSON"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: generate_customer_word_report
+    version: "1.0.0"
+    description: "Generates the customer-facing Word document containing project info and document comments from structured review JSON payload"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_customer_docx_template
+    version: "1.0.0"
+    description: "Generates customer Word document from a Python dictionary data structure and returns local file path or GCS signed URL"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_docx
+    version: "1.0.0"
+    description: "Convenience alias for fill_customer_docx_template injecting dictionary data into customer Word review template"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_docx_json
+    version: "1.0.0"
+    description: "Convenience alias for generate_customer_word_report parsing JSON string data into customer Word review template"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: generate_internal_legal_report
+    version: "1.0.0"
+    description: "Generates internal legal review Word document containing Section A checklist and Section B risk comments for Stage 1 or Stage 2 negotiations"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_internal_report_json
+    version: "1.0.0"
+    description: "Convenience alias for generate_internal_legal_report parsing JSON string payload for internal legal contract evaluation"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: append_internal_report_section_b
+    version: "1.0.0"
+    description: "Appends batched Section B risk comments to an existing draft internal legal report and optionally finalizes the document"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_internal_report_section_b_json
+    version: "1.0.0"
+    description: "Convenience alias for append_internal_report_section_b appending batched Section B comments to an internal report draft"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_internal_report_section_c_json
+    version: "1.0.0"
+    description: "Appends batched Section C previous checklist comparison table to a negotiation follow-up draft and optionally finalizes the document"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: generate_final_signed_checklist
+    version: "1.0.0"
+    description: "Stage 3 closing entrypoint: generates the final signed closing checklist document with Section A single status column and uploads to Cloud Storage"
+    access_level: write
+    risk_tier: tier2_mutate
+  - name: fill_final_checklist_json
+    version: "1.0.0"
+    description: "Convenience alias for generate_final_signed_checklist generating final signed checklist Word document from JSON string"
+    access_level: write
+    risk_tier: tier2_mutate

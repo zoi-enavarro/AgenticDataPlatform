@@ -1,0 +1,15 @@
+defaultProject: ssg-prj-data-dev
+defaultDataset: staging
+defaultLocation: europe-west3
+defaultAssertionDataset: staging_assertions
+dataformCoreVersion: 3.0.0
+
+vars:
+  cortex_datasets_product_target_datasetId: mart
+  cortex_datasets_product_target_projectId: ssg-prj-data-dev
+  cortex_datasets_samples_target_datasetId: mart
+  cortex_datasets_samples_target_projectId: ssg-prj-data-dev
+  cortex_datasets_sap_foundation_datasetId: staging
+  cortex_datasets_sap_foundation_projectId: ssg-prj-data-dev
+  cortex_datasets_sap_raw_datasetId: landing_sap
+  cortex_datasets_sap_raw_projectId: ssg-prj-data-dev

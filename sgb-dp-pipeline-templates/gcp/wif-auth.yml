@@ -1,0 +1,76 @@
+# gcp/wif-auth.yml
+parameters:
+  - name: wifProvider
+    type: string
+  - name: serviceAccount
+    type: string
+  - name: debugClaims
+    type: boolean
+    default: false
+  - name: skipOnSkipDeploy
+    type: boolean
+    default: false
+  - name: skipWhenVariableTrue
+    type: string
+    default: ''
+
+steps:
+  - bash: |
+      set -e
+
+      if [ -z "$SYSTEM_OIDCREQUESTURI" ]; then
+        echo "##vso[task.logissue type=error]SYSTEM_OIDCREQUESTURI is not available."
+        exit 1
+      fi
+
+      RESPONSE=$(curl -s -X POST \
+        -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+        -H "Content-Length: 0" \
+        -H "Content-Type: application/json" \
+        "${SYSTEM_OIDCREQUESTURI}?api-version=7.1")
+
+      ADO_OIDC_TOKEN=$(echo "$RESPONSE" | jq -r '.oidcToken // empty')
+
+      if [ -z "$ADO_OIDC_TOKEN" ]; then
+        echo "##vso[task.logissue type=error]Failed to extract OIDC token."
+        echo "API Response: $RESPONSE"
+        exit 1
+      fi
+
+      echo "$ADO_OIDC_TOKEN" > /tmp/ado_oidc_token.jwt
+
+      if [ "${DEBUG_CLAIMS}" = "True" ] || [ "${DEBUG_CLAIMS}" = "true" ]; then
+        PAYLOAD=$(echo "$ADO_OIDC_TOKEN" | cut -d. -f2 | tr '_-' '/+')
+        case $((${#PAYLOAD} % 4)) in
+          2) PAYLOAD="${PAYLOAD}==" ;;
+          3) PAYLOAD="${PAYLOAD}=" ;;
+        esac
+        echo "OIDC token claims used for GCP federation:"
+        echo "$PAYLOAD" | base64 -d 2>/dev/null | jq '{iss, sub, aud, repository: (.repository // "<claim absent>")}'
+      fi
+
+      gcloud iam workload-identity-pools create-cred-config \
+        "$WIF_PROVIDER" \
+        --service-account="$WIF_SERVICE_ACCOUNT" \
+        --credential-source-file=/tmp/ado_oidc_token.jwt \
+        --credential-source-type=text \
+        --output-file=/tmp/gcp_wif_credentials.json
+
+      gcloud auth login --cred-file=/tmp/gcp_wif_credentials.json
+
+      echo "##vso[task.setvariable variable=GOOGLE_APPLICATION_CREDENTIALS]/tmp/gcp_wif_credentials.json"
+      echo "##vso[task.setvariable variable=GCP_SERVICE_ACCOUNT]$WIF_SERVICE_ACCOUNT"
+    displayName: 'Authenticate to GCP via WIF'
+    ${{ if eq(parameters.skipOnSkipDeploy, true) }}:
+      ${{ if ne(parameters.skipWhenVariableTrue, '') }}:
+        condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'), ne(variables['${{ parameters.skipWhenVariableTrue }}'], 'true'))
+      ${{ else }}:
+        condition: and(succeeded(), ne(variables['SKIP_DEPLOY'], 'true'))
+    ${{ elseif ne(parameters.skipWhenVariableTrue, '') }}:
+      condition: and(succeeded(), ne(variables['${{ parameters.skipWhenVariableTrue }}'], 'true'))
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
+      WIF_PROVIDER: ${{ parameters.wifProvider }}
+      WIF_SERVICE_ACCOUNT: ${{ parameters.serviceAccount }}
+      DEBUG_CLAIMS: ${{ parameters.debugClaims }}

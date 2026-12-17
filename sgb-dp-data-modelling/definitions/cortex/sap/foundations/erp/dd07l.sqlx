@@ -1,0 +1,57 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "dd07l",
+  tags: ["sap", "foundation", "it", "sap_basis", "once"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "as4local",
+  "domname",
+  "valpos",
+  "as4vers"
+],
+  columns: [
+  "domname",
+  "as4local",
+  "valpos",
+  "as4vers",
+  "domvalue_l",
+  "domvalue_h",
+  "appval",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: false,
+  table_description: "Domain Values",
+  column_descriptions: {
+  "appval": "Defines Whether Value of Appender Belongs to Append",
+  "as4local": "Activation Status of Repository Object",
+  "as4vers": "Version of the Entry",
+  "domname": "Domain Name",
+  "domvalue_h": "Values for Domains, Upper Limit",
+  "domvalue_l": "Values for Domains: Single Value/Lower Limit",
+  "is_deleted": "Is Deleted",
+  "operation_flag": "Operation Flag",
+  "recordstamp": "Recordstamp",
+  "valpos": "Domain Value Key (Value Position)"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "dd07l")
+  , labels: {
+  "line_of_business": "it",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_basis"
+}
+})}

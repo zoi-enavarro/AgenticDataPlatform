@@ -1,0 +1,41 @@
+# Read by tools/rfq_source.py and rules/rfq_analysis.py. Change values here, not in code.
+# Owner of these values: Florian (business owner, to be confirmed). Everything marked "proposed" is a default
+# taken from the 2026-11 requirements workshop and still has to be confirmed.
+
+source:
+  # Pilot: a local copy of the RFQ workbook. The path is read from this environment variable, so the
+  # confidential file never lives in the repository. Later: the live SharePoint file via BigQuery.
+  file_env: SGB_RFQ_FILE
+  sheet: Cores_Data
+  header_row: 16
+
+# Header text of each column in the sheet. Headers contain line breaks, so they are compared after
+# collapsing white space, and a header matches when it starts with the text below.
+columns:
+  region: Region
+  bu: SSG-BU
+  plant: SSG-Plant
+  period: Period
+  supplier: Supplier
+  core: Core
+  grade: Grade
+  first_offer: Nego Start-Price
+  cbam_included: CBAM incl. in Price
+  price: Price (per kg)
+  allocated: Allocated (kg)
+  # The "Actual (kg)" column is deliberately NOT read: the business said to ignore it and to take delivered
+  # volumes from Power BI (source and unit still open).
+
+rfqs:
+  DRY-SGB-DE:
+    description: European dry RFQ, plant SGB-DE (pilot)
+    # The name the business uses for this RFQ (Florian, 2026-12). It is accepted next to the short ID above.
+    # Which plants and BUs it covers is still to be confirmed by Florian; the data read below is unchanged.
+    aliases: ["SSG-RFQ: EU / BU DRY & DT: Cores & Laminations"]
+    bu: DRY
+    price_plants: [SGB-DE]
+    # Allocated volumes are reviewed for these plants together (requirements document, item 2).
+    volume_plants: [SGB-DE, SGB-CZ]
+    core: Assembled Core
+    grades: [M080, M095, M120]
+    currency: EUR  # proposed: prices are EUR per kg incl. CBAM for this RFQ (other RFQs may use USD or CNY)

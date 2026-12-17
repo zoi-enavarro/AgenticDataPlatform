@@ -1,0 +1,111 @@
+schema_version: 1.0.0
+agent_name: agent_health_agent
+corporate_id: GLB-GRP-IT-HealthMonitor
+display_name: Agent Health Monitor
+readiness_status: Pilot
+
+header:
+  subtitle: Feedback Analytics & Token Usage Insights for Agent Developers
+  version: 2.0.0
+  last_updated: "2026-12-04"
+  classification: Internal
+
+section_1_executive_summary:
+  problem_statement: >
+    Developers of SGB agents do not know how users rate their agents without writing BigQuery
+    queries. They need to ask in chat how much feedback there is, how it splits into positive,
+    neutral and negative, how much usage an agent has, and how one agent is doing. Probing whether
+    an agent still answers is a separate, later step and is not part of this agent yet.
+  business_solution: >
+    Agent Health Monitor answers these questions in chat from fixed, read-only BigQuery queries on
+    the shared pseudonymised feedback and usage tables. It returns feedback counts and comment text
+    per agent, token usage, turns, tool calls and errors, and unique users and last activity per
+    agent and environment (dev and prod). Each reader only sees the agents they are named
+    feedback reader of.
+  value_kpis:
+    - metric: "< 2.8s p95"
+      label: "Health Check Latency (Planned SLO Target)"
+      description: "Planned SLO target: p95 latency under 2.8s across synthetic ping queries (SGB Platform SLO). Depends on health probing, which the agent does not run yet."
+    - metric: "100% Traceability"
+      label: "Telemetry Traceability (Target)"
+      description: "Target: 100% correlation ID coverage across all agent engine transactions (Platform Target)."
+    - metric: "90 days · UTC"
+      label: "Token Usage Tracking (Pilot)"
+      description: "Pilot: pseudonymised token consumption, turns, tool calls and errors per agent from the BigQuery usage views, kept for 90 days, days are UTC dates. Cost per agent and environment is a separate tool."
+
+section_2_capabilities:
+  target_personas:
+    - Developers of SGB Agents
+    - Platform Engineering Team
+  scenarios:
+    - stage: "Stage 1: Feedback Overview"
+      trigger: "Developer asks in chat how much feedback the agents have received"
+      outcome: "Feedback totals and the split into positive, neutral and negative per agent, for dev and prod"
+    - stage: "Stage 2: Token Usage & Activity"
+      trigger: "Developer asks about token consumption or activity of an agent"
+      outcome: "Tokens (input, output, total), turns, tool calls and errors per agent, day or model, plus unique users and last activity"
+    - stage: "Stage 3: Cost per Agent & Environment"
+      trigger: "Developer (platform team) asks what an agent or all agents cost"
+      outcome: "Net cost in EUR per agent, day or model family for dev and prod, from the billing export; shared cost without an agent label shown apart"
+    - stage: "Stage 4: Feedback Comments & Themes"
+      trigger: "Developer asks what users write about an agent"
+      outcome: "Comment text of one agent without author, summarised into themes by the model"
+  input_artifacts:
+    - "BigQuery Pseudonymised Feedback View (agent_feedback.v_feedback)"
+    - "BigQuery Token Usage and Active User Views (agent_feedback dataset, 90 days, UTC)"
+    - "BigQuery FinOps serving view (serving.finops_agent_costs, from the billing export; platform team only)"
+  output_deliverables:
+    - "Feedback counts and rating split per agent (in the chat)"
+    - "Token usage, turn volume and error counts per agent (in the chat)"
+    - "Cost per agent and environment in EUR (in the chat)"
+    - "Comment themes and unique users and last activity per agent (in the chat)"
+
+section_3_workflow:
+  linear_steps:
+    - step: 1
+      title: "Developer Question"
+      actor: "Agent Developer"
+      action: "Asks in the Gemini Enterprise dev app, for example how many feedbacks there are."
+    - step: 2
+      title: "Fixed Read-Only Queries"
+      actor: "Agent Health Monitor"
+      action: "Runs fixed, parameterised BigQuery queries as the signed-in user, once per environment; the model never writes SQL."
+    - step: 3
+      title: "Summary"
+      actor: "Agent Health Monitor"
+      action: "Reports the stored counts and times exactly and states the known limits of the data (tokens and cost are separate, net after credits, 90 days, UTC)."
+    - step: 4
+      title: "Follow-up by the Developer"
+      actor: "Agent Developer"
+      action: "Decides on improvements to the agent; the monitor gives no verdict on quality and no causes."
+  human_in_the_loop_guarantee: >
+    MANDATORY HUMAN CONTROL: The Agent functions strictly as an observational feedback and usage reader.
+    It has read-only access to pseudonymised data, never reads who wrote a comment, and has zero capability
+    to alter runtime infrastructure, modify model configurations, or re-route network traffic autonomously.
+    All operational remediations require authorized platform engineer intervention.
+
+section_4_enterprise_guardrails:
+  residency:
+    title: "100% EU Data Residency"
+    detail: "BigQuery multi-region EU and Cloud Run / Reasoning Engine in europe-west1 (Belgium). Zero data transit to US."
+  zero_training:
+    title: "Zero Model Training Guarantee"
+    detail: "Enterprise agreements guarantee telemetry queries and summaries are never retained for model training."
+  access_control:
+    title: "Entra ID Role-Based Access"
+    detail: "Authenticated via corporate SSO and row-level access control on feedback tables."
+  audit_trail:
+    title: "Immutable BigQuery Telemetry & FinOps Attribution"
+    detail: "Queries and telemetry log to Cloud Logging and agent_feedback.sgb_agent_feedback (RLS via feedback_readers). Vertex AI calls carry FinOps labels via sgb_agent_monitoring (adk_agent_name, environment, workload: development/evaluation/production, team, cost_center; agent_health_agent_eval for adk eval)."
+
+section_5_governance:
+  business_owner:
+    name: "Omar Safi"
+    title: "Platform Custodian"
+    email: "extern.omar.safi@sgb-smit.group"
+  platform_custodian:
+    name: "SGB Platform Engineering Team"
+    lead: "Daniel Rauser"
+    email: "extern.daniel.rauser@sgb-smit.group"
+  gemini_enterprise_link: "https://gemini.google.com/enterprise/sgb-smit/agents/agent-health-agent"
+  support_channel: "ServiceNow: IT Service Desk -> Application Support -> SGB Agent Platform"

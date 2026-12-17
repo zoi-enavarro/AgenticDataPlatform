@@ -1,0 +1,68 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "but020",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "addrnumber",
+  "partner",
+  "client"
+],
+  columns: [
+  "client",
+  "partner",
+  "addrnumber",
+  "xdfadr",
+  "adext",
+  "nation",
+  "guid",
+  "move_addr",
+  "date_from",
+  "address_guid",
+  "addr_valid_from",
+  "addr_valid_to",
+  "addr_move_date",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Bp: Addresses",
+  column_descriptions: {
+  "addr_move_date": "Date of Move",
+  "addr_valid_from": "Valid From",
+  "addr_valid_to": "Valid to",
+  "address_guid": "Address Guid",
+  "addrnumber": "Address Number",
+  "adext": "External Address Number",
+  "client": "Client (Mandant)",
+  "date_from": "From",
+  "guid": "Guid",
+  "is_deleted": "Is Deleted",
+  "move_addr": "Move Target Address",
+  "nation": "Address Version",
+  "operation_flag": "Operation Flag",
+  "partner": "Business Partner",
+  "recordstamp": "Recordstamp",
+  "xdfadr": "Stand Address"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "but020")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}

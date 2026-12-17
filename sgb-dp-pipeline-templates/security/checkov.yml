@@ -1,0 +1,43 @@
+# security/checkov.yml
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/infra'
+  # Enforcing by default. Set to true only as a temporary, deliberate exception
+  # while a repository works through its existing findings.
+  - name: softFail
+    type: boolean
+    default: false
+  # Comma-separated check IDs to waive repository-wide, e.g. 'CKV_GCP_81'.
+  # Prefer an inline "# checkov:skip=CKV_ID:reason" comment on the specific
+  # resource instead, so the justification lives next to the code.
+  - name: skipChecks
+    type: string
+    default: ''
+
+steps:
+  - bash: |
+      set -euo pipefail
+
+      ARGS=(--directory /tf --compact)
+
+      if [ -n "${SKIP_CHECKS}" ]; then
+        ARGS+=(--skip-check "${SKIP_CHECKS}")
+        echo "Waiving checks: ${SKIP_CHECKS}"
+      fi
+
+      if [ "${SOFT_FAIL}" = "True" ] || [ "${SOFT_FAIL}" = "true" ]; then
+        ARGS+=(--soft-fail)
+        echo "##vso[task.logissue type=warning]Checkov is running in soft-fail mode; findings will not block this build."
+      fi
+
+      echo "Running Checkov IaC Security Scan (${CHECKOV_IMAGE})..."
+      docker run --rm -v "${WORKING_DIRECTORY}:/tf" "${CHECKOV_IMAGE}" "${ARGS[@]}"
+    displayName: 'Security Scan (Checkov)'
+    env:
+      WORKING_DIRECTORY: ${{ parameters.workingDirectory }}
+      SOFT_FAIL: ${{ parameters.softFail }}
+      SKIP_CHECKS: ${{ parameters.skipChecks }}
+      # Pinned: a floating tag would let a new Checkov release introduce checks
+      # that break unrelated builds without any code change.
+      CHECKOV_IMAGE: 'bridgecrew/checkov:3.2.382'

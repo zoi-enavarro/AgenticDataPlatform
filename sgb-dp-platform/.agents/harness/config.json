@@ -1,0 +1,120 @@
+{
+  "project": {
+    "organization": "SGBSMIT",
+    "name": "SGBSMIT Agentic Data and AI Platform",
+    "id": "e08ac2b8-cb26-4bbf-81af-c94a553775ea",
+    "default_team": "SGBSMIT Agentic Data and AI Platform Team",
+    "prefix": "[SGB-DP]",
+    "time_booking_code": "SGB-DP"
+  },
+  "team_members": {
+    "Nithin Kumara Narayanaswamy Teekaramanaa": {
+      "email": "EXT-Naraya@sgb-trafo.de",
+      "role": "Platform Architect - Data platform"
+    },
+    "Marina Surendra": {
+      "role": "Lead Project Manager (Azure DevOps license pending)"
+    },
+    "Simon Kretschmaier": {
+      "email": "EXT-Kretsc@sgb-trafo.de",
+      "role": "Platform Architect - System Integration"
+    },
+    "Oliver Annau": {
+      "email": "EXT-Annau@sgb-trafo.de",
+      "role": "Platform Engineer"
+    },
+    "Emerson Navarro": {
+      "email": "EXT-Navarr@sgb-trafo.de",
+      "role": "Platform Architect - Networking and Ops"
+    },
+    "Omar Safi": {
+      "email": "EXT-Safi@sgb-trafo.de",
+      "role": "Agent and Data Engineer"
+    },
+    "Daniel Rauser": {
+      "email": "EXT-Rauser@sgb-trafo.de",
+      "role": "Agent and Data Engineer"
+    },
+    "Peter Dieter": {
+      "email": "EXT-Dieter@sgb-trafo.de",
+      "role": "Agent and Data Engineer"
+    }
+  },
+  "states": [
+    "New",
+    "To Do",
+    "In Progress",
+    "In Review",
+    "Done"
+  ],
+  "areas": [
+    "Platform",
+    "Infra",
+    "BigQuery",
+    "Dataform",
+    "Ingestion",
+    "Agent",
+    "Governance",
+    "UseCases"
+  ],
+  "sprints": [
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 1",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 2",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 3",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 4",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 5",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 6",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 7",
+    "SGBSMIT Agentic Data and AI Platform\\Sprint 8"
+  ],
+  "workstreams": {
+    "WS1": {
+      "name": "SAP Landscape and Connectivity",
+      "owner": "Simon Kretschmaier",
+      "active_sprints": ["Sprint 1", "Sprint 2", "Sprint 5"],
+      "primary_agent": "infra-engineer",
+      "supporting_agent": "analytics-engineer"
+    },
+    "WS2": {
+      "name": "SAP Business Data and Field Mapping",
+      "owner": "Simon Kretschmaier",
+      "active_sprints": ["Sprint 3", "Sprint 4", "Sprint 5", "Sprint 6"],
+      "primary_agent": "analytics-engineer",
+      "supporting_agent": "architect-governance"
+    },
+    "WS3": {
+      "name": "GCP Infrastructure and Azure DevOps CI/CD",
+      "owner": "Emerson Navarro",
+      "active_sprints": ["Sprint 1", "Sprint 2", "Sprint 3", "Sprint 5", "Sprint 6", "Sprint 7"],
+      "primary_agent": "infra-engineer",
+      "supporting_agent": "qa-release"
+    },
+    "WS4": {
+      "name": "Flagship Agents on Gemini Enterprise",
+      "owner": "Daniel Rauser",
+      "active_sprints": ["Sprint 1", "Sprint 2", "Sprint 4", "Sprint 6"],
+      "primary_agent": "requirements-planner",
+      "supporting_agent": "analytics-engineer"
+    },
+    "WS5": {
+      "name": "Enablement and Citizen Development",
+      "owner": "Omar Safi",
+      "active_sprints": ["Sprint 4", "Sprint 7"],
+      "primary_agent": "requirements-planner",
+      "supporting_agent": "architect-governance"
+    },
+    "WS6": {
+      "name": "Governance, Confidentiality and Access Roles",
+      "owner": "Oliver Annau",
+      "active_sprints": ["Sprint 3", "Sprint 7"],
+      "primary_agent": "architect-governance",
+      "supporting_agent": "infra-engineer"
+    }
+  },
+  "finops_labels": [
+    "environment",
+    "managed_by",
+    "cost_center",
+    "team"
+  ]
+}

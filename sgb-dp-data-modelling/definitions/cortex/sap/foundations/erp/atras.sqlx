@@ -1,0 +1,83 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  database: config.foundation["erp"].targetProjectId,
+  schema: config.foundation["erp"].targetDatasetId,
+  name: "atras",
+  tags: ["sap", "foundation", "finance", "sap_fi", "daily"]
+}
+
+js {
+  const sap_cdc = require("includes/sap_cdc.js");
+}
+
+${sap_cdc.generateIncrementalMergeScript(ctx, {
+  keys: [
+  "ranl",
+  "rantyp",
+  "skursart",
+  "rhandpl",
+  "dkurs",
+  "mandt"
+],
+  columns: [
+  "mandt",
+  "rantyp",
+  "ranl",
+  "rhandpl",
+  "skursart",
+  "dkurs",
+  "waers",
+  "pkur",
+  "pktkur",
+  "skherk",
+  "sobjekt",
+  "rbear",
+  "dbear",
+  "tbear",
+  "rfgeb",
+  "dfrei",
+  "tfrei",
+  "skzusa",
+  "skabsch",
+  "operation_flag",
+  "is_deleted",
+  "recordstamp"
+],
+  is_cdc: true,
+  table_description: "Asset Allocations",
+  column_descriptions: {
+  "dbear": "Last Edited On",
+  "dfrei": "Release date",
+  "dkurs": "Rate/price date",
+  "is_deleted": "Is Deleted",
+  "mandt": "Client",
+  "operation_flag": "Operation Flag",
+  "pktkur": "Treasury price",
+  "pkur": "Price in Percent",
+  "ranl": "Treasury ID number",
+  "rantyp": "Contract Type",
+  "rbear": "Last Changed By",
+  "recordstamp": "Recordstamp",
+  "rfgeb": "Releaser",
+  "rhandpl": "Exchange",
+  "skabsch": "Price markdown",
+  "skherk": "Source of value",
+  "skursart": "Rate/price type",
+  "skzusa": "Price notation",
+  "sobjekt": "Object key",
+  "tbear": "Last Edited At",
+  "tfrei": "Time of release",
+  "waers": "Quotation currency"
+},
+  target_ref: self(),
+  source_ref: ref(config.foundation["erp"].sourceDatasetId, "atras")
+  , labels: {
+  "line_of_business": "finance",
+  "module_category": "foundation",
+  "module_id": "erp",
+  "module_type": "sap",
+  "namespaced_module_type": "cortex_sap_foundations_sap",
+  "sap_module": "sap_fi"
+}
+})}
